@@ -1,385 +1,1319 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sostieni il Server Eterna - Listino Veicoli</title>
-    <!-- Font serif eleganti -->
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lora:wght@400;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            /* Sfondo aggiornato a sfondo.jpg */
-            --bg-texture: url('sfondo.jpg');
-            --border-bronzo: #8c7853;
-            --accent-oro: #b59441;
-            --text-dark: #2b2318;
-            --card-bg: #f7f2e4;
-            --font-heading: 'Playfair Display', serif;
-            --font-body: 'Lora', serif;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GIOVE 2011: KEYS O ALGO — Menu Principale</title>
+  <style>
+    :root {
+      --bg-dark: #090611;
+      --bg-panel: rgba(16, 11, 28, 0.84);
+      --bg-card: rgba(24, 16, 42, 0.88);
+      --neon-pink: #ff2e93;
+      --neon-orange: #ff7b29;
+      --neon-gold: #ffd166;
+      --neon-cyan: #00f0ff;
+      --danger: #ff3355;
+      --success: #2ee68a;
+      --text-main: #f7f4ff;
+      --text-muted: #a699c2;
+      --border-glow: rgba(255, 46, 147, 0.35);
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        body {
-            /* Applicazione dello sfondo */
-            background-color: #fcf8ec;
-            background-image: var(--bg-texture);
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed; /* Lo sfondo rimane fisso allo scorrimento */
-            
-            color: var(--text-dark);
-            font-family: var(--font-body);
-            padding: 20px;
-            line-height: 1.6;
-        }
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
 
-        .main-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 40px;
-            /* Aggiungiamo un leggero sfondo semitrasparente al container per leggibilità */
-            background-color: rgba(252, 248, 236, 0.95); 
-            border: 3px solid var(--border-bronzo);
-            box-shadow: 10px 10px 0px rgba(0,0,0,0.2);
-        }
+    /* Sfondo Canvas Giove */
+    #jupiter-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
 
-        /* --- HEADER PRINCIPALE (Logo + Titolo) --- */
-        .header-main {
-            display: flex;
-            justify-content: center; /* Centriamo il blocco intero */
-            align-items: center;
-            margin-bottom: 50px;
-            gap: 50px; /* Spazio tra logo e titolo */
-            text-align: left;
-            border-bottom: 2px solid var(--border-bronzo);
-            padding-bottom: 30px;
-        }
+    /* Effetto scanlines / grana cinematografica */
+    .overlay-fx {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 75% 20%, rgba(255, 123, 41, 0.14), transparent 50%),
+        radial-gradient(circle at 15% 80%, rgba(255, 46, 147, 0.16), transparent 50%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.14) 0px,
+          rgba(0, 0, 0, 0.14) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+    }
 
-        .logo-container img {
-            /* Logo aggiornato a logo.png */
-            max-width: 200px; 
-            height: auto;
-            display: block;
-        }
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px 22px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
 
-        .main-title {
-            font-family: var(--font-heading);
-            font-size: 3.5rem;
-            color: var(--text-dark);
-            line-height: 1.1;
-            font-weight: 700;
-            text-transform: uppercase;
-        }
+    /* TOP HUD BAR */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 18px;
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 4px solid var(--neon-orange);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
 
-        /* --- SEZIONE TITOLI SEZIONI --- */
-        .section-title {
-            font-family: var(--font-heading);
-            font-size: 2.2rem;
-            text-align: center;
-            margin-bottom: 40px;
-            color: var(--text-dark);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
+    .nasa-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--neon-gold);
+      font-weight: 800;
+    }
 
-        /* --- GRIGLIA VEICOLI --- */
-        .veicoli-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 40px;
-            margin-bottom: 80px;
-        }
+    .nasa-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      box-shadow: 0 0 12px var(--danger);
+      animation: pulse 1.6s infinite;
+    }
 
-        .veicolo-card {
-            border: 2px solid var(--border-bronzo);
-            background-color: var(--card-bg);
-            box-shadow: 5px 5px 0px rgba(0,0,0,0.1);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
 
-        .veicolo-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 8px 8px 0px rgba(0,0,0,0.15);
-        }
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.88rem;
+    }
 
-        .veicolo-img-container {
-            width: 100%;
-            height: 220px;
-            background-color: #e3dbc7;
-            border-bottom: 2px solid var(--border-bronzo);
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
 
-        .veicolo-img-container img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+    .stat-pill span.val {
+      color: var(--neon-cyan);
+      font-variant-numeric: tabular-nums;
+    }
 
-        .veicolo-info {
-            padding: 25px;
-            text-align: center;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
+    .stat-pill.danger span.val {
+      color: var(--neon-gold);
+    }
 
-        .veicolo-nome {
-            font-family: var(--font-heading);
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
+    .audio-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
 
-        .veicolo-prezzo {
-            font-family: var(--font-heading);
-            font-size: 1.6rem;
-            color: #b71c1c;
-            margin-bottom: 15px;
-            font-weight: bold;
-        }
+    .audio-btn:hover {
+      color: #fff;
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
 
-        .veicolo-desc {
-            font-size: 1rem;
-            margin-bottom: 20px;
-            opacity: 0.9;
-        }
+    /* HERO SECTION STILE GTA */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: stretch;
+    }
 
-        .richiedi-veicolo-btn {
-            background-color: var(--border-bronzo);
-            color: white;
-            border: 2px solid var(--border-bronzo);
-            padding: 10px 20px;
-            font-family: var(--font-heading);
-            font-size: 1.1rem;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-block;
-            transition: background-color 0.2s;
-        }
+    .hero-main {
+      position: relative;
+      padding: 34px 32px;
+      background: linear-gradient(135deg, rgba(22, 12, 38, 0.9), rgba(11, 7, 20, 0.85));
+      border: 1px solid rgba(255, 46, 147, 0.3);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(255, 46, 147, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
 
-        .richiedi-veicolo-btn:hover {
-            background-color: #a69166;
-            border-color: #a69166;
-        }
+    .hero-main::after {
+      content: "CLASSIFIED // 2011";
+      position: absolute;
+      top: 16px;
+      right: -34px;
+      transform: rotate(35deg);
+      background: var(--neon-pink);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      padding: 5px 44px;
+      box-shadow: 0 4px 14px rgba(255, 46, 147, 0.45);
+    }
 
-        /* --- IMPORTO PERSONALIZZATO & PAYPAL --- */
-        .custom-donate-section {
-            display: flex;
-            gap: 60px;
-            align-items: center;
-            background-color: var(--card-bg);
-            border: 3px solid var(--border-bronzo);
-            padding: 40px;
-            margin-bottom: 40px;
-            box-shadow: 8px 8px 0px rgba(0,0,0,0.15);
-        }
+    .eyebrow {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--neon-cyan);
+      margin-bottom: 6px;
+    }
 
-        .custom-input-group {
-            flex: 1;
-        }
+    .game-title {
+      font-family: Impact, "Arial Black", "Segoe UI Black", sans-serif;
+      font-size: clamp(2.8rem, 6vw, 4.7rem);
+      line-height: 0.94;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      font-style: italic;
+      background: linear-gradient(180deg, #fff6d6 0%, #ffd166 36%, #ff7b29 68%, #ff2e93 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.85));
+    }
 
-        .custom-input-group label {
-            display: block;
-            font-family: var(--font-heading);
-            font-size: 1.3rem;
-            margin-bottom: 15px;
-            font-weight: bold;
-        }
+    .game-subtitle {
+      margin-top: 8px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(255, 46, 147, 0.7);
+    }
 
-        .input-wrapper {
-            position: relative;
-        }
+    .hero-desc {
+      max-width: 620px;
+      color: #d7cde8;
+      font-size: 0.98rem;
+      line-height: 1.55;
+      border-left: 3px solid var(--neon-pink);
+      padding-left: 14px;
+    }
 
-        .input-wrapper span {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 1.4rem;
-            font-weight: bold;
-        }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+    }
 
-        .input-wrapper input {
-            width: 100%;
-            padding: 15px 15px 15px 45px;
-            border: 2px solid var(--border-bronzo);
-            font-family: var(--font-body);
-            font-size: 1.2rem;
-            background-color: #fff;
-        }
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 24px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    }
 
-        .custom-donate-btn {
-            display: block;
-            width: 100%;
-            margin-top: 20px;
-            background-color: #0070ba;
-            color: #fff;
-            border: 2px solid #005ea6;
-            padding: 15px;
-            font-family: var(--font-heading);
-            font-size: 1.2rem;
-            cursor: pointer;
-            text-decoration: none;
-            text-align: center;
-            font-weight: bold;
-            transition: background-color 0.2s;
-        }
-        
-        .custom-donate-btn:hover {
-            background-color: #005ea6;
-        }
+    .btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
 
-        .custom-text-group {
-            flex: 2;
-            font-size: 1.2rem;
-        }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-orange), var(--neon-pink));
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(255, 46, 147, 0.4);
+    }
 
-        /* --- FOOTER --- */
-        .footer {
-            border-top: 2px solid var(--border-bronzo);
-            padding-top: 20px;
-            text-align: center;
-            font-size: 0.9rem;
-            opacity: 0.8;
-            margin-top: 40px;
-        }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(255, 46, 147, 0.65);
+    }
 
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-            .main-container {
-                padding: 20px;
-            }
-            .header-main {
-                flex-direction: column;
-                gap: 20px;
-                text-align: center;
-            }
-            .main-title {
-                font-size: 2.5rem;
-            }
-            .custom-donate-section {
-                flex-direction: column;
-                gap: 30px;
-                padding: 20px;
-            }
-        }
-    </style>
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(0, 240, 255, 0.16);
+      border-color: var(--neon-cyan);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 51, 85, 0.12);
+      color: #ff9eb0;
+      border: 1px solid rgba(255, 51, 85, 0.35);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(255, 51, 85, 0.26);
+      color: #fff;
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      filter: grayscale(0.8);
+    }
+
+    /* PANNELLO LATERALE STATO MISSIONE */
+    .hero-side {
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .side-title {
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--neon-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 10px;
+    }
+
+    .crew-mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .crew-mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--success);
+      font-size: 0.86rem;
+    }
+
+    .crew-mini-row.dead {
+      border-left-color: var(--danger);
+      opacity: 0.62;
+      background: rgba(255, 51, 85, 0.08);
+    }
+
+    .crew-mini-name {
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .crew-mini-role {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .status-tag {
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      padding: 3px 8px;
+      text-transform: uppercase;
+      border-radius: 2px;
+    }
+
+    .status-tag.alive {
+      background: rgba(46, 230, 138, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(46, 230, 138, 0.35);
+    }
+
+    .status-tag.dead {
+      background: rgba(255, 51, 85, 0.2);
+      color: var(--danger);
+      border: 1px solid rgba(255, 51, 85, 0.45);
+    }
+
+    .keis-alert-box {
+      padding: 12px;
+      background: rgba(255, 51, 85, 0.1);
+      border: 1px dashed rgba(255, 51, 85, 0.5);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: #ffc2cd;
+    }
+
+    .keis-alert-box strong {
+      color: var(--danger);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* SEZIONE CAPITOLI */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+    }
+
+    .section-header h2 {
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 1.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-style: italic;
+      color: #fff;
+    }
+
+    .section-header h2 span {
+      color: var(--neon-orange);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .progress-bar {
+      width: 150px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      transition: width 0.4s ease;
+    }
+
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 16px;
+    }
+
+    .chapter-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px;
+      min-height: 196px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      overflow: hidden;
+    }
+
+    .chapter-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--neon-orange), var(--neon-pink));
+      opacity: 0.85;
+    }
+
+    .chapter-card:hover:not(.locked) {
+      transform: translateY(-4px);
+      border-color: var(--neon-pink);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 46, 147, 0.25);
+    }
+
+    .chapter-card.completed::before {
+      background: linear-gradient(90deg, var(--success), var(--neon-cyan));
+    }
+
+    .chapter-card.locked {
+      cursor: not-allowed;
+      opacity: 0.52;
+      filter: saturate(0.35);
+      background: rgba(14, 10, 24, 0.72);
+    }
+
+    .chapter-card.locked::before {
+      background: #473c5e;
+    }
+
+    .chapter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chapter-num {
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 1.55rem;
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.22);
+      line-height: 1;
+    }
+
+    .chapter-card:not(.locked) .chapter-num {
+      color: var(--neon-gold);
+    }
+
+    .chapter-badge {
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+    }
+
+    .badge-unlocked {
+      background: rgba(255, 123, 41, 0.2);
+      color: var(--neon-orange);
+      border: 1px solid rgba(255, 123, 41, 0.45);
+    }
+
+    .badge-completed {
+      background: rgba(46, 230, 138, 0.18);
+      color: var(--success);
+      border: 1px solid rgba(46, 230, 138, 0.45);
+    }
+
+    .badge-locked {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .chapter-title {
+      font-size: 1.04rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .chapter-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      flex-grow: 1;
+    }
+
+    .chapter-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .chapter-cta {
+      color: var(--neon-cyan);
+    }
+
+    .chapter-card.locked .chapter-cta {
+      color: var(--text-muted);
+    }
+
+    /* FOOTER */
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-tools {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .link-btn:hover {
+      color: var(--neon-gold);
+    }
+
+    /* MODALE CONFERMA / DOSSIER */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 3, 10, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: #140d24;
+      border: 1px solid var(--neon-pink);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-box h3 {
+      font-family: Impact, "Arial Black", sans-serif;
+      font-size: 1.55rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-style: italic;
+      color: var(--neon-gold);
+    }
+
+    .modal-box p {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #d6cce8;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 60;
+      background: #18102b;
+      border: 1px solid var(--neon-cyan);
+      border-left: 4px solid var(--neon-cyan);
+      color: #fff;
+      padding: 12px 18px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .hero-main {
+        padding: 24px 20px;
+      }
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
 </head>
 <body>
+  <canvas id="jupiter-bg"></canvas>
+  <div class="overlay-fx"></div>
 
-<div class="main-container">
-    
-    <!-- Header Principale (Logo + Titolo) -->
-    <header class="header-main">
-        <div class="logo-container">
-            <!-- Sostituisci "logo.png" con il nome del tuo file logo -->
-            <img src="logo.png" alt="Logo Server">
+  <div class="app-shell">
+    <!-- BARRA SUPERIORE -->
+    <header class="top-bar">
+      <div class="nasa-badge">
+        <span class="nasa-dot"></span>
+        <span>NASA ARCHIVIO SEGRETO // SPEDIZIONE GIOVE 2011</span>
+      </div>
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span>Equipaggio:</span>
+          <span class="val" id="hud-crew">5/5</span>
         </div>
-        <div>
-            <h1 class="main-title">SOSTIENI IL SERVER<br>ETERNA</h1>
+        <div class="stat-pill danger">
+          <span>Reputazione:</span>
+          <span class="val" id="hud-rep">0</span>
         </div>
+        <button class="audio-btn" id="audio-toggle" type="button">Audio: ON</button>
+      </div>
     </header>
 
-    <!-- SEZIONE LISTINO VEICOLI -->
+    <!-- HERO MENU PRINCIPALE -->
+    <section class="hero">
+      <div class="hero-main">
+        <div>
+          <div class="eyebrow">Storia a Capitoli 2D • Sopravvivenza &amp; Azione</div>
+          <h1 class="game-title">GIOVE 2011</h1>
+          <div class="game-subtitle">KEYS O ALGO</div>
+        </div>
+
+        <p class="hero-desc">
+          Doveva essere la missione spaziale più gloriosa del secolo. Invece i motori cedono, le comunicazioni saltano e sulla superficie di Giove qualcosa vi sta già dando la caccia: le <strong>keis</strong>. Tra piani folli, ego fuori controllo e tradimenti, porta a casa la pelle in 10 capitoli ad alta tensione.
+        </p>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="btn-continue" type="button">
+            ▶ Continua (<span id="continue-label">Cap. 1</span>)
+          </button>
+          <button class="btn btn-secondary" id="btn-new-game" type="button">
+            ✦ Nuova Partita
+          </button>
+          <button class="btn btn-ghost" id="btn-reset-save" type="button">
+            ✕ Reset Salvataggio
+          </button>
+        </div>
+      </div>
+
+      <!-- PANNELLO EQUIPAGGIO -->
+      <aside class="hero-side">
+        <div class="side-title">
+          <span>Stato Equipaggio</span>
+          <span id="side-choices-count">0 scelte chiave</span>
+        </div>
+
+        <div class="crew-mini-list" id="crew-list">
+          <!-- Popolato via JS -->
+        </div>
+
+        <div class="keis-alert-box">
+          <strong>⚠ Allerta Biologica — Entità "Keis":</strong><br />
+          Aggressività estrema in campo aperto. Corrono più veloci di quanto dovrebbero, fiutano il panico e non lasciano superstiti.
+        </div>
+      </aside>
+    </section>
+
+    <!-- GRIGLIA 10 CAPITOLI -->
     <section>
-        <h2 class="section-title">Listino Veicoli Esclusivi</h2>
-        
-        <div class="veicoli-grid">
-            
-            <!-- Veicolo 1 -->
-            <div class="veicolo-card">
-                <div class="veicolo-img-container">
-                    <!-- Inserisci l'immagine del veicolo -->
-                    <img src="veicolo1.jpg" alt="Nome Veicolo 1">
-                </div>
-                <div class="veicolo-info">
-                    <div>
-                        <div class="veicolo-nome">Vapid Dominator Classic</div>
-                        <div class="veicolo-prezzo">€ 15,00</div>
-                        <p class="veicolo-desc">Muscle car d'epoca elaborata, targa personalizzata inclusa e gestione prioritaria garage.</p>
-                    </div>
-                    <a href="#donazione" class="richiedi-veicolo-btn">Seleziona</a>
-                </div>
-            </div>
-
-            <!-- Veicolo 2 -->
-            <div class="veicolo-card">
-                <div class="veicolo-img-container">
-                    <img src="veicolo2.jpg" alt="Nome Veicolo 2">
-                </div>
-                <div class="veicolo-info">
-                    <div>
-                        <div class="veicolo-nome">Benefactor Schafter V12</div>
-                        <div class="veicolo-prezzo">€ 25,00</div>
-                        <p class="veicolo-desc">Berlina di lusso blindata, ideale per scorte di rappresentanza e criminalità di alto livello.</p>
-                    </div>
-                    <a href="#donazione" class="richiedi-veicolo-btn">Seleziona</a>
-                </div>
-            </div>
-
-            <!-- Veicolo 3 -->
-            <div class="veicolo-card">
-                <div class="veicolo-img-container">
-                    <img src="veicolo3.jpg" alt="Nome Veicolo 3">
-                </div>
-                <div class="veicolo-info">
-                    <div>
-                        <div class="veicolo-nome">Pegassi Zentorno Sport</div>
-                        <div class="veicolo-prezzo">€ 40,00</div>
-                        <p class="veicolo-desc">Supercar di lusso dalle prestazioni estreme, livrea esclusiva dedicata ai donatori.</p>
-                    </div>
-                    <a href="#donazione" class="richiedi-veicolo-btn">Seleziona</a>
-                </div>
-            </div>
-
+      <div class="section-header">
+        <h2>Selezione <span>Capitoli</span></h2>
+        <div class="progress-wrap">
+          <span id="progress-text">0 / 10 Completati</span>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
         </div>
+      </div>
+
+      <div class="chapters-grid" id="chapters-grid" style="margin-top: 18px;">
+        <!-- Popolato via JS -->
+      </div>
     </section>
 
-    <!-- SEZIONE DONAZIONE LIBERA / PAYPAL -->
-    <section id="donazione">
-        <h2 class="section-title">Effettua una Donazione</h2>
-        
-        <div class="custom-donate-section">
-            <div class="custom-input-group">
-                <label for="importoDonazione">Importo / Veicolo Scelto:</label>
-                <div class="input-wrapper">
-                    <span>€</span>
-                    <input type="number" id="importoDonazione" placeholder="Inserisci importo (es. 15)" min="1">
-                </div>
-                <!-- Link di PayPal: sostituisci l'attributo href con il tuo link diretto PayPal.me -->
-                <a href="https://paypal.me/TUONOMETRO" target="_blank" class="custom-donate-btn">
-                    🔵 Dona con PayPal / Carta
-                </a>
-            </div>
-            
-            <div class="custom-text-group">
-                <p><strong>Come funziona?</strong></p>
-                <p>Aiutaci a mantenere e migliorare la nostra comunità di Eterna. Tutte le donazioni vanno direttamente ai costi di gestione del server Dedicato, ottimizzazione e allo sviluppo di nuove funzionalità.</p>
-                <p style="margin-top: 15px; font-size: 1rem; opacity: 0.9;">*Dopo aver effettuato il pagamento su PayPal, apri un ticket su Discord inserendo la ricevuta e il nome del veicolo scelto per l'erogazione in-game.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div>&copy; 2026 Eterna Roleplay - Tutti i diritti riservati.</div>
-        <!-- Link social rimossi come richiesto -->
+    <!-- FOOTER -->
+    <footer class="footer-bar">
+      <div>Comandi in missione: <strong>WASD / Frecce</strong> movimento • <strong>SHIFT</strong> scatto • <strong>E / SPAZIO</strong> interazione</div>
+      <div class="footer-tools">
+        <button class="link-btn" id="btn-unlock-all" type="button">Modalità Test: Sblocca tutti i capitoli</button>
+      </div>
     </footer>
+  </div>
 
-</div>
+  <!-- MODALE DI CONFERMA -->
+  <div class="modal-backdrop" id="confirm-modal">
+    <div class="modal-box">
+      <h3 id="modal-title">Conferma</h3>
+      <p id="modal-text">Sei sicuro di voler procedere?</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="modal-cancel" type="button">Annulla</button>
+        <button class="btn btn-primary" id="modal-confirm" type="button">Conferma</button>
+      </div>
+    </div>
+  </div>
 
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       SCHEMA DI SALVATAGGIO CONDIVISO (localStorage)
+       Chiave unica usata da index.html e capitolo1.html ... capitolo10.html
+    ========================================================================= */
+    const SAVE_KEY = "giove2011_save_v1";
+
+    const DEFAULT_SAVE = {
+      unlockedChapter: 1,
+      completedChapters: [],
+      reputation: 0,
+      lastPlayed: 1,
+      choices: {},
+      crew: {
+        marco:  { name: "Marco 'Il Capo' Vance",  role: "Comandante",    alive: true, trust: 50 },
+        elena:  { name: "Elena 'Spark' Rostova",  role: "Ingegnere",     alive: true, trust: 50 },
+        diego:  { name: "Diego 'Turbo' Morales",  role: "Pilota Rover",  alive: true, trust: 50 },
+        sara:   { name: "Sara 'Ghost' Chen",      role: "Analista Dati", alive: true, trust: 50 },
+        viktor: { name: "Viktor 'Tank' Kovacs",   role: "Sicurezza",     alive: true, trust: 50 }
+      }
+    };
+
+    const CHAPTERS = [
+      {
+        num: 1,
+        file: "capitolo1.html",
+        title: "Benvenuti su Giove",
+        desc: "Atterraggio d'emergenza, prima uscita sul pianeta e il primo, brutale inseguimento delle keis."
+      },
+      {
+        num: 2,
+        file: "capitolo2.html",
+        title: "Lavoro sporco",
+        desc: "Recupero delle scatole nere tra le rocce gioviane. Qualcuno non tornerà al modulo base."
+      },
+      {
+        num: 3,
+        file: "capitolo3.html",
+        title: "Il piano perfetto",
+        desc: "Un'esca geniale per aggirare il branco di keis si trasforma rapidamente in un'imboscata."
+      },
+      {
+        num: 4,
+        file: "capitolo4.html",
+        title: "Sotto pressione",
+        desc: "Fuga disperata tra tempeste elettriche, canyon stretti e keis lanciate alle calcagna."
+      },
+      {
+        num: 5,
+        file: "capitolo5.html",
+        title: "Chi si fida di chi?",
+        desc: "Paranoia, egoismo e accuse incrociate mentre una missione di rifornimento va fuori controllo."
+      },
+      {
+        num: 6,
+        file: "capitolo6.html",
+        title: "Punto di non ritorno",
+        desc: "Il segnale con la base salta. La squadra si spezza in due tronconi nel cuore del settore rosso."
+      },
+      {
+        num: 7,
+        file: "capitolo7.html",
+        title: "La corsa nell'abisso",
+        desc: "Operazione suicida nella fossa gravitazionale per riattivare il ripetitore orbitale."
+      },
+      {
+        num: 8,
+        file: "capitolo8.html",
+        title: "Tradimento o resa dei conti",
+        desc: "Le maschere cadono: frattura decisiva tra i sopravvissuti mentre le keis circondano l'area."
+      },
+      {
+        num: 9,
+        file: "capitolo9.html",
+        title: "Verso l'estrazione",
+        desc: "Lunga traversata ad altissima velocità verso la piattaforma di lancio della capsula."
+      },
+      {
+        num: 10,
+        file: "capitolo10.html",
+        title: "L'ultima corsa",
+        desc: "Atto finale su Giove con finali multipli determinati dalle tue scelte e da chi è rimasto vivo."
+      }
+    ];
+
+    /* =========================================================================
+       GESTIONE SALVATAGGIO
+    ========================================================================= */
+    function cloneDefaultSave() {
+      return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+    }
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        const merged = cloneDefaultSave();
+        merged.unlockedChapter = Math.max(1, Math.min(10, Number(parsed.unlockedChapter) || 1));
+        merged.completedChapters = Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [];
+        merged.reputation = Number(parsed.reputation) || 0;
+        merged.lastPlayed = Math.max(1, Math.min(10, Number(parsed.lastPlayed) || merged.unlockedChapter));
+        merged.choices = parsed.choices && typeof parsed.choices === "object" ? parsed.choices : {};
+        if (parsed.crew && typeof parsed.crew === "object") {
+          for (const key of Object.keys(merged.crew)) {
+            if (parsed.crew[key]) {
+              merged.crew[key].alive = Boolean(parsed.crew[key].alive);
+              if (typeof parsed.crew[key].trust === "number") {
+                merged.crew[key].trust = parsed.crew[key].trust;
+              }
+            }
+          }
+        }
+        return merged;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeSave(data) {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    }
+
+    function ensureSaveExists() {
+      let save = loadSave();
+      if (!save) {
+        save = cloneDefaultSave();
+        writeSave(save);
+      }
+      return save;
+    }
+
+    /* =========================================================================
+       AUDIO SYNTH (Web Audio API - zero file esterni)
+    ========================================================================= */
+    let audioEnabled = true;
+    let audioCtx = null;
+
+    function playTone(freq, duration = 0.08, type = "triangle", gainVal = 0.06) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    /* =========================================================================
+       UI & RENDERING MENU
+    ========================================================================= */
+    const hudCrewEl = document.getElementById("hud-crew");
+    const hudRepEl = document.getElementById("hud-rep");
+    const crewListEl = document.getElementById("crew-list");
+    const choicesCountEl = document.getElementById("side-choices-count");
+    const chaptersGridEl = document.getElementById("chapters-grid");
+    const progressTextEl = document.getElementById("progress-text");
+    const progressFillEl = document.getElementById("progress-fill");
+    const btnContinue = document.getElementById("btn-continue");
+    const continueLabel = document.getElementById("continue-label");
+    const btnNewGame = document.getElementById("btn-new-game");
+    const btnResetSave = document.getElementById("btn-reset-save");
+    const btnUnlockAll = document.getElementById("btn-unlock-all");
+    const audioToggle = document.getElementById("audio-toggle");
+
+    const modalBackdrop = document.getElementById("confirm-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalText = document.getElementById("modal-text");
+    const modalCancel = document.getElementById("modal-cancel");
+    const modalConfirm = document.getElementById("modal-confirm");
+    const toastEl = document.getElementById("toast");
+
+    let pendingModalAction = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function openConfirmModal(title, text, onConfirm) {
+      modalTitle.textContent = title;
+      modalText.textContent = text;
+      pendingModalAction = onConfirm;
+      modalBackdrop.classList.add("open");
+      playTone(320, 0.09, "sawtooth", 0.04);
+    }
+
+    function closeConfirmModal() {
+      modalBackdrop.classList.remove("open");
+      pendingModalAction = null;
+    }
+
+    modalCancel.addEventListener("click", () => {
+      playTone(220, 0.06, "triangle", 0.04);
+      closeConfirmModal();
+    });
+
+    modalConfirm.addEventListener("click", () => {
+      playTone(520, 0.1, "square", 0.05);
+      const fn = pendingModalAction;
+      closeConfirmModal();
+      if (typeof fn === "function") fn();
+    });
+
+    function renderUI() {
+      const existingSave = loadSave();
+      const save = existingSave || cloneDefaultSave();
+
+      // Statistiche equipaggio
+      const crewEntries = Object.values(save.crew);
+      const aliveCount = crewEntries.filter(m => m.alive).length;
+      hudCrewEl.textContent = `${aliveCount}/${crewEntries.length}`;
+      hudRepEl.textContent = `${save.reputation} REP`;
+
+      const choicesCount = Object.keys(save.choices || {}).length;
+      choicesCountEl.textContent = `${choicesCount} ${choicesCount === 1 ? "scelta chiave" : "scelte chiave"}`;
+
+      // Lista equipaggio
+      crewListEl.innerHTML = "";
+      crewEntries.forEach(member => {
+        const row = document.createElement("div");
+        row.className = `crew-mini-row ${member.alive ? "" : "dead"}`;
+        row.innerHTML = `
+          <div>
+            <div class="crew-mini-name">${member.name}</div>
+            <div class="crew-mini-role">${member.role}</div>
+          </div>
+          <span class="status-tag ${member.alive ? "alive" : "dead"}">
+            ${member.alive ? "VIVO" : "K.I.A."}
+          </span>
+        `;
+        crewListEl.appendChild(row);
+      });
+
+      // Pulsante Continua
+      const hasProgress = Boolean(
+        existingSave &&
+        (existingSave.completedChapters.length > 0 ||
+          existingSave.unlockedChapter > 1 ||
+          existingSave.reputation > 0 ||
+          choicesCount > 0)
+      );
+
+      if (hasProgress) {
+        btnContinue.disabled = false;
+        const targetCap = Math.min(save.unlockedChapter, 10);
+        continueLabel.textContent = `Cap. ${targetCap}`;
+      } else {
+        btnContinue.disabled = true;
+        continueLabel.textContent = "Nessun dato";
+      }
+
+      // Barra progresso capitoli
+      const completedSet = new Set(save.completedChapters);
+      const completedCount = completedSet.size;
+      progressTextEl.textContent = `${completedCount} / 10 Completati`;
+      progressFillEl.style.width = `${(completedCount / 10) * 100}%`;
+
+      // Griglia dei 10 capitoli
+      chaptersGridEl.innerHTML = "";
+      CHAPTERS.forEach(ch => {
+        const isCompleted = completedSet.has(ch.num);
+        const isUnlocked = ch.num <= save.unlockedChapter || isCompleted;
+
+        const card = document.createElement("div");
+        card.className = `chapter-card ${isCompleted ? "completed" : ""} ${isUnlocked ? "" : "locked"}`;
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", isUnlocked ? "0" : "-1");
+
+        const badgeClass = isCompleted ? "badge-completed" : (isUnlocked ? "badge-unlocked" : "badge-locked");
+        const badgeText = isCompleted ? "Completato" : (isUnlocked ? "Sbloccato" : "Bloccato");
+        const ctaText = isUnlocked ? (isCompleted ? "Rigioca →" : "Avvia →") : "🔒 Completa il prec.";
+
+        card.innerHTML = `
+          <div class="chapter-top">
+            <span class="chapter-num">${String(ch.num).padStart(2, "0")}</span>
+            <span class="chapter-badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="chapter-title">${ch.title}</div>
+          <div class="chapter-desc">${ch.desc}</div>
+          <div class="chapter-footer">
+            <span>${ch.file}</span>
+            <span class="chapter-cta">${ctaText}</span>
+          </div>
+        `;
+
+        card.addEventListener("mouseenter", () => {
+          if (isUnlocked) playTone(440 + ch.num * 22, 0.04, "triangle", 0.025);
+        });
+
+        card.addEventListener("click", () => {
+          if (!isUnlocked) {
+            playTone(140, 0.12, "sawtooth", 0.04);
+            showToast(`Capitolo ${ch.num} bloccato. Completa prima il Capitolo ${ch.num - 1}.`);
+            return;
+          }
+          playTone(620, 0.09, "square", 0.04);
+          const current = ensureSaveExists();
+          current.lastPlayed = ch.num;
+          writeSave(current);
+          window.location.href = ch.file;
+        });
+
+        card.addEventListener("keydown", (e) => {
+          if ((e.key === "Enter" || e.key === " ") && isUnlocked) {
+            e.preventDefault();
+            card.click();
+          }
+        });
+
+        chaptersGridEl.appendChild(card);
+      });
+    }
+
+    // Azioni pulsanti principali
+    btnContinue.addEventListener("click", () => {
+      const save = loadSave();
+      if (!save) return;
+      playTone(680, 0.1, "square", 0.05);
+      const targetCap = Math.min(save.unlockedChapter, 10);
+      window.location.href = `capitolo${targetCap}.html`;
+    });
+
+    btnNewGame.addEventListener("click", () => {
+      const existing = loadSave();
+      const startFresh = () => {
+        const fresh = cloneDefaultSave();
+        writeSave(fresh);
+        window.location.href = "capitolo1.html";
+      };
+
+      if (existing && (existing.unlockedChapter > 1 || existing.completedChapters.length > 0)) {
+        openConfirmModal(
+          "Iniziare una Nuova Partita?",
+          "Tutti i progressi attuali (capitoli sbloccati, scelte, reputazione e stato dell'equipaggio) verranno azzerati e ripartirai dal Capitolo 1.",
+          startFresh
+        );
+      } else {
+        playTone(580, 0.1, "square", 0.05);
+        startFresh();
+      }
+    });
+
+    btnResetSave.addEventListener("click", () => {
+      openConfirmModal(
+        "Reset Salvataggio",
+        "Vuoi cancellare definitivamente i dati salvati in questo browser?",
+        () => {
+          localStorage.removeItem(SAVE_KEY);
+          renderUI();
+          showToast("Salvataggio azzerato.");
+        }
+      );
+    });
+
+    btnUnlockAll.addEventListener("click", () => {
+      const save = ensureSaveExists();
+      save.unlockedChapter = 10;
+      writeSave(save);
+      renderUI();
+      playTone(760, 0.12, "triangle", 0.05);
+      showToast("Modalità Test attiva: tutti i 10 capitoli sono ora accessibili.");
+    });
+
+    audioToggle.addEventListener("click", () => {
+      audioEnabled = !audioEnabled;
+      audioToggle.textContent = `Audio: ${audioEnabled ? "ON" : "OFF"}`;
+      if (audioEnabled) playTone(520, 0.07, "triangle", 0.04);
+    });
+
+    /* =========================================================================
+       SFONDO ANIMATO GIOVE (HTML5 Canvas 2D)
+    ========================================================================= */
+    const canvas = document.getElementById("jupiter-bg");
+    const ctx = canvas.getContext("2d");
+
+    let w = 0, h = 0;
+    const stars = [];
+    const stormBands = [];
+
+    function resizeCanvas() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+
+    function initBackground() {
+      resizeCanvas();
+      stars.length = 0;
+      for (let i = 0; i < 110; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.6 + 0.3,
+          a: Math.random() * 0.7 + 0.2,
+          twinkle: Math.random() * 0.02 + 0.005
+        });
+      }
+
+      stormBands.length = 0;
+      const palette = [
+        "rgba(255, 123, 41, 0.16)",
+        "rgba(255, 46, 147, 0.14)",
+        "rgba(155, 77, 202, 0.15)",
+        "rgba(255, 209, 102, 0.10)",
+        "rgba(196, 56, 86, 0.18)"
+      ];
+      for (let i = 0; i < 9; i++) {
+        stormBands.push({
+          yRatio: 0.48 + i * 0.065,
+          amp: 14 + Math.random() * 24,
+          freq: 0.002 + Math.random() * 0.0025,
+          speed: (Math.random() * 0.4 + 0.2) * (i % 2 === 0 ? 1 : -1),
+          height: 36 + Math.random() * 44,
+          color: palette[i % palette.length],
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    let time = 0;
+    function animateBg() {
+      time += 0.016;
+      ctx.clearRect(0, 0, w, h);
+
+      // Gradiente cielo profondo + orizzonte gioviano
+      const sky = ctx.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, "#07040f");
+      sky.addColorStop(0.45, "#150b29");
+      sky.addColorStop(0.75, "#2b1236");
+      sky.addColorStop(1, "#3d1629");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, w, h);
+
+      // Stelle
+      for (const s of stars) {
+        const alpha = s.a + Math.sin(time * 2 + s.x) * 0.2;
+        ctx.fillStyle = `rgba(255, 245, 255, ${Math.max(0.1, alpha)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Grande Macchia Rossa stilizzata sullo sfondo
+      const spotX = w * 0.78 + Math.sin(time * 0.15) * 20;
+      const spotY = h * 0.68;
+      const spotGrad = ctx.createRadialGradient(spotX, spotY, 10, spotX, spotY, Math.max(w, h) * 0.22);
+      spotGrad.addColorStop(0, "rgba(255, 78, 80, 0.36)");
+      spotGrad.addColorStop(0.5, "rgba(255, 46, 147, 0.16)");
+      spotGrad.addColorStop(1, "rgba(255, 46, 147, 0)");
+      ctx.fillStyle = spotGrad;
+      ctx.beginPath();
+      ctx.ellipse(spotX, spotY, Math.max(w, h) * 0.24, Math.max(w, h) * 0.13, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bande nuvolose fluide di Giove
+      for (const b of stormBands) {
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        const baseY = h * b.yRatio;
+        ctx.moveTo(0, h);
+        for (let x = 0; x <= w + 40; x += 40) {
+          const y = baseY + Math.sin(x * b.freq + time * b.speed + b.phase) * b.amp;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, baseY + b.height);
+        for (let x = w; x >= -40; x -= 40) {
+          const y = baseY + b.height + Math.cos(x * b.freq * 0.9 + time * b.speed + b.phase) * (b.amp * 0.7);
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animateBg);
+    }
+
+    window.addEventListener("resize", initBackground);
+    initBackground();
+    animateBg();
+    renderUI();
+  </script>
 </body>
 </html>
