@@ -153,13 +153,15 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
+    /* RIQUADRO IN BASSO A DESTRA: SOLO PER ISPEZIONARE OGGETTI */
     #toast-msg {
-      background: rgba(8, 10, 14, 0.9);
+      background: rgba(8, 10, 14, 0.92);
       border-left: 3px solid var(--green);
       padding: 9px 14px;
       font-size: 12px;
       letter-spacing: 1px;
       color: #fff;
+      max-width: 440px;
       opacity: 0;
       transform: translateY(6px);
       transition: opacity 0.25s, transform 0.25s;
@@ -215,17 +217,17 @@
       opacity: 1;
     }
 
-    /* DIALOGO STILE SCREENSHOT (SULLA DESTRA, MACCHINA DA SCRIVERE + 3 OPZIONI) */
+    /* DIALOGO MACCHINA DA SCRIVERE + 3 OPZIONI (SULLA DESTRA) */
     #dialogue-box {
       position: fixed;
       right: 5vw;
       bottom: 14vh;
       width: min(470px, 46vw);
       z-index: 20;
-      background: rgba(6, 6, 8, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(6, 6, 8, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       padding: 18px 20px;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.88);
       display: none;
     }
 
@@ -258,7 +260,7 @@
 
     .dlg-choice {
       width: 100%;
-      background: rgba(12, 12, 15, 0.88);
+      background: rgba(12, 12, 15, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #e6e0d5;
       font-family: inherit;
@@ -460,7 +462,7 @@
 
     <div class="hud-bottom">
       <div class="controls-mini">
-        WASD: Cammina • MOUSE: Guarda • E / CLICK: Parla / Interagisci • 1-3: Risposte • ESC: Pausa
+        WASD: Cammina • MOUSE: Guarda • E / CLICK: Parla / Esamina • 1-3: Risposte • ESC: Pausa
       </div>
       <div id="toast-msg"></div>
     </div>
@@ -472,7 +474,7 @@
     <div id="interact-prompt">[E] INTERAGISCI</div>
   </div>
 
-  <!-- DIALOGO STILE SCREENSHOT (DESTRA, MACCHINA DA SCRIVERE + 3 SCELTE) -->
+  <!-- DIALOGO MACCHINA DA SCRIVERE + 3 SCELTE -->
   <div id="dialogue-box">
     <div id="dlg-speaker">Viktor 'Tank' Kovacs:</div>
     <div id="dlg-text"></div>
@@ -489,8 +491,8 @@
       <div class="panel-tag">CAPITOLO 01 // CAPE CANAVERAL, TERRA — NOVEMBRE 2011</div>
       <h1 class="panel-title">Decollo e rotta per Giove</h1>
       <p class="panel-desc">
-        La <strong>USV-11 "Orione"</strong> è ancora ferma sulla rampa di lancio sulla Terra, sotto il cielo limpido del mattino.
-        Gira per la nave, parla con tutti gli astronauti in tuta NASA (Viktor, Matteo, Diego, Elena e Sara), avvia il decollo dalla cabina e gestisci la traversata fino all'orbita di Giove.
+        La <strong>USV-11 "Orione"</strong> è ferma sulla rampa di lancio 39B sulla Terra, sotto il cielo limpido del mattino.
+        Gira per i reparti della nave, parla con tutti gli astronauti in tuta NASA (Viktor, Matteo, Diego, Elena e Sara), avvia il decollo dalla cabina e gestisci la traversata fino all'orbita di Giove.
       </p>
       <div class="btn-row">
         <a href="index.html" class="btn">← Menu</a>
@@ -574,7 +576,7 @@
     const sessionChoices = { ...saveData.choices };
 
     /* =========================================================================
-       2. AUDIO PROCEDURALE (Passi, Tasti Macchina da Scrivere, Decollo, Radio)
+       2. AUDIO PROCEDURALE
     ========================================================================= */
     let audioCtx = null;
     let radioOn = false;
@@ -655,7 +657,7 @@
       document.getElementById("hud-radio").style.color = radioOn ? "#4cd98b" : "#eae4d8";
       if (radioOn) {
         ensureAudio();
-        showToast("Radio di bordo accesa: Synthwave 2011 FM");
+        showObjectToast("Radio di bordo: accesa (Synthwave 2011 FM).");
         radioInterval = setInterval(() => {
           if (!radioOn) return;
           const note = CHILL_NOTES[radioStep % CHILL_NOTES.length];
@@ -665,7 +667,7 @@
         }, 520);
       } else {
         clearInterval(radioInterval);
-        showToast("Radio di bordo spenta.");
+        showObjectToast("Radio di bordo: spenta.");
       }
     }
 
@@ -868,7 +870,7 @@
     }
 
     /* =========================================================================
-       4. SCENA 3D THREE.JS (STILE PS1 RETRO + PARTENZA DALLA TERRA)
+       4. SCENA 3D THREE.JS + SISTEMA COLLISIONI SOLIDE (MURI + OGGETTI + NPC)
     ========================================================================= */
     const container = document.getElementById("game-container");
     const scene = new THREE.Scene();
@@ -923,48 +925,97 @@
     const trimMat = new THREE.MeshLambertMaterial({ color: 0x5c4738 });
     const pipeMat = new THREE.MeshLambertMaterial({ color: 0x7b828c });
 
-    function addBox(w, h, d, x, y, z, mat) {
+    // Liste collider fisici (nessun muro o oggetto trapassabile!)
+    const SOLID_BOXES = [];
+    const SOLID_CIRCLES = [];
+
+    function registerBoxCollider(x, z, w, d) {
+      SOLID_BOXES.push({
+        minX: x - w * 0.5,
+        maxX: x + w * 0.5,
+        minZ: z - d * 0.5,
+        maxZ: z + d * 0.5
+      });
+    }
+
+    function registerCircleCollider(x, z, r) {
+      SOLID_CIRCLES.push({ x, z, r });
+    }
+
+    function addBox(w, h, d, x, y, z, mat, solid = false) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
       m.position.set(x, y, z);
       scene.add(m);
+      if (solid) registerBoxCollider(x, z, w, d);
       return m;
     }
 
     // Pavimenti e soffitti
     addBox(12, 0.2, 10, 0, -0.1, -11, floorMat);
     addBox(12, 0.2, 10, 0, 3.8, -11, ceilMat);
-    addBox(5, 0.2, 12, 0, -0.1, 0, floorMat);
-    addBox(5, 0.2, 12, 0, 3.8, 0, ceilMat);
-    addBox(6.5, 0.2, 8, -5.75, -0.1, 0, floorMat);
-    addBox(6.5, 0.2, 8, -5.75, 3.8, 0, ceilMat);
-    addBox(6.5, 0.2, 8, 5.75, -0.1, 0, floorMat);
-    addBox(6.5, 0.2, 8, 5.75, 3.8, 0, ceilMat);
+    addBox(4.4, 0.2, 12, 0, -0.1, 0, floorMat);
+    addBox(4.4, 0.2, 12, 0, 3.8, 0, ceilMat);
+    addBox(6.8, 0.2, 7.2, -5.6, -0.1, 0, floorMat);
+    addBox(6.8, 0.2, 7.2, -5.6, 3.8, 0, ceilMat);
+    addBox(6.8, 0.2, 7.2, 5.6, -0.1, 0, floorMat);
+    addBox(6.8, 0.2, 7.2, 5.6, 3.8, 0, ceilMat);
     addBox(14, 0.2, 10, 0, -0.1, 11, floorMat);
     addBox(14, 0.2, 10, 0, 3.8, 11, ceilMat);
 
-    // Costolature curve e tubi nel corridoio
-    for (let z = -5.2; z <= 5.2; z += 2.6) {
-      const arch = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.12, 6, 14, Math.PI), metalDark);
-      arch.position.set(0, 1.35, z);
-      scene.add(arch);
+    // =========================================================================
+    // PORTALI STRUTTURALI COLLEGATI (Pilastri pavimento->soffitto + travi + saette)
+    // =========================================================================
+    function addBulkheadFrame(zPos) {
+      const halfSpan = 2.02;
+      // Pilastro sinistro ancorato a terra e soffitto (solido)
+      addBox(0.32, 3.8, 0.34, -halfSpan, 1.9, zPos, metalDark, true);
+      // Pilastro destro ancorato a terra e soffitto (solido)
+      addBox(0.32, 3.8, 0.34, halfSpan, 1.9, zPos, metalDark, true);
+      // Trave orizzontale superiore che collega i due pilastri al soffitto
+      addBox(halfSpan * 2 + 0.32, 0.3, 0.36, 0, 3.65, zPos, metalDark, false);
+
+      // Saette diagonali agli angoli alti per collegare pilastri e trave
+      [-1, 1].forEach(dir => {
+        const brace = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 0.24), trimMat);
+        brace.position.set(dir * (halfSpan - 0.28), 3.34, zPos);
+        brace.rotation.z = dir * 0.78;
+        scene.add(brace);
+
+        // Fascette di ancoraggio per i tubi a soffitto
+        const clamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.42), pipeMat);
+        clamp.position.set(dir * 1.25, 3.45, zPos);
+        scene.add(clamp);
+      });
     }
-    [-1.4, 1.4].forEach(x => {
-      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 12, 8), pipeMat);
+
+    addBulkheadFrame(-5.85);
+    addBulkheadFrame(-3.65);
+    addBulkheadFrame(3.65);
+    addBulkheadFrame(5.85);
+
+    // Tubazioni continue ancorate dalla paratia di prua (z = -15.9) a poppa (z = 15.9)
+    [-1.25, 1.25].forEach(x => {
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 31.8, 8), pipeMat);
       pipe.rotation.x = Math.PI / 2;
       pipe.position.set(x, 3.45, 0);
       scene.add(pipe);
     });
 
-    // Pareti e grande vetrata cabina
-    addBox(0.3, 3.8, 10, -6, 1.9, -11, wallMat);
-    addBox(0.3, 3.8, 10, 6, 1.9, -11, wallMat);
-    addBox(12, 1.05, 0.35, 0, 0.52, -16, metalDark);
-    addBox(12, 0.55, 0.35, 0, 3.55, -16, metalDark);
+    // =========================================================================
+    // PARETI ESTERNE E DIVISORIE (TUTTE SOLIDE)
+    // =========================================================================
+    // Cabina di pilotaggio
+    addBox(0.35, 3.8, 10.35, -6, 1.9, -11, wallMat, true);
+    addBox(0.35, 3.8, 10.35, 6, 1.9, -11, wallMat, true);
+    addBox(12.35, 1.05, 0.35, 0, 0.52, -16, metalDark, true); // parapetto vetrata solido
+    addBox(12.35, 0.55, 0.35, 0, 3.55, -16, metalDark, false);
+
     [-2.7, 2.7].forEach(x => {
       const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 2.6, 6), metalDark);
       strut.position.set(x, 2.15, -15.85);
       scene.add(strut);
     });
+
     const glass = new THREE.Mesh(
       new THREE.PlaneGeometry(11.6, 2.4),
       new THREE.MeshBasicMaterial({ color: 0x99d6ff, transparent: true, opacity: 0.08, side: THREE.DoubleSide })
@@ -972,27 +1023,40 @@
     glass.position.set(0, 2.15, -15.9);
     scene.add(glass);
 
-    // Pareti divisorie
-    addBox(3.5, 3.8, 0.3, -4.25, 1.9, -6, wallMat);
-    addBox(3.5, 3.8, 0.3, 4.25, 1.9, -6, wallMat);
-    addBox(0.3, 3.8, 8, -9, 1.9, 0, wallMat);
-    addBox(6.5, 3.8, 0.3, -5.75, 1.9, -4, wallMat);
-    addBox(6.5, 3.8, 0.3, -5.75, 1.9, 4, wallMat);
-    addBox(0.3, 3.8, 2, -2.5, 1.9, -5, wallMat);
-    addBox(0.3, 3.8, 2, -2.5, 1.9, 5, wallMat);
-    addBox(0.3, 3.8, 8, 9, 1.9, 0, wallMat);
-    addBox(6.5, 3.8, 0.3, 5.75, 1.9, -4, wallMat);
-    addBox(6.5, 3.8, 0.3, 5.75, 1.9, 4, wallMat);
-    addBox(0.3, 3.8, 2, 2.5, 1.9, -5, wallMat);
-    addBox(0.3, 3.8, 2, 2.5, 1.9, 5, wallMat);
-    addBox(0.3, 3.8, 10, -7, 1.9, 11, wallMat);
-    addBox(0.3, 3.8, 10, 7, 1.9, 11, wallMat);
-    addBox(14, 3.8, 0.3, 0, 1.9, 16, wallMat);
-    addBox(4.5, 3.8, 0.3, -4.75, 1.9, 6, wallMat);
-    addBox(4.5, 3.8, 0.3, 4.75, 1.9, 6, wallMat);
+    // Paratia Cabina <-> Corridoio (apertura centrale da x = -2.2 a +2.2)
+    addBox(3.8, 3.8, 0.35, -4.1, 1.9, -6, wallMat, true);
+    addBox(3.8, 3.8, 0.35, 4.1, 1.9, -6, wallMat, true);
+    addBox(4.4, 0.85, 0.35, 0, 3.38, -6, wallMat, false);
 
-    // Console Cabina + Schermi CRT
-    addBox(7.2, 0.9, 1.5, 0, 0.45, -14.6, metalDark);
+    // Corridoio pareti corte tra le porte laterali
+    addBox(0.35, 3.8, 2.4, -2.2, 1.9, -4.8, wallMat, true);
+    addBox(0.35, 3.8, 2.4, -2.2, 1.9, 4.8, wallMat, true);
+    addBox(0.35, 3.8, 2.4, 2.2, 1.9, -4.8, wallMat, true);
+    addBox(0.35, 3.8, 2.4, 2.2, 1.9, 4.8, wallMat, true);
+
+    // Sala Motori (sinistra)
+    addBox(0.35, 3.8, 7.55, -9, 1.9, 0, wallMat, true);
+    addBox(7.15, 3.8, 0.35, -5.6, 1.9, -3.6, wallMat, true);
+    addBox(7.15, 3.8, 0.35, -5.6, 1.9, 3.6, wallMat, true);
+
+    // Sala Comunicazioni (destra)
+    addBox(0.35, 3.8, 7.55, 9, 1.9, 0, wallMat, true);
+    addBox(7.15, 3.8, 0.35, 5.6, 1.9, -3.6, wallMat, true);
+    addBox(7.15, 3.8, 0.35, 5.6, 1.9, 3.6, wallMat, true);
+
+    // Alloggi / Mensa (apertura centrale da x = -2.2 a +2.2)
+    addBox(4.8, 3.8, 0.35, -4.6, 1.9, 6, wallMat, true);
+    addBox(4.8, 3.8, 0.35, 4.6, 1.9, 6, wallMat, true);
+    addBox(4.4, 0.85, 0.35, 0, 3.38, 6, wallMat, false);
+    addBox(0.35, 3.8, 10.35, -7, 1.9, 11, wallMat, true);
+    addBox(0.35, 3.8, 10.35, 7, 1.9, 11, wallMat, true);
+    addBox(14.35, 3.8, 0.35, 0, 1.9, 16, wallMat, true);
+
+    // =========================================================================
+    // ARREDI E CONSOLE (TUTTI CON COLLISIONI SOLIDE)
+    // =========================================================================
+    // Console Cabina
+    addBox(7.2, 0.95, 1.5, 0, 0.48, -14.6, metalDark, true);
     const deskSlope = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.14, 1.1), metalDark);
     deskSlope.position.set(0, 0.98, -14.55);
     deskSlope.rotation.x = 0.22;
@@ -1007,7 +1071,7 @@
     const scrEng = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.72), new THREE.MeshBasicMaterial({ map: makeScreenTex(["REATTORE", "TEMP: 310K", "CARICO: 98%"], "#4cd98b") }));
     scrEng.position.set(2.0, 1.38, -14.9); scrEng.rotation.x = -0.18; scene.add(scrEng);
 
-    // Reattore Sala Motori
+    // Reattore Sala Motori (solido cilindrico)
     const reactorGroup = new THREE.Group();
     const reactorCore = new THREE.Mesh(
       new THREE.CylinderGeometry(0.75, 0.75, 3.4, 12),
@@ -1022,44 +1086,49 @@
     }
     reactorGroup.position.set(-7.6, 1.8, 0);
     scene.add(reactorGroup);
+    registerCircleCollider(-7.6, 0, 1.0);
 
-    addBox(1.3, 1.05, 1.6, -6.0, 0.52, -2.7, metalDark);
+    // Console Reattore (solida)
+    addBox(1.3, 1.05, 1.6, -6.0, 0.52, -2.5, metalDark, true);
     const sEng = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), new THREE.MeshBasicMaterial({ map: makeScreenTex(["PRESSIONE", "VALVOLA OK"], "#e28b3b") }));
-    sEng.position.set(-6.0, 1.38, -2.0); scene.add(sEng);
+    sEng.position.set(-6.0, 1.38, -1.68); scene.add(sEng);
 
-    // Console Comunicazioni
-    addBox(1.4, 1.05, 3.4, 7.6, 0.52, 0, metalDark);
+    // Console Comunicazioni (solida)
+    addBox(1.4, 1.05, 3.4, 7.8, 0.52, 0, metalDark, true);
     const sCom = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.9), new THREE.MeshBasicMaterial({ map: makeScreenTex(["HOUSTON LINK", "TELEMETRIA", "ANTENNA ATTIVA"], "#4cd98b") }));
-    sCom.position.set(6.88, 1.55, 0); sCom.rotation.y = -Math.PI / 2; scene.add(sCom);
+    sCom.position.set(7.08, 1.55, 0); sCom.rotation.y = -Math.PI / 2; scene.add(sCom);
 
-    // Alloggi: Tavolo + Casse Life Support + Cuccette
+    // Tavolo mensa rotondo (solido cilindrico)
     const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.12, 14), trimMat);
     tableTop.position.set(0, 0.88, 11.2); scene.add(tableTop);
     const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.3, 0.86, 10), metalDark);
     tableLeg.position.set(0, 0.43, 11.2); scene.add(tableLeg);
+    registerCircleCollider(0, 11.2, 1.32);
 
     const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.16, 10), new THREE.MeshLambertMaterial({ color: 0x22262e }));
     mug.position.set(0.45, 1.02, 11.0); scene.add(mug);
 
-    addBox(1.3, 0.75, 0.9, -4.4, 0.38, 14.5, new THREE.MeshLambertMaterial({ color: 0x3b443b }));
-    addBox(1.1, 0.82, 0.85, -5.8, 0.41, 14.4, metalDark);
+    // Casse Life Support + Terminale SUPPLY / 84 (solidi)
+    addBox(1.3, 0.75, 0.9, -4.4, 0.38, 14.8, new THREE.MeshLambertMaterial({ color: 0x3b443b }), true);
+    addBox(1.1, 0.82, 0.85, -5.8, 0.41, 14.7, metalDark, true);
     const supplyScr = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.32), new THREE.MeshBasicMaterial({ map: makeScreenTex(["SUPPLY / 84", "O2: 100%"], "#e2643b") }));
-    supplyScr.position.set(-5.8, 0.95, 13.95); scene.add(supplyScr);
+    supplyScr.position.set(-5.8, 0.95, 14.25); scene.add(supplyScr);
 
-    function createBunk(x, y, z) {
-      addBox(2.2, 0.25, 1.05, x, y, z, metalDark);
-      addBox(2.05, 0.16, 0.92, x, y + 0.18, z, new THREE.MeshLambertMaterial({ color: 0x3b4d63 }));
+    // Cuccette (solide)
+    function createBunk(x, y, z, solid) {
+      addBox(2.2, 0.25, 1.05, x, y, z, metalDark, solid);
+      addBox(2.05, 0.16, 0.92, x, y + 0.18, z, new THREE.MeshLambertMaterial({ color: 0x3b4d63 }), false);
     }
-    createBunk(-5.5, 0.4, 8.2);
-    createBunk(-5.5, 1.7, 8.2);
-    createBunk(-5.5, 0.4, 11.2);
+    createBunk(-5.6, 0.4, 8.2, true);
+    createBunk(-5.6, 1.7, 8.2, false);
+    createBunk(-5.6, 0.4, 11.2, true);
 
-    // Bancone caffè + Radio retro
-    addBox(1.4, 1.0, 3.8, 5.8, 0.5, 10.5, metalDark);
+    // Bancone caffè + Radio retro (solido)
+    addBox(1.4, 1.0, 3.8, 6.0, 0.5, 10.5, metalDark, true);
     const coffeeMachine = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.62, 10), new THREE.MeshLambertMaterial({ color: 0xb84a2c }));
-    coffeeMachine.position.set(5.55, 1.31, 9.4); scene.add(coffeeMachine);
-    addBox(0.48, 0.44, 0.88, 5.55, 1.22, 11.5, new THREE.MeshLambertMaterial({ color: 0x3b4d63 }));
-    addBox(0.1, 0.2, 0.6, 5.3, 1.24, 11.5, new THREE.MeshBasicMaterial({ color: 0x4cd98b }));
+    coffeeMachine.position.set(5.75, 1.31, 9.4); scene.add(coffeeMachine);
+    addBox(0.48, 0.44, 0.88, 5.75, 1.22, 11.5, new THREE.MeshLambertMaterial({ color: 0x3b4d63 }), false);
+    addBox(0.1, 0.2, 0.6, 5.5, 1.24, 11.5, new THREE.MeshBasicMaterial({ color: 0x4cd98b }), false);
 
     /* =========================================================================
        5. ESTERNO: PARTENZA DALLA TERRA (RAMPA 39B) -> DECOLLO -> SPAZIO & GIOVE
@@ -1140,7 +1209,7 @@
     scene.add(jupiter);
 
     /* =========================================================================
-       6. I 5 ASTRONAUTI PS1 LOW-POLY CON TUTE NASA
+       6. I 5 ASTRONAUTI PS1 LOW-POLY CON TUTE NASA (CON COLLIDER SOLIDO)
     ========================================================================= */
     function createPS1Astronaut(opts) {
       const g = new THREE.Group();
@@ -1234,13 +1303,16 @@
       g.position.set(opts.x, 0, opts.z);
       scene.add(g);
 
+      // Collider solido per non attraversare l'astronauta
+      registerCircleCollider(opts.x, opts.z, 0.45);
+
       return { group: g, torso, headGroup, id: opts.id, name: opts.name, x: opts.x, z: opts.z };
     }
 
     const npcDiego = createPS1Astronaut({
       id: "talk_diego",
       name: "Diego 'Turbo' Morales",
-      x: -1.6, z: -12.6,
+      x: -1.8, z: -12.6,
       suitTint: "#cfc7ba",
       stripeColor: "#d45d3a",
       skinBase: "#9c6d4e",
@@ -1254,7 +1326,7 @@
     const npcViktor = createPS1Astronaut({
       id: "talk_viktor",
       name: "Viktor 'Tank' Kovacs",
-      x: -2.3, z: 11.4,
+      x: -2.4, z: 11.4,
       suitTint: "#c7c2b8",
       stripeColor: "#48d6e8",
       skinBase: "#6b4936",
@@ -1268,7 +1340,7 @@
     const npcMatteo = createPS1Astronaut({
       id: "talk_matteo",
       name: "Matteo 'Rookie' Bellini",
-      x: 1.25, z: 2.2,
+      x: 1.05, z: 1.6,
       suitTint: "#d2cdc2",
       stripeColor: "#3b7dd4",
       skinBase: "#c79b7b",
@@ -1316,29 +1388,60 @@
     scene.add(marker);
 
     /* =========================================================================
-       7. COLLISIONI STANZE
+       7. MOTORE COLLISIONI CERCHIO-CONTRO-AABB + CERCHIO-CONTRO-CERCHIO
     ========================================================================= */
-    const WALKABLE_RECTS = [
-      { minX: -5.2, maxX: 5.2, minZ: -13.5, maxZ: -5.8, name: "CABINA DI PILOTAGGIO" },
-      { minX: -1.9, maxX: 1.9, minZ: -6.2,  maxZ: 6.2,  name: "CORRIDOIO CENTRALE" },
-      { minX: -8.2, maxX: -1.8, minZ: -3.2, maxZ: 3.2,  name: "SALA MOTORI" },
-      { minX: 1.8,  maxX: 8.2, minZ: -3.2,  maxZ: 3.2,  name: "SALA COMUNICAZIONI" },
-      { minX: -6.2, maxX: 6.2, minZ: 5.8,   maxZ: 15.0, name: "ALLOGGI / MENSA" }
-    ];
+    const PLAYER_RADIUS = 0.42;
 
-    function isWalkable(x, z) {
-      if (Math.hypot(x - 0, z - 11.2) < 1.65) return false;
-      for (const r of WALKABLE_RECTS) {
-        if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return true;
+    function resolvePlayerCollisions(x, z) {
+      let px = x;
+      let pz = z;
+
+      // Risolvi in 2 passate per gli angoli stretti
+      for (let pass = 0; pass < 2; pass++) {
+        // Collisione contro ogni muro / mobile / colonna (AABB)
+        for (const box of SOLID_BOXES) {
+          const closestX = Math.max(box.minX, Math.min(px, box.maxX));
+          const closestZ = Math.max(box.minZ, Math.min(pz, box.maxZ));
+          const dx = px - closestX;
+          const dz = pz - closestZ;
+          const distSq = dx * dx + dz * dz;
+
+          if (distSq < PLAYER_RADIUS * PLAYER_RADIUS) {
+            const dist = Math.sqrt(distSq);
+            if (dist > 0.0001) {
+              const overlap = PLAYER_RADIUS - dist;
+              px += (dx / dist) * overlap;
+              pz += (dz / dist) * overlap;
+            } else {
+              px += PLAYER_RADIUS;
+            }
+          }
+        }
+
+        // Collisione contro oggetti cilindrici e astronauti
+        for (const c of SOLID_CIRCLES) {
+          const dx = px - c.x;
+          const dz = pz - c.z;
+          const minDist = PLAYER_RADIUS + c.r;
+          const distSq = dx * dx + dz * dz;
+          if (distSq < minDist * minDist) {
+            const dist = Math.sqrt(distSq) || 0.001;
+            const overlap = minDist - dist;
+            px += (dx / dist) * overlap;
+            pz += (dz / dist) * overlap;
+          }
+        }
       }
-      return false;
+
+      return { x: px, z: pz };
     }
 
     function getRoomName(x, z) {
-      for (const r of WALKABLE_RECTS) {
-        if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return r.name;
-      }
-      return "PONTE PRINCIPALE";
+      if (z < -6) return "CABINA DI PILOTAGGIO";
+      if (z > 6) return "ALLOGGI / MENSA";
+      if (x < -2.2) return "SALA MOTORI";
+      if (x > 2.2) return "SALA COMUNICAZIONI";
+      return "CORRIDOIO CENTRALE";
     }
 
     /* =========================================================================
@@ -1349,35 +1452,35 @@
         id: "coffee",
         phase: "FASE 1 / 4 — RAMPA DI LANCIO (TERRA)",
         objective: "Prendi un caffè alla macchinetta negli Alloggi",
-        target: { x: 5.4, z: 9.4, y: 1.95 },
+        target: { x: 5.5, z: 9.4, y: 1.95 },
         flight: "A TERRA — RAMPA 39B"
       },
       {
         id: "talk_viktor",
         phase: "FASE 1 / 4 — RAMPA DI LANCIO (TERRA)",
         objective: "Parla con Viktor negli Alloggi prima di partire",
-        target: { x: -2.3, z: 11.4, y: 2.35 },
+        target: { x: -2.4, z: 11.4, y: 2.35 },
         flight: "A TERRA — RAMPA 39B"
       },
       {
         id: "talk_matteo",
         phase: "FASE 1 / 4 — RAMPA DI LANCIO (TERRA)",
         objective: "Controlla i portelloni con Matteo nel Corridoio Centrale",
-        target: { x: 1.25, z: 2.2, y: 2.35 },
+        target: { x: 1.05, z: 1.6, y: 2.35 },
         flight: "A TERRA — RAMPA 39B"
       },
       {
         id: "talk_diego",
         phase: "FASE 1 / 4 — RAMPA DI LANCIO (TERRA)",
         objective: "Vai in Cabina di Pilotaggio e parla con Diego",
-        target: { x: -1.6, z: -12.6, y: 2.35 },
+        target: { x: -1.8, z: -12.6, y: 2.35 },
         flight: "A TERRA — RAMPA 39B"
       },
       {
         id: "launch_console",
         phase: "FASE 1 / 4 — CONTO ALLA ROVESCIA",
         objective: "Avvia il decollo dalla Terra sulla Console Centrale",
-        target: { x: 0, z: -14.2, y: 1.9 },
+        target: { x: 0, z: -13.6, y: 1.9 },
         flight: "PRONTI AL DECOLLO"
       },
       {
@@ -1391,7 +1494,7 @@
         id: "valve_reactor",
         phase: "FASE 2 / 4 — USCITA DALL'ATMOSFERA",
         objective: "Stabilizza la pressione sulla Console del Reattore",
-        target: { x: -6.0, z: -2.4, y: 1.9 },
+        target: { x: -6.0, z: -1.6, y: 1.9 },
         flight: "ORBITA BASSA — 28.000 KM/H"
       },
       {
@@ -1405,14 +1508,14 @@
         id: "calib_comms",
         phase: "FASE 3 / 4 — ROTTA DI CROCIERA",
         objective: "Calibra il terminale di rotta verso Giove",
-        target: { x: 7.2, z: 0, y: 2.1 },
+        target: { x: 6.9, z: 0, y: 2.1 },
         flight: "CROCIERA — 42.000 KM/H"
       },
       {
         id: "final_orbit",
         phase: "FASE 4 / 4 — AVVICINAMENTO A GIOVE",
         objective: "Torna in Cabina e aggancia l'orbita di Giove sulla Console",
-        target: { x: 0, z: -14.2, y: 1.9 },
+        target: { x: 0, z: -13.6, y: 1.9 },
         flight: "INGRESSO ORBITA GIOVE"
       }
     ];
@@ -1431,7 +1534,8 @@
     const toastMsg = document.getElementById("toast-msg");
     let toastTimer = null;
 
-    function showToast(text) {
+    // Riquadro in basso a destra: usato SOLO per identificare/esaminare oggetti
+    function showObjectToast(text) {
       toastMsg.textContent = text;
       toastMsg.classList.add("show");
       clearTimeout(toastTimer);
@@ -1474,7 +1578,6 @@
     let typingTimer = null;
     let isTyping = false;
     let fullLineText = "";
-    let selectedChoiceIdx = 0;
 
     function startDialogue(lines, onComplete) {
       state = "dialogue";
@@ -1500,7 +1603,6 @@
         dlgHint.textContent = "[1-3 / CLICK] SCEGLI RISPOSTA";
         dlgChoices.style.display = "flex";
         dlgChoices.innerHTML = "";
-        selectedChoiceIdx = 0;
 
         line.choices.forEach((ch, idx) => {
           const btn = document.createElement("button");
@@ -1510,7 +1612,6 @@
           btn.addEventListener("mouseenter", () => {
             document.querySelectorAll(".dlg-choice").forEach(el => el.classList.remove("selected"));
             btn.classList.add("selected");
-            selectedChoiceIdx = idx;
           });
           btn.addEventListener("click", () => pickChoice(idx));
           dlgChoices.appendChild(btn);
@@ -1599,20 +1700,29 @@
     dlgText.addEventListener("click", handleDialogueAdvance);
 
     /* =========================================================================
-       10. DIALOGHI LIBERI CON TUTTI GLI ASTRONAUTI + INTERAZIONI STORIA
+       10. INTERAZIONI: ASTRONAUTI (SEMPRE MACCHINA DA SCRIVERE) + OGGETTI (TOAST)
     ========================================================================= */
     const INTERACTABLES = [
-      { id: "coffee",         x: 5.4,  z: 9.4,   label: "Macchina del caffè" },
-      { id: "supply_check",   x: -5.6, z: 13.8,  label: "Terminale Scorte" },
-      { id: "radio",          x: 5.4,  z: 11.5,  label: "Radio Synth di bordo" },
-      { id: "talk_viktor",    x: -2.3, z: 11.4,  label: "Parla con Viktor" },
-      { id: "talk_matteo",    x: 1.25, z: 2.2,   label: "Parla con Matteo" },
-      { id: "talk_diego",     x: -1.6, z: -12.6, label: "Parla con Diego" },
-      { id: "launch_console", x: 0,    z: -14.2, label: "Console di Pilotaggio" },
-      { id: "talk_elena",     x: -5.4, z: 1.4,   label: "Parla con Elena" },
-      { id: "valve_reactor",  x: -6.0, z: -2.4,  label: "Console Reattore" },
-      { id: "talk_sara",      x: 5.6,  z: -1.4,  label: "Parla con Sara" },
-      { id: "calib_comms",    x: 7.2,  z: 0,     label: "Terminale Comunicazioni" }
+      // Astronauti (aprono sempre dialogo macchina da scrivere + 3 scelte)
+      { id: "talk_viktor",    x: -2.4, z: 11.4,  r: 2.4, label: "Parla con Viktor" },
+      { id: "talk_matteo",    x: 1.05, z: 1.6,   r: 2.4, label: "Parla con Matteo" },
+      { id: "talk_diego",     x: -1.8, z: -12.6, r: 2.4, label: "Parla con Diego" },
+      { id: "talk_elena",     x: -5.4, z: 1.4,   r: 2.4, label: "Parla con Elena" },
+      { id: "talk_sara",      x: 5.6,  z: -1.4,  r: 2.4, label: "Parla con Sara" },
+
+      // Console operative
+      { id: "coffee",         x: 5.2,  z: 9.4,   r: 2.2, label: "Macchina del caffè" },
+      { id: "radio",          x: 5.2,  z: 11.5,  r: 2.2, label: "Radio Synth di bordo" },
+      { id: "launch_console", x: 0,    z: -13.6, r: 2.3, label: "Console di Pilotaggio" },
+      { id: "valve_reactor",  x: -6.0, z: -1.5,  r: 2.2, label: "Console Reattore" },
+      { id: "calib_comms",    x: 6.8,  z: 0,     r: 2.2, label: "Terminale Comunicazioni" },
+
+      // Oggetti descrittivi (mostrano riquadro informativo in basso a destra)
+      { id: "obj_supply",     x: -5.4, z: 13.8,  r: 2.2, label: "Esamina Terminale Scorte" },
+      { id: "obj_bunks",      x: -4.6, z: 8.5,   r: 2.2, label: "Esamina Cuccette" },
+      { id: "obj_table",      x: 0,    z: 11.2,  r: 2.3, label: "Esamina Tavolo Mensa" },
+      { id: "obj_reactor",    x: -6.8, z: 0.2,   r: 2.3, label: "Esamina Nucleo Reattore" },
+      { id: "obj_window",     x: 2.4,  z: -14.5, r: 2.3, label: "Osserva Vetrata Panoramica" }
     ];
 
     function getNearbyInteractable() {
@@ -1620,7 +1730,7 @@
       let bestDist = Infinity;
       for (const it of INTERACTABLES) {
         const d = Math.hypot(playerX - it.x, playerZ - it.z);
-        if (d < 2.6 && d < bestDist) {
+        if (d < it.r && d < bestDist) {
           bestDist = d;
           best = it;
         }
@@ -1628,7 +1738,7 @@
       return best;
     }
 
-    // Dialoghi extra quando parli liberamente con gli astronauti fuori dal loro step principale
+    // Dialoghi completi a macchina da scrivere per ogni astronauta anche fuori step missione
     function openFreeAstronautChat(npcId) {
       const inSpace = launching && launchProgress > 0.6;
 
@@ -1637,21 +1747,21 @@
           {
             speaker: "Viktor 'Tank' Kovacs",
             text: inSpace
-              ? "Guarda che silenzio adesso che abbiamo lasciato la Terra. Vuoi fare due chiacchiere per spezzare la monotonia?"
-              : "Siamo ancora fermi sulla rampa 39B, Capo. A cosa stai pensando prima che chiudano il portellone?",
+              ? "Il reattore ronza regolare e fuori c'è solo silenzio cosmico. Vuoi fare due chiacchiere mentre navighiamo?"
+              : "Siamo ancora sulla rampa 39B, Capo. A cosa pensi prima che sgancino la torre di lancio?",
             choices: [
               {
                 label: "Come ti trovi con questa tuta NASA?",
                 rep: 5,
-                reply: { speaker: "Viktor 'Tank' Kovacs", text: "Pesa quanto un frigorifero pieno, ma almeno tiene fuori il vuoto cosmico." }
+                reply: { speaker: "Viktor 'Tank' Kovacs", text: "Pesa quanto un frigorifero pieno, ma almeno tiene fuori il vuoto spaziale." }
               },
               {
-                label: "Hai messo un po' di musica sulla radio?",
+                label: "Vale la pena accendere la radio in mensa?",
                 rep: 5,
-                reply: { speaker: "Viktor 'Tank' Kovacs", text: "C'è un sintetizzatore sul bancone qui accanto: accendilo pure quando vuoi rilassarti." }
+                reply: { speaker: "Viktor 'Tank' Kovacs", text: "Assolutamente sì, sul bancone c'è un vecchio sintetizzatore FM che rilassa i nervi." }
               },
               {
-                label: "Niente, volevo solo sapere come stavi.",
+                label: "Volevo solo assicurarmi che fossi pronto.",
                 rep: 10,
                 reply: { speaker: "Viktor 'Tank' Kovacs", text: "Sempre pronto, Capo. Quando si tratta di esplorare, io ci sono." }
               }
@@ -1666,8 +1776,8 @@
           {
             speaker: "Matteo 'Rookie' Bellini",
             text: inSpace
-              ? "È il mio primo volo oltre l'orbita lunare... cerco di fare finta di niente, ma è pazzesco."
-              : "Ho controllato tre volte le guarnizioni del portellone centrale. È la mia prima missione vera, non voglio sbagliare nulla.",
+              ? "È il mio primo volo oltre l'orbita terrestre... cerco di restare calmo, ma guardare le stelle da qui è pazzesco."
+              : "Ho controllato tre volte le guarnizioni dei portelloni nel corridoio. È la mia prima missione vera, non voglio errori.",
             choices: [
               {
                 label: "Stai andando alla grande, respira e goditi il viaggio.",
@@ -1675,14 +1785,14 @@
                 reply: { speaker: "Matteo 'Rookie' Bellini", text: "Grazie Capo! Sentirselo dire da te mi toglie un bel peso." }
               },
               {
-                label: "Viktor ti stava cercando prima negli alloggi.",
+                label: "Viktor negli alloggi chiedeva di te.",
                 rep: 5,
-                reply: { speaker: "Matteo 'Rookie' Bellini", text: "Ah, grazie dell'avviso! Appena finisco il giro passo a salutarlo." }
+                reply: { speaker: "Matteo 'Rookie' Bellini", text: "Appena finisco questo controllo passo a salutarlo in mensa." }
               },
               {
-                label: "Basta che non apri il portellone mentre siamo in volo.",
+                label: "Basta che non apri il portellone mentre siamo in rotta.",
                 rep: 5,
-                reply: { speaker: "Matteo 'Rookie' Bellini", text: "Ahah, promesso! Ho messo il blocco di sicurezza doppio." }
+                reply: { speaker: "Matteo 'Rookie' Bellini", text: "Ahah, promesso! Ho inserito il blocco meccanico doppio." }
               }
             ]
           }
@@ -1695,8 +1805,8 @@
           {
             speaker: "Diego 'Turbo' Morales",
             text: inSpace
-              ? "Pilota automatico inserito, rotta dritta come un fuso verso Giove. Hai bisogno di qualcosa in cabina?"
-              : "Motori in pre-riscaldamento, cielo sereno su Cape Canaveral. Dimmi tu, Capo.",
+              ? "Pilota automatico inserito, rotta dritta verso Giove. Hai bisogno di qualcosa qui in cabina?"
+              : "Motori in pre-riscaldamento e cielo sereno su Cape Canaveral. Dimmi pure, Capo.",
             choices: [
               {
                 label: "Com'è la visuale dal parabrezza?",
@@ -1709,7 +1819,7 @@
                 reply: { speaker: "Diego 'Turbo' Morales", text: "Con questa spinta di crociera ci arriviamo prima che finisca il caffè." }
               },
               {
-                label: "Continua così, tengo d'occhio gli altri reparti.",
+                label: "Continua così, vado a controllare gli altri reparti.",
                 rep: 10,
                 reply: { speaker: "Diego 'Turbo' Morales", text: "Ricevuto Capo, qui in cabina è tutto sotto controllo." }
               }
@@ -1724,8 +1834,8 @@
           {
             speaker: "Elena 'Spark' Rostova",
             text: inSpace
-              ? "Il reattore ronza che è una meraviglia nello spazio aperto. Vuoi dare un'occhiata ai parametri?"
-              : "Sto tenendo d'occhio le turbine prima dell'accensione. Tutto freddo e pronto.",
+              ? "Il reattore fa le fusa come un gatto nello spazio aperto. Vuoi dare un'occhiata ai parametri?"
+              : "Sto monitorando le turbine prima dell'accensione. Tutto freddo e pronto per lo strappo.",
             choices: [
               {
                 label: "Sei il motivo per cui questa nave non cade a pezzi.",
@@ -1735,12 +1845,12 @@
               {
                 label: "C'è abbastanza energia anche per la radio in mensa?",
                 rep: 5,
-                reply: { speaker: "Elena 'Spark' Rostova", text: "Per quello vecchio stereo anni '80 basta una pila stilo, vai tranquillo." }
+                reply: { speaker: "Elena 'Spark' Rostova", text: "Per quel vecchio stereo basta una pila stilo, vai tranquillo." }
               },
               {
                 label: "Perfetto, ti lascio ai tuoi strumenti.",
                 rep: 5,
-                reply: { speaker: "Elena 'Spark' Rostova", text: "Fai un fischio se senti qualche vibrazione strana." }
+                reply: { speaker: "Elena 'Spark' Rostova", text: "Fai un fischio se senti qualche vibrazione strana sul ponte." }
               }
             ]
           }
@@ -1753,7 +1863,7 @@
           {
             speaker: "Sara 'Doc' Lin",
             text: inSpace
-              ? "I sensori a lungo raggio stanno già captando le tempeste magnetiche di Giove. Affascinante e inquietante."
+              ? "I sensori a lungo raggio captano già le tempeste magnetiche di Giove. Affascinante e inquietante."
               : "Sto scaricando le ultime mappe atmosferiche dalla base di Houston prima del lancio.",
             choices: [
               {
@@ -1780,23 +1890,39 @@
     function handleInteract(it) {
       const stepId = STEPS[currentStepIdx]?.id;
 
-      if (it.id === "radio") { toggleRadio(); return; }
-
-      if (it.id === "supply_check") {
-        startDialogue([
-          {
-            speaker: "Terminale Scorte [SUPPLY / 84]",
-            text: "Ossigeno: 100%. Razioni: 84 unità. Tute NASA: 5 operative. Sistemi di supporto vitale nominali.",
-            choices: [
-              { label: "Conferma lettura e chiudi.", rep: 5, reply: { speaker: "Sistema di Bordo", text: "Dati verificati." } },
-              { label: "Controlla pressione serbatoi.", rep: 5, reply: { speaker: "Sistema di Bordo", text: "Pressione stabile a 1.01 atm." } },
-              { label: "Esci dal terminale.", rep: 0, reply: { speaker: "Sistema di Bordo", text: "Standby." } }
-            ]
-          }
-        ], null);
+      // 1. OGGETTI DESCRITTIVI -> RIQUADRO IN BASSO A DESTRA
+      if (it.id === "radio") {
+        toggleRadio();
+        return;
+      }
+      if (it.id === "obj_supply") {
+        showObjectToast("Terminale SUPPLY / 84: Ossigeno 100%, 84 razioni, 5 tute NASA sigillate.");
+        return;
+      }
+      if (it.id === "obj_bunks") {
+        showObjectToast("Cuccette dell'equipaggio: moduli letto impilati con coperte termiche.");
+        return;
+      }
+      if (it.id === "obj_table") {
+        showObjectToast("Tavolo della mensa: tazza di caffè lasciata a raffreddare.");
+        return;
+      }
+      if (it.id === "obj_reactor") {
+        showObjectToast("Nucleo del reattore: plasma arancione stabile a 310 K.");
+        return;
+      }
+      if (it.id === "obj_window") {
+        if (!launching) {
+          showObjectToast("Vetrata panoramica: rampa di lancio 39B sulla Terra, cielo sereno.");
+        } else if (jupiter.visible) {
+          showObjectToast("Vetrata panoramica: il pianeta Giove brilla all'orizzonte.");
+        } else {
+          showObjectToast("Vetrata panoramica: spazio profondo, la Terra si allontana dietro di voi.");
+        }
         return;
       }
 
+      // 2. MACCHINA DEL CAFFÈ
       if (it.id === "coffee") {
         if (stepId === "coffee") {
           startDialogue([
@@ -1823,11 +1949,12 @@
             }
           ], () => advanceStep());
         } else {
-          showToast("Un altro caffè? Meglio non esagerare in viaggio.");
+          showObjectToast("Macchina del caffè espresso: ancora calda, profumo di tostatura forte.");
         }
         return;
       }
 
+      // 3. ASTRONAUTI -> SEMPRE DIALOGO MACCHINA DA SCRIVERE + 3 SCELTE
       if (it.id === "talk_viktor") {
         if (stepId === "talk_viktor") {
           startDialogue([
@@ -1988,7 +2115,7 @@
             }
           ], () => advanceStep());
         } else {
-          showToast("Console di pilotaggio: tutti i sistemi nominali.");
+          showObjectToast("Console di pilotaggio principale: telemetria e comandi di volo.");
         }
         return;
       }
@@ -2051,7 +2178,7 @@
             }
           ], () => advanceStep());
         } else {
-          showToast("Reattore stabile al 98%.");
+          showObjectToast("Console regolazione reattore: valvole e bilanciamento termico.");
         }
         return;
       }
@@ -2115,7 +2242,7 @@
             }
           ], () => advanceStep());
         } else {
-          showToast("Terminale comunicazioni sincronizzato.");
+          showObjectToast("Terminale comunicazioni: antenna a lungo raggio allineata.");
         }
       }
     }
@@ -2131,7 +2258,7 @@
 
     let state = "intro";
     let playerX = 0;
-    let playerZ = 13.4;
+    let playerZ = 13.6;
     let yaw = 0;
     let pitch = 0;
     let bobTime = 0;
@@ -2149,7 +2276,7 @@
       state = "playing";
       updateStepUI();
       requestLock();
-      showToast("USV-11 Orione — Rampa 39B, Cape Canaveral (Terra).");
+      showObjectToast("USV-11 Orione — Rampa 39B, Cape Canaveral (Terra).");
     });
 
     document.getElementById("btn-resume").addEventListener("click", () => {
@@ -2300,10 +2427,10 @@
           const vx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * speed;
           const vz = (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * speed;
 
-          const nx = playerX + vx * dt;
-          const nz = playerZ + vz * dt;
-          if (isWalkable(nx, playerZ)) playerX = nx;
-          if (isWalkable(playerX, nz)) playerZ = nz;
+          // Risoluzione collisioni continua con scorrimento fluido su muri e oggetti
+          const resolved = resolvePlayerCollisions(playerX + vx * dt, playerZ + vz * dt);
+          playerX = resolved.x;
+          playerZ = resolved.z;
 
           bobTime += dt * 8.5;
           stepSoundTimer += dt;
