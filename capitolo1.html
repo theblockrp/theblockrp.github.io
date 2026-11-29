@@ -13,49 +13,38 @@
     }
 
     :root {
-      --bg: #070a10;
-      --panel: #0e1420;
-      --border: rgba(255, 255, 255, 0.14);
-      --text: #eae6dc;
-      --muted: #8b95a8;
-      --amber: #e6a23c;
-      --cyan: #48d6e8;
-      --green: #42d68a;
-      --accent: #e0523c;
+      --text: #eae4d8;
+      --muted: #9b9488;
+      --amber: #e2a447;
+      --cyan: #57d6e6;
+      --green: #4cd98b;
+      --accent: #d45d3a;
+      --panel: rgba(10, 11, 15, 0.88);
     }
 
     html, body {
       width: 100%;
       height: 100%;
-      background: var(--bg);
+      background: #050608;
       color: var(--text);
       font-family: "Courier New", Courier, monospace;
       overflow: hidden;
     }
 
-    /* LAYOUT PRINCIPALE */
-    .game-shell {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 50% 25%, #111a2c 0%, #06080d 75%);
+    #game-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
     }
 
-    #ship-canvas {
+    #game-container canvas {
+      width: 100% !important;
+      height: 100% !important;
       display: block;
-      width: min(96vw, 1080px);
-      height: min(74vh, 620px);
-      background: #080c14;
-      border: 2px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
       image-rendering: pixelated;
     }
 
-    /* EFFETTO SCANLINES LEGGERO (Rispetta opzione VHS di index.html) */
+    /* LEGGERO FILTRO RETRO / CRT */
     .vhs-overlay {
       position: fixed;
       inset: 0;
@@ -66,141 +55,182 @@
           to bottom,
           rgba(0, 0, 0, 0) 0px,
           rgba(0, 0, 0, 0) 2px,
-          rgba(0, 0, 0, 0.18) 3px
+          rgba(0, 0, 0, 0.16) 3px
         ),
         radial-gradient(
           circle at center,
-          rgba(0, 0, 0, 0) 62%,
+          rgba(0, 0, 0, 0) 58%,
           rgba(0, 0, 0, 0.55) 100%
         );
+      transition: opacity 0.2s;
     }
 
     body.no-vhs .vhs-overlay {
-      display: none;
+      opacity: 0;
     }
 
-    /* HUD SUPERIORE */
+    /* HUD */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
     .hud-top {
-      width: min(96vw, 1080px);
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      background: rgba(10, 15, 24, 0.88);
-      border: 1px solid var(--border);
-      z-index: 10;
+      align-items: flex-start;
+      gap: 16px;
       font-size: 12px;
-      letter-spacing: 1.5px;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 6px #000;
     }
 
-    .hud-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .ship-tag {
+      color: var(--amber);
+      font-weight: bold;
     }
 
-    .status-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
+    .room-tag {
+      margin-top: 4px;
+      color: var(--cyan);
+      font-size: 11px;
     }
 
-    .hud-obj {
+    .obj-box {
+      background: rgba(8, 10, 14, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 2px solid var(--amber);
+      padding: 8px 18px;
       text-align: center;
-      flex: 1;
+      max-width: 460px;
     }
 
-    .hud-obj small {
-      display: block;
+    .obj-phase {
       font-size: 10px;
       color: var(--amber);
-      letter-spacing: 2.5px;
-      margin-bottom: 2px;
+      letter-spacing: 3px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
     }
 
     #hud-objective {
       font-size: 13px;
-      font-weight: bold;
       color: #fff;
+      font-weight: bold;
     }
 
-    .hud-stats {
-      display: flex;
-      align-items: center;
-      gap: 14px;
+    .hud-right {
       text-align: right;
+      color: rgba(234, 228, 216, 0.8);
+      line-height: 1.5;
     }
 
-    .hud-pill {
-      padding: 4px 9px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 11px;
+    #hud-rep {
+      color: var(--green);
+      font-weight: bold;
     }
 
-    .hud-pill strong {
-      color: var(--amber);
-    }
-
-    .hud-btn {
-      background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      padding: 5px 10px;
-      cursor: pointer;
-      text-decoration: none;
-    }
-
-    .hud-btn:hover {
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-
-    /* BARRA INFERIORE CONTROLLI */
     .hud-bottom {
-      width: min(96vw, 1080px);
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-      padding: 8px 14px;
-      background: rgba(10, 15, 24, 0.82);
-      border: 1px solid var(--border);
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .controls-mini {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: rgba(234, 228, 216, 0.62);
+      background: rgba(0, 0, 0, 0.45);
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #toast-msg {
+      background: rgba(10, 14, 18, 0.88);
+      border-left: 3px solid var(--green);
+      padding: 9px 14px;
       font-size: 12px;
-      color: var(--muted);
+      letter-spacing: 1px;
+      color: #fff;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* MIRINO + PROMPT */
+    .crosshair-wrap {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
       z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
     }
 
-    #prompt-bar {
-      color: var(--cyan);
-      font-weight: bold;
-      letter-spacing: 1.2px;
+    .crosshair {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 0 4px #000;
+      transition: transform 0.12s, background 0.12s;
     }
 
-    /* DIALOGO STILE GTA (IN BASSO SOPRA IL CANVAS) */
-    .dialogue-box {
+    .crosshair.active {
+      transform: scale(1.75);
+      background: var(--amber);
+    }
+
+    #interact-prompt {
+      background: rgba(8, 10, 14, 0.85);
+      border: 1px solid var(--amber);
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.12s;
+      white-space: nowrap;
+    }
+
+    #interact-prompt.show {
+      opacity: 1;
+    }
+
+    /* DIALOGO IN STILE GTA (IN BASSO) */
+    #dialogue-box {
       position: fixed;
       left: 50%;
       bottom: 26px;
       transform: translateX(-50%);
-      width: min(92vw, 820px);
-      background: rgba(9, 13, 21, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      width: min(760px, calc(100% - 32px));
+      z-index: 20;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       border-left: 4px solid var(--amber);
       padding: 20px 24px;
-      z-index: 30;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.92);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
       display: none;
     }
 
-    .dialogue-box.show {
+    #dialogue-box.show {
       display: block;
     }
 
@@ -211,128 +241,147 @@
       margin-bottom: 10px;
     }
 
-    .dlg-speaker {
+    #dlg-speaker {
       font-size: 13px;
-      font-weight: bold;
-      letter-spacing: 2.5px;
+      letter-spacing: 3px;
       text-transform: uppercase;
       color: var(--amber);
+      font-weight: bold;
     }
 
-    .dlg-role {
+    .dlg-hint {
       font-size: 11px;
       color: var(--muted);
       letter-spacing: 1.5px;
     }
 
-    .dlg-text {
+    #dlg-text {
       font-size: 15px;
       line-height: 1.55;
-      color: #f2eee6;
-      min-height: 54px;
-      margin-bottom: 14px;
+      color: #f3eee4;
+      margin-bottom: 16px;
     }
 
-    .dlg-choices {
+    #dlg-choices {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 8px;
     }
 
-    .choice-btn {
+    .dlg-choice {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #fff;
       font-family: inherit;
+      font-size: 13px;
       text-align: left;
-      padding: 11px 13px;
+      padding: 11px 14px;
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
     }
 
-    .choice-btn:hover {
+    .dlg-choice:hover {
       border-color: var(--amber);
-      background: rgba(230, 162, 60, 0.14);
+      background: rgba(226, 164, 71, 0.15);
     }
 
-    .choice-btn strong {
+    .dlg-choice small {
       display: block;
-      font-size: 12px;
-      color: var(--amber);
-      margin-bottom: 4px;
-      letter-spacing: 1px;
+      color: var(--cyan);
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      margin-top: 4px;
     }
 
-    .choice-btn span {
-      font-size: 12px;
-      color: #c2cad8;
-    }
-
-    .dlg-footer {
+    .dlg-next-row {
       display: flex;
       justify-content: flex-end;
-      align-items: center;
-      gap: 12px;
     }
 
-    /* OVERLAY MODALI (INTRO, MINIGIOCHI, FINE) */
-    .modal-overlay {
+    /* OVERLAY SCHERMATE (INTRO / PAUSA / FINE) */
+    .screen-overlay {
       position: fixed;
       inset: 0;
-      z-index: 40;
-      background: rgba(5, 8, 14, 0.88);
+      z-index: 30;
+      background: rgba(5, 6, 9, 0.88);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px;
     }
 
-    .modal-overlay.hidden {
+    .screen-overlay.hidden {
       display: none;
     }
 
-    .modal-card {
+    .panel {
       width: 100%;
-      max-width: 640px;
-      background: #0d1320;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-top: 4px solid var(--amber);
-      padding: 28px;
+      max-width: 660px;
+      background: #0c0e13;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 4px solid var(--amber);
+      padding: 30px;
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9);
     }
 
-    .modal-tag {
+    .panel-tag {
       font-size: 11px;
-      letter-spacing: 3px;
+      letter-spacing: 3.5px;
       color: var(--cyan);
       text-transform: uppercase;
       margin-bottom: 8px;
     }
 
-    .modal-title {
+    .panel-title {
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
-      letter-spacing: 2px;
+      font-size: clamp(1.7rem, 3.8vw, 2.5rem);
+      letter-spacing: 2.5px;
       text-transform: uppercase;
-      color: #f6f2ea;
-      margin-bottom: 14px;
+      color: #f6f1e7;
+      margin-bottom: 16px;
     }
 
-    .modal-desc {
+    .panel-desc {
       font-size: 14px;
-      line-height: 1.6;
-      color: #c7cedb;
-      margin-bottom: 18px;
+      line-height: 1.65;
+      color: #c9c3b8;
+      margin-bottom: 20px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 22px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .stat-box strong {
+      font-size: 15px;
+      color: var(--amber);
     }
 
     .btn-row {
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
-      gap: 10px;
-      margin-top: 16px;
+      gap: 12px;
     }
 
     .btn {
@@ -340,10 +389,10 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
       color: #fff;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13px;
       letter-spacing: 2.5px;
       text-transform: uppercase;
-      padding: 10px 18px;
+      padding: 11px 20px;
       cursor: pointer;
       text-decoration: none;
       display: inline-block;
@@ -358,4 +407,1116 @@
     .btn-primary {
       background: var(--amber);
       border-color: var(--amber);
-      color
+      color: #0b0c10;
+      font-weight: bold;
+    }
+
+    .btn-primary:hover {
+      background: #f0b55a;
+      border-color: #f0b55a;
+    }
+
+    @media (max-width: 680px) {
+      #dlg-choices { grid-template-columns: 1fr; }
+      .controls-mini { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+  <div class="vhs-overlay"></div>
+
+  <!-- HUD -->
+  <div class="hud-layer">
+    <div class="hud-top">
+      <div>
+        <div class="ship-tag">USV-11 "ORIONE" // ROTTA TERRA → GIOVE</div>
+        <div class="room-tag" id="hud-room">ZONA: ALLOGGI EQUIPAGGIO</div>
+      </div>
+
+      <div class="obj-box">
+        <div class="obj-phase" id="hud-phase">FASE 1 / 4 — PRE-DECOLLO</div>
+        <div id="hud-objective">Prendi un caffè negli alloggi per svegliarti</div>
+      </div>
+
+      <div class="hud-right">
+        <div>STATO: <span id="hud-flight" style="color:#e2a447;">ORBITA BASSA</span></div>
+        <div>REP: <span id="hud-rep">0</span> • RADIO: <span id="hud-radio">OFF</span></div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="controls-mini">
+        WASD: Cammina • MOUSE: Guarda • E / CLICK: Interagisci • ESC: Pausa
+      </div>
+      <div id="toast-msg"></div>
+    </div>
+  </div>
+
+  <!-- MIRINO -->
+  <div class="crosshair-wrap">
+    <div class="crosshair" id="crosshair"></div>
+    <div id="interact-prompt">[E] INTERAGISCI</div>
+  </div>
+
+  <!-- BOX DIALOGO STILE GTA -->
+  <div id="dialogue-box">
+    <div class="dlg-header">
+      <div id="dlg-speaker">DIEGO 'TURBO' MORALES</div>
+      <div class="dlg-hint" id="dlg-hint">[SPAZIO / CLICK] AVANTI</div>
+    </div>
+    <div id="dlg-text"></div>
+    <div id="dlg-choices"></div>
+    <div class="dlg-next-row" id="dlg-next-row">
+      <button class="btn btn-primary" id="btn-dlg-next" type="button" style="padding:8px 16px; font-size:12px;">Avanti ▸</button>
+    </div>
+  </div>
+
+  <!-- INTRO OVERLAY -->
+  <div class="screen-overlay" id="intro-overlay">
+    <div class="panel">
+      <div class="panel-tag">CAPITOLO 01 // NOVEMBRE 2011 — PARTENZA</div>
+      <h1 class="panel-title">Decollo e rotta per Giove</h1>
+      <p class="panel-desc">
+        Siete a bordo della <strong>USV-11 "Orione"</strong>, pronti a lasciare l'orbita terrestre verso Giove.
+        Niente allarmi, niente mostri: solo un equipaggio mezzo assonnato, caffè scadente, console retro anni 2000 e una lunga traversata tra le stelle.
+        Esplora la nave, chiacchiera con la squadra e gestisci le fasi di volo fino all'orbita gioviana.
+      </p>
+      <div class="btn-row">
+        <a href="index.html" class="btn">← Menu</a>
+        <button class="btn btn-primary" id="btn-start" type="button">Inizia turno ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSA OVERLAY -->
+  <div class="screen-overlay hidden" id="pause-overlay">
+    <div class="panel" style="max-width:440px; text-align:center;">
+      <div class="panel-tag">TURNO IN PAUSA</div>
+      <h2 class="panel-title" style="font-size:1.7rem;">Pausa a bordo</h2>
+      <p class="panel-desc" style="margin-bottom:18px;">
+        Clicca su <strong>Riprendi</strong> per tornare alla visuale in prima persona.
+      </p>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-primary" id="btn-resume" type="button">Riprendi</button>
+        <a href="index.html" class="btn">Menu Principale</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINE CAPITOLO OVERLAY -->
+  <div class="screen-overlay hidden" id="end-overlay">
+    <div class="panel" style="border-left-color:#4cd98b;">
+      <div class="panel-tag">CAPITOLO 1 COMPLETATO // SALVATAGGIO AGGIORNATO</div>
+      <h2 class="panel-title" style="color:#4cd98b;">In orbita su Giove</h2>
+      <p class="panel-desc" id="end-desc">
+        La USV-11 "Orione" ha agganciato l'orbita bassa di Giove. Il gigante gassoso riempie tutta la vetrata della cabina.
+        La parte rilassata della missione finisce qui: è il momento di preparare la discesa.
+      </p>
+      <div class="stats-row" id="end-stats"></div>
+      <div class="btn-row">
+        <a href="capitolo2.html" class="btn btn-primary">Capitolo 2 ▸</a>
+        <a href="index.html" class="btn">Menu Principale</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- THREE.JS CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       1. SALVATAGGIO & OPZIONI (Compatibile con index.html e capitolo2.html)
+    ========================================================================= */
+    const SAVE_KEY = "giove2011_save";
+    const OPT_KEY = "giove2011_options";
+
+    const options = JSON.parse(localStorage.getItem(OPT_KEY) || '{"vhs":true,"sfx":true}');
+    if (!options.vhs) document.body.classList.add("no-vhs");
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          chapter: Number(parsed.chapter) || 1,
+          completedChapters: Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [],
+          reputation: Number(parsed.reputation) || 0,
+          choices: parsed.choices && typeof parsed.choices === "object" ? parsed.choices : {},
+          crew: parsed.crew || { marco: true, elena: true, diego: true, sara: true, viktor: true }
+        };
+      } catch (_) {
+        return {
+          chapter: 1,
+          completedChapters: [],
+          reputation: 0,
+          choices: {},
+          crew: { marco: true, elena: true, diego: true, sara: true, viktor: true }
+        };
+      }
+    }
+
+    function writeSave(data) {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    }
+
+    const saveData = loadSave();
+    let sessionRep = saveData.reputation || 0;
+    const sessionChoices = { ...saveData.choices };
+
+    /* =========================================================================
+       2. AUDIO PROCEDURALE CHILL (Passi, Console, Radio Synth Lo-Fi)
+    ========================================================================= */
+    let audioCtx = null;
+    let radioOn = false;
+    let radioInterval = null;
+    let radioStep = 0;
+
+    function ensureAudio() {
+      if (!options.sfx) return null;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playTone(freq, dur = 0.09, type = "triangle", vol = 0.045, slide = null) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    }
+
+    function playFootstep() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(110 + Math.random() * 25, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(45, ctx.currentTime + 0.06);
+      gain.gain.setValueAtTime(0.035, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.06);
+    }
+
+    function playLaunchRumble() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(58, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(92, ctx.currentTime + 2.8);
+      gain.gain.setValueAtTime(0.07, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 3.2);
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 180;
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 3.2);
+    }
+
+    const CHILL_NOTES = [220, 261.63, 329.63, 392.0, 329.63, 261.63, 293.66, 349.23];
+    function toggleRadio() {
+      radioOn = !radioOn;
+      document.getElementById("hud-radio").textContent = radioOn ? "ON" : "OFF";
+      document.getElementById("hud-radio").style.color = radioOn ? "#4cd98b" : "#eae4d8";
+      if (radioOn) {
+        ensureAudio();
+        showToast("Radio di bordo accesa: Synthwave 2011 FM");
+        radioInterval = setInterval(() => {
+          if (!radioOn) return;
+          const note = CHILL_NOTES[radioStep % CHILL_NOTES.length];
+          playTone(note, 0.42, "sine", 0.025);
+          if (radioStep % 4 === 0) playTone(note / 2, 0.65, "triangle", 0.02);
+          radioStep++;
+        }, 520);
+      } else {
+        clearInterval(radioInterval);
+        showToast("Radio di bordo spenta.");
+      }
+    }
+
+    /* =========================================================================
+       3. MOTORE 3D THREE.JS — INTERNO NAVICELLA USV-11 "ORIONE"
+    ========================================================================= */
+    const container = document.getElementById("game-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x03050a);
+
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.rotation.order = "YXZ";
+
+    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    const RETRO_SCALE = 2.2;
+
+    function handleResize() {
+      const w = Math.max(320, Math.floor(window.innerWidth / RETRO_SCALE));
+      const h = Math.max(200, Math.floor(window.innerHeight / RETRO_SCALE));
+      renderer.setSize(w, h, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    container.appendChild(renderer.domElement);
+
+    // Luci interne calde retro sci-fi
+    scene.add(new THREE.AmbientLight(0x8899b5, 0.55));
+
+    const cockpitLight = new THREE.PointLight(0x7cc8ff, 1.35, 18);
+    cockpitLight.position.set(0, 3.3, -11);
+    scene.add(cockpitLight);
+
+    const corridorLight = new THREE.PointLight(0xffcf8a, 1.1, 14);
+    corridorLight.position.set(0, 3.2, 0);
+    scene.add(corridorLight);
+
+    const engLight = new THREE.PointLight(0xff8c42, 1.3, 14);
+    engLight.position.set(-5.8, 3.1, 0);
+    scene.add(engLight);
+
+    const commsLight = new THREE.PointLight(0x4ed6e8, 1.25, 14);
+    commsLight.position.set(5.8, 3.1, 0);
+    scene.add(commsLight);
+
+    const quartersLight = new THREE.PointLight(0xffd7a1, 1.4, 18);
+    quartersLight.position.set(0, 3.3, 10.5);
+    scene.add(quartersLight);
+
+    // Materiali retro
+    const floorMat = new THREE.MeshLambertMaterial({ color: 0x262b34 });
+    const ceilMat = new THREE.MeshLambertMaterial({ color: 0x1a1e26 });
+    const wallMat = new THREE.MeshLambertMaterial({ color: 0x3b4250 });
+    const trimMat = new THREE.MeshLambertMaterial({ color: 0x5c4738 });
+    const consoleMat = new THREE.MeshLambertMaterial({ color: 0x1d222b });
+    const screenCyan = new THREE.MeshBasicMaterial({ color: 0x48d6e8 });
+    const screenAmber = new THREE.MeshBasicMaterial({ color: 0xe2a447 });
+    const screenGreen = new THREE.MeshBasicMaterial({ color: 0x4cd98b });
+
+    function addBox(w, h, d, x, y, z, mat) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      scene.add(m);
+      return m;
+    }
+
+    // Pavimenti e soffitti delle 5 aree
+    // 1. Cabina (-6..6, -16..-6)
+    addBox(12, 0.2, 10, 0, -0.1, -11, floorMat);
+    addBox(12, 0.2, 10, 0, 3.8, -11, ceilMat);
+    // 2. Corridoio (-2.5..2.5, -6..6)
+    addBox(5, 0.2, 12, 0, -0.1, 0, floorMat);
+    addBox(5, 0.2, 12, 0, 3.8, 0, ceilMat);
+    // 3. Sala Motori (-9..-2.5, -4..4)
+    addBox(6.5, 0.2, 8, -5.75, -0.1, 0, floorMat);
+    addBox(6.5, 0.2, 8, -5.75, 3.8, 0, ceilMat);
+    // 4. Sala Comunicazioni (2.5..9, -4..4)
+    addBox(6.5, 0.2, 8, 5.75, -0.1, 0, floorMat);
+    addBox(6.5, 0.2, 8, 5.75, 3.8, 0, ceilMat);
+    // 5. Alloggi / Mensa (-7..7, 6..16)
+    addBox(14, 0.2, 10, 0, -0.1, 11, floorMat);
+    addBox(14, 0.2, 10, 0, 3.8, 11, ceilMat);
+
+    // Pareti esterne (lasciando vetrata aperta a z = -16 in cabina)
+    // Cabina pareti laterali e cornice vetrata
+    addBox(0.3, 3.8, 10, -6, 1.9, -11, wallMat);
+    addBox(0.3, 3.8, 10, 6, 1.9, -11, wallMat);
+    addBox(12, 1.1, 0.3, 0, 0.55, -16, wallMat); // parte bassa vetrata
+    addBox(12, 0.6, 0.3, 0, 3.5, -16, wallMat);  // parte alta vetrata
+    addBox(0.25, 2.3, 0.25, -2.6, 2.1, -15.9, trimMat); // montanti finestra
+    addBox(0.25, 2.3, 0.25, 2.6, 2.1, -15.9, trimMat);
+    // Parete tra cabina e corridoio (con apertura centrale x: -2.5..2.5)
+    addBox(3.5, 3.8, 0.3, -4.25, 1.9, -6, wallMat);
+    addBox(3.5, 3.8, 0.3, 4.25, 1.9, -6, wallMat);
+
+    // Pareti Sala Motori (sinistra)
+    addBox(0.3, 3.8, 8, -9, 1.9, 0, wallMat);
+    addBox(6.5, 3.8, 0.3, -5.75, 1.9, -4, wallMat);
+    addBox(6.5, 3.8, 0.3, -5.75, 1.9, 4, wallMat);
+    addBox(0.3, 3.8, 2, -2.5, 1.9, -5, wallMat);
+    addBox(0.3, 3.8, 2, -2.5, 1.9, 5, wallMat);
+
+    // Pareti Sala Comunicazioni (destra)
+    addBox(0.3, 3.8, 8, 9, 1.9, 0, wallMat);
+    addBox(6.5, 3.8, 0.3, 5.75, 1.9, -4, wallMat);
+    addBox(6.5, 3.8, 0.3, 5.75, 1.9, 4, wallMat);
+    addBox(0.3, 3.8, 2, 2.5, 1.9, -5, wallMat);
+    addBox(0.3, 3.8, 2, 2.5, 1.9, 5, wallMat);
+
+    // Pareti Alloggi / Mensa
+    addBox(0.3, 3.8, 10, -7, 1.9, 11, wallMat);
+    addBox(0.3, 3.8, 10, 7, 1.9, 11, wallMat);
+    addBox(14, 3.8, 0.3, 0, 1.9, 16, wallMat);
+    addBox(4.5, 3.8, 0.3, -4.75, 1.9, 6, wallMat);
+    addBox(4.5, 3.8, 0.3, 4.75, 1.9, 6, wallMat);
+
+    // --- ARREDI E CONSOLE ---
+    // Console principale Cabina
+    addBox(6.6, 1.0, 1.4, 0, 0.5, -14.6, consoleMat);
+    addBox(2.0, 0.45, 0.1, -1.8, 1.15, -14.2, screenCyan);
+    addBox(2.0, 0.45, 0.1, 1.8, 1.15, -14.2, screenAmber);
+    addBox(1.4, 0.4, 0.1, 0, 1.15, -14.2, screenGreen);
+
+    // Reattore in Sala Motori
+    const reactorCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.9, 0.9, 3.2, 8),
+      new THREE.MeshBasicMaterial({ color: 0xff8c42 })
+    );
+    reactorCore.position.set(-7.6, 1.7, 0);
+    scene.add(reactorCore);
+    addBox(1.2, 1.1, 1.8, -6.0, 0.55, -2.8, consoleMat);
+    addBox(0.9, 0.45, 0.1, -6.0, 1.2, -2.0, screenAmber);
+
+    // Console Comunicazioni (destra)
+    addBox(1.4, 1.1, 3.4, 7.6, 0.55, 0, consoleMat);
+    addBox(0.1, 0.7, 2.6, 7.0, 1.4, 0, screenCyan);
+
+    // Alloggi: Tavolo mensa, cuccette, macchina del caffè, jukebox/radio
+    addBox(2.8, 0.15, 1.6, 0, 0.85, 11.2, trimMat); // tavolo mensa
+    addBox(0.2, 0.85, 0.2, -1.1, 0.42, 10.6, consoleMat);
+    addBox(0.2, 0.85, 0.2, 1.1, 0.42, 10.6, consoleMat);
+    addBox(0.2, 0.85, 0.2, -1.1, 0.42, 11.8, consoleMat);
+    addBox(0.2, 0.85, 0.2, 1.1, 0.42, 11.8, consoleMat);
+
+    // Cuccette a sinistra
+    addBox(2.2, 0.45, 1.1, -5.5, 0.45, 8.2, trimMat);
+    addBox(2.2, 0.45, 1.1, -5.5, 1.85, 8.2, trimMat);
+    addBox(2.2, 0.45, 1.1, -5.5, 0.45, 13.4, trimMat);
+
+    // Bancone caffè + Radio a destra
+    addBox(1.4, 1.0, 3.8, 5.8, 0.5, 10.5, consoleMat);
+    addBox(0.55, 0.65, 0.55, 5.6, 1.32, 9.4, new THREE.MeshLambertMaterial({ color: 0xb84a2c })); // macchina caffè
+    addBox(0.5, 0.5, 0.9, 5.6, 1.25, 11.5, new THREE.MeshLambertMaterial({ color: 0x3b4d63 })); // radio retro
+    addBox(0.12, 0.25, 0.65, 5.33, 1.25, 11.5, screenGreen);
+
+    // --- SPAZIO FUORI DALLA VETRATA (STELLE + TERRA + GIOVE) ---
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 700;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 180;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 90 + 5;
+      starPos[i * 3 + 2] = -24 - Math.random() * 140;
+    }
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.45 }));
+    scene.add(stars);
+
+    // Terra (visibile all'inizio, si rimpicciolisce dopo il decollo)
+    const earth = new THREE.Mesh(
+      new THREE.SphereGeometry(14, 18, 14),
+      new THREE.MeshBasicMaterial({ color: 0x2d78c9 })
+    );
+    earth.position.set(-14, 4, -62);
+    scene.add(earth);
+
+    // Giove (appare in lontananza in Fase 3 e diventa enorme in Fase 4)
+    const jupiter = new THREE.Mesh(
+      new THREE.SphereGeometry(22, 20, 16),
+      new THREE.MeshBasicMaterial({ color: 0xc97b42 })
+    );
+    jupiter.position.set(18, 6, -150);
+    jupiter.visible = false;
+    scene.add(jupiter);
+
+    // --- EQUIPAGGIO IN 3D (NPC LOW-POLY) ---
+    function createCrewNPC(x, z, suitColor, name) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32, 0.38, 1.25, 8),
+        new THREE.MeshLambertMaterial({ color: suitColor })
+      );
+      body.position.y = 0.85;
+      g.add(body);
+
+      const head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 10, 8),
+        new THREE.MeshLambertMaterial({ color: 0xe3bfa0 })
+      );
+      head.position.y = 1.72;
+      g.add(head);
+
+      const visor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.12, 0.12),
+        new THREE.MeshBasicMaterial({ color: 0x181c24 })
+      );
+      visor.position.set(0, 1.74, 0.24);
+      g.add(visor);
+
+      g.position.set(x, 0, z);
+      scene.add(g);
+      return { group: g, name, x, z };
+    }
+
+    const npcDiego  = createCrewNPC(-1.6, -12.8, 0xd45d3a, "Diego");
+    const npcElena  = createCrewNPC(-5.4, 1.4,   0x3c91c9, "Elena");
+    const npcSara   = createCrewNPC(5.6,  -1.4,  0x4cd98b, "Sara");
+    const npcViktor = createCrewNPC(-2.2, 11.4,  0x7a6a53, "Viktor");
+    const allNPCs = [npcDiego, npcElena, npcSara, npcViktor];
+
+    // Indicatore luminoso dell'obiettivo corrente
+    const marker = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.22, 0),
+      new THREE.MeshBasicMaterial({ color: 0xe2a447 })
+    );
+    scene.add(marker);
+
+    /* =========================================================================
+       4. COLLISIONI STANZE (RETTANGOLI CALPESTABILI)
+    ========================================================================= */
+    const WALKABLE_RECTS = [
+      { minX: -5.2, maxX: 5.2, minZ: -13.6, maxZ: -5.8, name: "CABINA DI PILOTAGGIO" },
+      { minX: -1.9, maxX: 1.9, minZ: -6.2,  maxZ: 6.2,  name: "CORRIDOIO CENTRALE" },
+      { minX: -8.2, maxX: -1.8, minZ: -3.2, maxZ: 3.2,  name: "SALA MOTORI" },
+      { minX: 1.8,  maxX: 8.2, minZ: -3.2,  maxZ: 3.2,  name: "SALA COMUNICAZIONI" },
+      { minX: -6.2, maxX: 6.2, minZ: 5.8,   maxZ: 15.0, name: "ALLOGGI / MENSA" }
+    ];
+
+    function isWalkable(x, z) {
+      // Evita di attraversare il tavolo mensa al centro degli alloggi
+      if (x > -1.7 && x < 1.7 && z > 10.1 && z < 12.3) return false;
+      for (const r of WALKABLE_RECTS) {
+        if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return true;
+      }
+      return false;
+    }
+
+    function getRoomName(x, z) {
+      for (const r of WALKABLE_RECTS) {
+        if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return r.name;
+      }
+      return "PONTE PRINCIPALE";
+    }
+
+    /* =========================================================================
+       5. SISTEMA DI FASI, COMPITI E DIALOGHI STILE GTA
+    ========================================================================= */
+    const STEPS = [
+      {
+        id: "coffee",
+        phase: "FASE 1 / 4 — PRE-DECOLLO",
+        objective: "Prendi un caffè alla macchinetta negli Alloggi",
+        target: { x: 5.4, z: 9.4, y: 2.0 },
+        flight: "ORBITA BASSA"
+      },
+      {
+        id: "talk_diego",
+        phase: "FASE 1 / 4 — PRE-DECOLLO",
+        objective: "Vai in Cabina di Pilotaggio e parla con Diego",
+        target: { x: -1.6, z: -12.8, y: 2.35 },
+        flight: "ORBITA BASSA"
+      },
+      {
+        id: "launch_console",
+        phase: "FASE 1 / 4 — PRE-DECOLLO",
+        objective: "Attiva la sequenza di decollo sulla Console Centrale",
+        target: { x: 0, z: -14.2, y: 1.9 },
+        flight: "CONTO ALLA ROVESCIA"
+      },
+      {
+        id: "talk_elena",
+        phase: "FASE 2 / 4 — USCITA DALL'ORBITA",
+        objective: "Vai in Sala Motori (sinistra) e controlla con Elena",
+        target: { x: -5.4, z: 1.4, y: 2.35 },
+        flight: "SPINTA MOTORI 100%"
+      },
+      {
+        id: "valve_reactor",
+        phase: "FASE 2 / 4 — USCITA DALL'ORBITA",
+        objective: "Stabilizza la pressione sulla Console del Reattore",
+        target: { x: -6.0, z: -2.4, y: 1.9 },
+        flight: "SPINTA MOTORI 100%"
+      },
+      {
+        id: "talk_sara",
+        phase: "FASE 3 / 4 — ROTTA DI CROCIERA",
+        objective: "Vai in Sala Comunicazioni (destra) e parla con Sara",
+        target: { x: 5.6, z: -1.4, y: 2.35 },
+        flight: "CROCIERA — 42.000 KM/H"
+      },
+      {
+        id: "calib_comms",
+        phase: "FASE 3 / 4 — ROTTA DI CROCIERA",
+        objective: "Calibra il terminale di rotta verso Giove",
+        target: { x: 7.2, z: 0, y: 2.1 },
+        flight: "CROCIERA — 42.000 KM/H"
+      },
+      {
+        id: "talk_viktor",
+        phase: "FASE 3 / 4 — PAUSA IN MENSA",
+        objective: "Torna negli Alloggi e fai due chiacchiere con Viktor",
+        target: { x: -2.2, z: 11.4, y: 2.35 },
+        flight: "CROCIERA — CHILL"
+      },
+      {
+        id: "final_orbit",
+        phase: "FASE 4 / 4 — AVVICINAMENTO A GIOVE",
+        objective: "Torna in Cabina e aggancia l'orbita di Giove sulla Console",
+        target: { x: 0, z: -14.2, y: 1.9 },
+        flight: "INGRESSO ORBITA GIOVE"
+      }
+    ];
+
+    let currentStepIdx = 0;
+    let launchEffectTimer = 0;
+    let launched = false;
+    let jupiterClose = false;
+
+    const hudPhase = document.getElementById("hud-phase");
+    const hudObjective = document.getElementById("hud-objective");
+    const hudFlight = document.getElementById("hud-flight");
+    const hudRep = document.getElementById("hud-rep");
+    const hudRoom = document.getElementById("hud-room");
+    const toastMsg = document.getElementById("toast-msg");
+    let toastTimer = null;
+
+    function showToast(text) {
+      toastMsg.textContent = text;
+      toastMsg.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastMsg.classList.remove("show"), 3600);
+    }
+
+    function updateStepUI() {
+      const s = STEPS[currentStepIdx];
+      if (!s) return;
+      hudPhase.textContent = s.phase;
+      hudObjective.textContent = s.objective;
+      hudFlight.textContent = s.flight;
+      hudRep.textContent = sessionRep;
+      marker.position.set(s.target.x, s.target.y, s.target.z);
+    }
+
+    function advanceStep() {
+      currentStepIdx++;
+      playTone(540, 0.12, "triangle", 0.05, 760);
+      if (currentStepIdx >= STEPS.length) {
+        finishChapter1();
+      } else {
+        updateStepUI();
+      }
+    }
+
+    // Motore Dialoghi
+    const dlgBox = document.getElementById("dialogue-box");
+    const dlgSpeaker = document.getElementById("dlg-speaker");
+    const dlgText = document.getElementById("dlg-text");
+    const dlgChoices = document.getElementById("dlg-choices");
+    const dlgNextRow = document.getElementById("dlg-next-row");
+    const dlgHint = document.getElementById("dlg-hint");
+    const btnDlgNext = document.getElementById("btn-dlg-next");
+
+    let activeDialogue = null;
+    let dlgIndex = 0;
+    let dlgOnComplete = null;
+
+    function startDialogue(lines, onComplete) {
+      state = "dialogue";
+      if (document.pointerLockElement) document.exitPointerLock();
+      activeDialogue = lines;
+      dlgIndex = 0;
+      dlgOnComplete = onComplete;
+      dlgBox.classList.add("show");
+      renderDialogueLine();
+    }
+
+    function renderDialogueLine() {
+      const line = activeDialogue[dlgIndex];
+      dlgSpeaker.textContent = line.speaker;
+      dlgText.textContent = line.text;
+      playTone(320, 0.04, "sine", 0.03);
+
+      if (line.choices) {
+        dlgNextRow.style.display = "none";
+        dlgHint.textContent = "SCEGLI RISPOSTA";
+        dlgChoices.style.display = "grid";
+        dlgChoices.innerHTML = "";
+        line.choices.forEach((ch) => {
+          const b = document.createElement("button");
+          b.className = "dlg-choice";
+          b.type = "button";
+          b.innerHTML = `${ch.label}${ch.note ? `<small>${ch.note}</small>` : ""}`;
+          b.addEventListener("click", () => {
+            if (ch.rep) {
+              sessionRep += ch.rep;
+              hudRep.textContent = sessionRep;
+            }
+            if (ch.choiceKey) sessionChoices[ch.choiceKey] = ch.choiceVal;
+            if (ch.reply) {
+              activeDialogue.splice(dlgIndex + 1, 0, ch.reply);
+            }
+            dlgIndex++;
+            if (dlgIndex < activeDialogue.length) {
+              renderDialogueLine();
+            } else {
+              closeDialogue();
+            }
+          });
+          dlgChoices.appendChild(b);
+        });
+      } else {
+        dlgChoices.style.display = "none";
+        dlgNextRow.style.display = "flex";
+        dlgHint.textContent = "[SPAZIO / CLICK] AVANTI";
+      }
+    }
+
+    function nextDialogueLine() {
+      if (state !== "dialogue") return;
+      const line = activeDialogue[dlgIndex];
+      if (line && line.choices) return;
+      dlgIndex++;
+      if (dlgIndex < activeDialogue.length) {
+        renderDialogueLine();
+      } else {
+        closeDialogue();
+      }
+    }
+
+    function closeDialogue() {
+      dlgBox.classList.remove("show");
+      const cb = dlgOnComplete;
+      activeDialogue = null;
+      dlgOnComplete = null;
+      state = "playing";
+      if (cb) cb();
+      if (state === "playing") requestLock();
+    }
+
+    btnDlgNext.addEventListener("click", nextDialogueLine);
+
+    /* =========================================================================
+       6. INTERAZIONI A BORDO
+    ========================================================================= */
+    const INTERACTABLES = [
+      { id: "coffee",         x: 5.4,  z: 9.4,   label: "Macchina del caffè" },
+      { id: "radio",          x: 5.4,  z: 11.5,  label: "Radio Synth di bordo" },
+      { id: "talk_diego",     x: -1.6, z: -12.8, label: "Parla con Diego" },
+      { id: "launch_console", x: 0,    z: -14.2, label: "Console di Pilotaggio" },
+      { id: "talk_elena",     x: -5.4, z: 1.4,   label: "Parla con Elena" },
+      { id: "valve_reactor",  x: -6.0, z: -2.4,  label: "Console Reattore" },
+      { id: "talk_sara",      x: 5.6,  z: -1.4,  label: "Parla con Sara" },
+      { id: "calib_comms",    x: 7.2,  z: 0,     label: "Terminale Comunicazioni" },
+      { id: "talk_viktor",    x: -2.2, z: 11.4,  label: "Parla con Viktor" }
+    ];
+
+    function getNearbyInteractable() {
+      let best = null;
+      let bestDist = Infinity;
+      for (const it of INTERACTABLES) {
+        const d = Math.hypot(playerX - it.x, playerZ - it.z);
+        if (d < 2.6 && d < bestDist) {
+          bestDist = d;
+          best = it;
+        }
+      }
+      return best;
+    }
+
+    function handleInteract(it) {
+      const stepId = STEPS[currentStepIdx]?.id;
+
+      // La radio è sempre utilizzabile quando vuoi
+      if (it.id === "radio") {
+        toggleRadio();
+        return;
+      }
+
+      if (it.id === "coffee") {
+        if (stepId === "coffee") {
+          startDialogue([
+            { speaker: "MARCO 'IL CAPO' VANCE", text: "Ah... sa di plastica bruciata e fondi di magazzino NASA del 2004. Perfetto per affrontare un viaggio fino a Giove." },
+            { speaker: "INTERFONO — DIEGO", text: "Capo, se hai finito di avvelenarti con la macchinetta, passa in cabina. Qui siamo pronti a schiacciare il pedale." }
+          ], () => advanceStep());
+        } else {
+          showToast("Un altro sorso di caffè spaziale. Meglio non esagerare.");
+        }
+        return;
+      }
+
+      if (it.id === "talk_diego") {
+        if (stepId === "talk_diego") {
+          startDialogue([
+            { speaker: "DIEGO 'TURBO' MORALES", text: "Buongiorno principessa! Guarda fuori dalla vetrata: quella palla blu è la Terra. Ultima occasione per dire che ti sei dimenticato il gas aperto." },
+            {
+              speaker: "MARCO 'IL CAPO' VANCE",
+              text: "Come siamo messi con i propulsori principali?",
+              choices: [
+                {
+                  label: "\"Spingi al massimo, voglio arrivare prima di cena.\"",
+                  note: "+15 REP • Stile spavaldo",
+                  rep: 15,
+                  choiceKey: "cap1_vibe",
+                  choiceVal: "spavaldo",
+                  reply: { speaker: "DIEGO 'TURBO' MORALES", text: "Così mi piaci! Vai alla console centrale davanti a noi e dai il via libera all'accensione." }
+                },
+                {
+                  label: "\"Fai le cose pulite, Diego. Niente manovre da film.\"",
+                  note: "+10 REP • Stile professionale",
+                  rep: 10,
+                  choiceKey: "cap1_vibe",
+                  choiceVal: "professionale",
+                  reply: { speaker: "DIEGO 'TURBO' MORALES", text: "Ricevuto, niente derapate nello spazio... forse. Premi l'avvio sulla console centrale quando vuoi." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showToast("Diego: \"Pilota automatico inserito, mi godo il panorama.\"");
+        }
+        return;
+      }
+
+      if (it.id === "launch_console") {
+        if (stepId === "launch_console") {
+          launched = true;
+          launchEffectTimer = 3.2;
+          playLaunchRumble();
+          startDialogue([
+            { speaker: "SISTEMA DI BORDO", text: "[ACCENSIONE PROPULSORI PRINCIPALI] Spinta nominale. Uscita dall'orbita terrestre confermata." },
+            { speaker: "DIEGO 'TURBO' MORALES", text: "WOOHOO! Senti che calcio nella schiena! Rotta per Giove agganciata!" },
+            { speaker: "INTERFONO — ELENA", text: "Diego, la prossima volta avvisa prima di far vibrare tutta la sala motori! Capo, fai un salto da me a sinistra, voglio controllare la pressione del reattore." }
+          ], () => advanceStep());
+        } else if (stepId === "final_orbit") {
+          startDialogue([
+            { speaker: "DIEGO 'TURBO' MORALES", text: "Eccolo lì, Capo. Giove in tutto il suo splendore. Enorme, arancione e decisamente poco ospitale." },
+            { speaker: "MARCO 'IL CAPO' VANCE", text: "Bene ragazzi, la crociera è finita. Aggancio l'orbita bassa e prepariamo il lander." },
+            { speaker: "SISTEMA DI BORDO", text: "[INSERIMENTO ORBITALE COMPLETATO] Benvenuti nell'orbita di Giove. Preparazione Capitolo 2..." }
+          ], () => advanceStep());
+        } else {
+          showToast("Console di pilotaggio: tutti i parametri in verde.");
+        }
+        return;
+      }
+
+      if (it.id === "talk_elena") {
+        if (stepId === "talk_elena") {
+          startDialogue([
+            { speaker: "ELENA 'SPARK' ROSTOVA", text: "Guarda sto reattore, Marco. L'hanno assemblato con i fondi avanzati del 2008 e tre rotoli di nastro americano." },
+            { speaker: "ELENA 'SPARK' ROSTOVA", text: "Nulla di grave, eh, ma dopo la sgasata di Diego la pressione è salita un filo. Dai un colpetto alla console qui accanto per stabilizzarla." }
+          ], () => advanceStep());
+        } else {
+          showToast("Elena: \"Il reattore fa le fusa come un gatto. Tutto ok.\"");
+        }
+        return;
+      }
+
+      if (it.id === "valve_reactor") {
+        if (stepId === "valve_reactor") {
+          playTone(420, 0.16, "square", 0.05, 620);
+          startDialogue([
+            { speaker: "SISTEMA DI BORDO", text: "[PRESSIONE REATTORE STABILIZZATA] Temperatura ottimale. Modalità crociera attiva." },
+            { speaker: "ELENA 'SPARK' ROSTOVA", text: "Perfetto! Ora possiamo rilassarci. Credo che Sara ti cercasse in Sala Comunicazioni dall'altro lato del corridoio." }
+          ], () => advanceStep());
+        } else {
+          showToast("Reattore stabile al 98%.");
+        }
+        return;
+      }
+
+      if (it.id === "talk_sara") {
+        if (stepId === "talk_sara") {
+          startDialogue([
+            { speaker: "SARA 'DOC' LIN", text: "Ehi Capo. Ho appena ricevuto l'ultimo pacchetto dati da Houston prima che il segnale diventi lento per la distanza." },
+            {
+              speaker: "SARA 'DOC' LIN",
+              text: "Indovina? Ci hanno mandato i saluti ufficiali del direttore e zero istruzioni su cosa fare se le tempeste su Giove superano i 400 km/h.",
+              choices: [
+                {
+                  label: "\"Classica NASA. Ci arrangeremo sul posto.\"",
+                  note: "+15 REP",
+                  rep: 15,
+                  reply: { speaker: "SARA 'DOC' LIN", text: "Esatto, come sempre. Mi aiuti a calibrare il terminale qui dietro così agganciamo i satelliti di rotta?" }
+                },
+                {
+                  label: "\"Almeno ci pagano bene... spero.\"",
+                  note: "+10 REP",
+                  rep: 10,
+                  reply: { speaker: "SARA 'DOC' LIN", text: "Ahah, sogna pure! Dai, calibra il terminale qui accanto che finiamo il turno." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showToast("Sara: \"Segnale pulito. Giove si avvicina.\"");
+        }
+        return;
+      }
+
+      if (it.id === "calib_comms") {
+        if (stepId === "calib_comms") {
+          jupiter.visible = true;
+          playTone(600, 0.18, "triangle", 0.05, 920);
+          startDialogue([
+            { speaker: "SISTEMA DI BORDO", text: "[ANTENNA CALIBRATA] Telemetria di Giove acquisita. Arrivo stimato imminente." },
+            { speaker: "SARA 'DOC' LIN", text: "Ottimo lavoro! Viktor ha detto che negli alloggi ha trovato una vecchia radio synth e vuole fare due chiacchiere prima dell'arrivo." }
+          ], () => advanceStep());
+        } else {
+          showToast("Terminale comunicazioni sincronizzato.");
+        }
+        return;
+      }
+
+      if (it.id === "talk_viktor") {
+        if (stepId === "talk_viktor") {
+          jupiterClose = true;
+          startDialogue([
+            { speaker: "VIKTOR 'TANK' KOVACS", text: "Siediti un secondo, Marco. Qui dietro c'è pace... se accendi la radio sul bancone sembra quasi di stare in un bar a Miami invece che nello spazio profondo." },
+            {
+              speaker: "VIKTOR 'TANK' KOVACS",
+              text: "Dimmi la verità, da uomo a uomo: perché hai accettato di guidare questa banda di matti fino a Giove?",
+              choices: [
+                {
+                  label: "\"Per la gloria. E perché sulla Terra mi annoiavo.\"",
+                  note: "+20 REP • Motivazione",
+                  rep: 20,
+                  choiceKey: "cap1_motive",
+                  choiceVal: "gloria",
+                  reply: { speaker: "VIKTOR 'TANK' KOVACS", text: "Ahah, onesto! E comunque se laggiù va male, ti copro io le spalle." }
+                },
+                {
+                  label: "\"Perché mi fido di questa squadra.\"",
+                  note: "+25 REP • Spirito di gruppo",
+                  rep: 25,
+                  choiceKey: "cap1_motive",
+                  choiceVal: "squadra",
+                  reply: { speaker: "VIKTOR 'TANK' KOVACS", text: "Belle parole, Capo. Allora non deluderci." }
+                }
+              ]
+            },
+            { speaker: "INTERFONO — DIEGO", text: "Ragazzi, venite a vedere in cabina! Giove è proprio davanti al parabrezza! Capo, tocca a te agganciare l'orbita finale." }
+          ], () => advanceStep());
+        } else {
+          showToast("Viktor: \"Accendi pure la radio lì sul bancone se vuoi un po' di musica.\"");
+        }
+      }
+    }
+
+    /* =========================================================================
+       7. CONTROLLI, STATO E FINE CAPITOLO
+    ========================================================================= */
+    const introOverlay = document.getElementById("intro-overlay");
+    const pauseOverlay = document.getElementById("pause-overlay");
+    const endOverlay = document.getElementById("end-overlay");
+    const crosshair = document.getElementById("crosshair");
+    const interactPrompt = document.getElementById("interact-prompt");
+
+    let state = "intro"; // intro | playing | dialogue | paused | ended
+    let playerX = 0;
+    let playerZ = 12.8;
+    let yaw = 0;
+    let pitch = 0;
+    let bobTime = 0;
+    let stepSoundTimer = 0;
+    let startTime = 0;
+    const keys = {};
+
+    function requestLock() {
+      try { renderer.domElement.requestPointerLock(); } catch (_) {}
+    }
+
+    document.getElementById("btn-start").addEventListener("click", () => {
+      introOverlay.classList.add("hidden");
+      startTime = performance.now();
+      state = "playing";
+      updateStepUI();
+      requestLock();
+      showToast("Benvenuto a bordo della USV-11 Orione.");
+    });
+
+    document.getElementById("btn-resume").addEventListener("click", () => {
+      pauseOverlay.classList.add("hidden");
+      state = "playing";
+      requestLock();
+    });
+
+    document.addEventListener("pointerlockchange", () => {
+      const locked = document.pointerLockElement === renderer.domElement;
+      if (state === "playing" && !locked) {
+        state = "paused";
+        pauseOverlay.classList.remove("hidden");
+      } else if (state === "paused" && locked) {
+        state = "playing";
+        pauseOverlay.classList.add("hidden");
+      }
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (state !== "playing" || document.pointerLockElement !== renderer.domElement) return;
+      yaw -= e.movementX * 0.0022;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch - e.movementY * 0.0022));
+    });
+
+    window.addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+      if (state === "dialogue" && (e.code === "Space" || e.code === "Enter" || e.code === "KeyE")) {
+        e.preventDefault();
+        nextDialogueLine();
+        return;
+      }
+      if (state === "playing" && e.code === "KeyE") {
+        const it = getNearbyInteractable();
+        if (it) handleInteract(it);
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      keys[e.code] = false;
+    });
+
+    window.addEventListener("mousedown", () => {
+      if (state === "playing") {
+        if (document.pointerLockElement !== renderer.domElement) {
+          requestLock();
+        } else {
+          const it = getNearbyInteractable();
+          if (it) handleInteract(it);
+        }
+      }
+    });
+
+    function finishChapter1() {
+      state = "ended";
+      if (document.pointerLockElement) document.exitPointerLock();
+      if (radioOn) toggleRadio();
+
+      const save = loadSave();
+      save.chapter = Math.max(save.chapter, 2);
+      if (!save.completedChapters.includes(1)) save.completedChapters.push(1);
+      save.reputation = sessionRep;
+      save.choices = { ...save.choices, ...sessionChoices };
+      writeSave(save);
+
+      const elapsedMin = Math.max(1, Math.round((performance.now() - startTime) / 60000));
+      document.getElementById("end-stats").innerHTML = `
+        <div class="stat-box"><small>Reputazione</small><strong>${sessionRep} REP</strong></div>
+        <div class="stat-box"><small>Durata volo</small><strong>~${elapsedMin} min</strong></div>
+        <div class="stat-box"><small>Sbloccato</small><strong style="color:#4cd98b;">Capitolo 2</strong></div>
+      `;
+      endOverlay.classList.remove("hidden");
+    }
+
+    /* =========================================================================
+       8. LOOP 3D PRINCIPALE
+    ========================================================================= */
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const t = now * 0.001;
+
+      // Rotazione pianeti e stelle
+      earth.rotation.y += dt * 0.08;
+      jupiter.rotation.y += dt * 0.05;
+      if (launched && earth.position.z > -155) {
+        earth.position.z -= dt * 7.5;
+        earth.scale.multiplyScalar(1 - dt * 0.06);
+      }
+      if (jupiterClose && jupiter.position.z < -58) {
+        jupiter.position.z += dt * 16;
+      }
+
+      // Animazione marker obiettivo e reattore
+      marker.rotation.y += dt * 2.4;
+      marker.position.y = (STEPS[currentStepIdx]?.target.y || 2) + Math.sin(t * 3.2) * 0.14;
+      reactorCore.rotation.y += dt * 1.2;
+
+      // NPC guardano verso il giocatore quando è vicino
+      for (const npc of allNPCs) {
+        const d = Math.hypot(playerX - npc.x, playerZ - npc.z);
+        if (d < 7) npc.group.lookAt(playerX, 0, playerZ);
+      }
+
+      if (state === "playing") {
+        let forward = 0, strafe = 0;
+        if (keys["KeyW"] || keys["ArrowUp"]) forward += 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) forward -= 1;
+        if (keys["KeyA"] || keys["ArrowLeft"]) strafe -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) strafe += 1;
+
+        const moving = forward !== 0 || strafe !== 0;
+        if (moving) {
+          const len = Math.hypot(forward, strafe);
+          forward /= len;
+          strafe /= len;
+          const speed = 4.6;
+          const vx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * speed;
+          const vz = (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * speed;
+
+          const nx = playerX + vx * dt;
+          const nz = playerZ + vz * dt;
+          if (isWalkable(nx, playerZ)) playerX = nx;
+          if (isWalkable(playerX, nz)) playerZ = nz;
+
+          bobTime += dt * 8.5;
+          stepSoundTimer += dt;
+          if (stepSoundTimer > 0.48) {
+            stepSoundTimer = 0;
+            playFootstep();
+          }
+        }
+
+        // Vibrazione decollo
+        let shakeX = 0, shakeY = 0;
+        if (launchEffectTimer > 0) {
+          launchEffectTimer = Math.max(0, launchEffectTimer - dt);
+          const mag = (launchEffectTimer / 3.2) * 0.08;
+          shakeX = (Math.random() - 0.5) * mag;
+          shakeY = (Math.random() - 0.5) * mag;
+        }
+
+        camera.position.set(
+          playerX + shakeX,
+          1.72 + (moving ? Math.sin(bobTime) * 0.055 : 0) + shakeY,
+          playerZ
+        );
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
+
+        hudRoom.textContent = "ZONA: " + getRoomName(playerX, playerZ);
+
+        // Prompt interazione
+        const near = getNearbyInteractable();
+        if (near) {
+          interactPrompt.textContent = `[E] ${near.label}`;
+          interactPrompt.classList.add("show");
+          crosshair.classList.add("active");
+        } else {
+          interactPrompt.classList.remove("show");
+          crosshair.classList.remove("active");
+        }
+      } else if (state === "intro") {
+        camera.position.set(Math.sin(t * 0.2) * 2.5, 2.0, -9.5);
+        camera.lookAt(0, 1.8, -16);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    updateStepUI();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
