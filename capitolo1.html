@@ -14,17 +14,17 @@
 
     :root {
       --text: #eae4d8;
-      --muted: #9b9488;
-      --amber: #e2a447;
+      --muted: #989184;
+      --amber: #e28b3b;
       --cyan: #57d6e6;
       --green: #4cd98b;
-      --panel: rgba(10, 11, 15, 0.9);
+      --panel: rgba(8, 8, 10, 0.86);
     }
 
     html, body {
       width: 100%;
       height: 100%;
-      background: #050608;
+      background: #040405;
       color: var(--text);
       font-family: "Courier New", Courier, monospace;
       overflow: hidden;
@@ -34,14 +34,18 @@
       position: fixed;
       inset: 0;
       z-index: 0;
+      background: #050608;
     }
 
     #game-container canvas {
       width: 100% !important;
       height: 100% !important;
       display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
 
+    /* EFFETTO CRT / RETRO PS1 */
     .vhs-overlay {
       position: fixed;
       inset: 0;
@@ -52,19 +56,21 @@
           to bottom,
           rgba(0, 0, 0, 0) 0px,
           rgba(0, 0, 0, 0) 2px,
-          rgba(0, 0, 0, 0.12) 3px
+          rgba(0, 0, 0, 0.18) 3px
         ),
         radial-gradient(
           circle at center,
-          rgba(0, 0, 0, 0) 62%,
-          rgba(0, 0, 0, 0.5) 100%
+          rgba(0, 0, 0, 0) 56%,
+          rgba(0, 0, 0, 0.65) 100%
         );
       transition: opacity 0.2s;
     }
 
-    body.no-vhs .vhs-overlay { opacity: 0; }
+    body.no-vhs .vhs-overlay {
+      opacity: 0;
+    }
 
-    /* HUD */
+    /* HUD SUPERIORE E INFERIORE */
     .hud-layer {
       position: fixed;
       inset: 0;
@@ -86,16 +92,24 @@
       text-shadow: 0 2px 6px #000;
     }
 
-    .ship-tag { color: var(--amber); font-weight: bold; }
-    .room-tag { margin-top: 4px; color: var(--cyan); font-size: 11px; }
+    .ship-tag {
+      color: var(--amber);
+      font-weight: bold;
+    }
+
+    .room-tag {
+      margin-top: 4px;
+      color: var(--cyan);
+      font-size: 11px;
+    }
 
     .obj-box {
-      background: rgba(8, 10, 14, 0.78);
+      background: rgba(8, 9, 12, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-top: 2px solid var(--amber);
       padding: 8px 18px;
       text-align: center;
-      max-width: 480px;
+      max-width: 490px;
     }
 
     .obj-phase {
@@ -106,7 +120,11 @@
       text-transform: uppercase;
     }
 
-    #hud-objective { font-size: 13px; color: #fff; font-weight: bold; }
+    #hud-objective {
+      font-size: 13px;
+      color: #fff;
+      font-weight: bold;
+    }
 
     .hud-right {
       text-align: right;
@@ -114,7 +132,10 @@
       line-height: 1.5;
     }
 
-    #hud-rep { color: var(--green); font-weight: bold; }
+    #hud-rep {
+      color: var(--green);
+      font-weight: bold;
+    }
 
     .hud-bottom {
       display: flex;
@@ -126,14 +147,14 @@
     .controls-mini {
       font-size: 11px;
       letter-spacing: 1.5px;
-      color: rgba(234, 228, 216, 0.68);
-      background: rgba(0, 0, 0, 0.5);
+      color: rgba(234, 228, 216, 0.65);
+      background: rgba(0, 0, 0, 0.55);
       padding: 6px 10px;
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     #toast-msg {
-      background: rgba(10, 14, 18, 0.9);
+      background: rgba(8, 10, 14, 0.9);
       border-left: 3px solid var(--green);
       padding: 9px 14px;
       font-size: 12px;
@@ -144,9 +165,12 @@
       transition: opacity 0.25s, transform 0.25s;
     }
 
-    #toast-msg.show { opacity: 1; transform: translateY(0); }
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
-    /* MIRINO */
+    /* MIRINO CENTRALE */
     .crosshair-wrap {
       position: fixed;
       top: 50%;
@@ -161,8 +185,8 @@
     }
 
     .crosshair {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.78);
       box-shadow: 0 0 4px #000;
@@ -170,12 +194,12 @@
     }
 
     .crosshair.active {
-      transform: scale(1.75);
+      transform: scale(1.8);
       background: var(--amber);
     }
 
     #interact-prompt {
-      background: rgba(8, 10, 14, 0.88);
+      background: rgba(8, 9, 12, 0.88);
       border: 1px solid var(--amber);
       color: #fff;
       padding: 6px 12px;
@@ -187,89 +211,106 @@
       white-space: nowrap;
     }
 
-    #interact-prompt.show { opacity: 1; }
+    #interact-prompt.show {
+      opacity: 1;
+    }
 
-    /* DIALOGO STILE GTA */
+    /* =========================================================================
+       DIALOGO STILE SCREENSHOT (SULLA DESTRA, MACCHINA DA SCRIVERE + 3 OPZIONI)
+    ========================================================================= */
     #dialogue-box {
       position: fixed;
-      left: 50%;
-      bottom: 26px;
-      transform: translateX(-50%);
-      width: min(760px, calc(100% - 32px));
+      right: 5vw;
+      bottom: 14vh;
+      width: min(460px, 46vw);
       z-index: 20;
-      background: var(--panel);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-left: 4px solid var(--amber);
-      padding: 20px 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      background: rgba(6, 6, 8, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 18px 20px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.85);
       display: none;
     }
 
-    #dialogue-box.show { display: block; }
-
-    .dlg-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
+    #dialogue-box.show {
+      display: block;
     }
 
     #dlg-speaker {
-      font-size: 13px;
-      letter-spacing: 3px;
-      text-transform: uppercase;
+      font-size: 14px;
+      letter-spacing: 1.2px;
       color: var(--amber);
       font-weight: bold;
+      margin-bottom: 8px;
     }
 
-    .dlg-hint { font-size: 11px; color: var(--muted); letter-spacing: 1.5px; }
-
     #dlg-text {
-      font-size: 15px;
-      line-height: 1.55;
-      color: #f3eee4;
-      margin-bottom: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #f2ede4;
+      min-height: 44px;
+      margin-bottom: 14px;
     }
 
     #dlg-choices {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .dlg-choice {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #fff;
+      width: 100%;
+      background: rgba(12, 12, 15, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e6e0d5;
       font-family: inherit;
       font-size: 13px;
       text-align: left;
-      padding: 11px 14px;
+      padding: 10px 14px;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      transition: border-color 0.12s, background 0.12s, color 0.12s;
     }
 
-    .dlg-choice:hover {
+    .dlg-choice:hover,
+    .dlg-choice.selected {
       border-color: var(--amber);
-      background: rgba(226, 164, 71, 0.15);
+      background: rgba(226, 139, 59, 0.14);
+      color: #ffffff;
     }
 
-    .dlg-choice small {
-      display: block;
-      color: var(--cyan);
-      font-size: 10px;
-      letter-spacing: 1.5px;
-      margin-top: 4px;
+    .dlg-footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
     }
 
-    .dlg-next-row { display: flex; justify-content: flex-end; }
+    #btn-dlg-next {
+      background: transparent;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      cursor: pointer;
+    }
 
-    /* OVERLAYS */
+    #btn-dlg-next:hover {
+      background: var(--amber);
+      color: #08080a;
+      font-weight: bold;
+    }
+
+    /* OVERLAY SCHERMATE (INTRO / PAUSA / FINE) */
     .screen-overlay {
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: rgba(5, 6, 9, 0.86);
+      background: rgba(5, 6, 9, 0.88);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
@@ -277,12 +318,14 @@
       padding: 24px;
     }
 
-    .screen-overlay.hidden { display: none; }
+    .screen-overlay.hidden {
+      display: none;
+    }
 
     .panel {
       width: 100%;
       max-width: 660px;
-      background: #0c0e13;
+      background: #0b0c10;
       border: 1px solid rgba(255, 255, 255, 0.16);
       border-left: 4px solid var(--amber);
       padding: 30px;
@@ -336,7 +379,10 @@
       margin-bottom: 6px;
     }
 
-    .stat-box strong { font-size: 15px; color: var(--amber); }
+    .stat-box strong {
+      font-size: 15px;
+      color: var(--amber);
+    }
 
     .btn-row {
       display: flex;
@@ -360,7 +406,10 @@
       transition: background 0.15s, border-color 0.15s;
     }
 
-    .btn:hover { border-color: #fff; background: rgba(255, 255, 255, 0.08); }
+    .btn:hover {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
 
     .btn-primary {
       background: var(--amber);
@@ -369,11 +418,21 @@
       font-weight: bold;
     }
 
-    .btn-primary:hover { background: #f0b55a; border-color: #f0b55a; }
+    .btn-primary:hover {
+      background: #f0a456;
+      border-color: #f0a456;
+    }
 
-    @media (max-width: 680px) {
-      #dlg-choices { grid-template-columns: 1fr; }
-      .controls-mini { display: none; }
+    @media (max-width: 780px) {
+      #dialogue-box {
+        left: 16px;
+        right: 16px;
+        bottom: 18px;
+        width: auto;
+      }
+      .controls-mini {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -385,12 +444,12 @@
   <div class="hud-layer">
     <div class="hud-top">
       <div>
-        <div class="ship-tag">USV-11 "ORIONE" // BASE DI LANCIO → GIOVE</div>
+        <div class="ship-tag">USV-11 "ORIONE" // TERRA → GIOVE</div>
         <div class="room-tag" id="hud-room">ZONA: ALLOGGI EQUIPAGGIO</div>
       </div>
 
       <div class="obj-box">
-        <div class="obj-phase" id="hud-phase">FASE 1 / 4 — SULLA RAMPA DI LANCIO</div>
+        <div class="obj-phase" id="hud-phase">FASE 1 / 4 — RAMPA DI LANCIO (TERRA)</div>
         <div id="hud-objective">Prendi un caffè alla macchinetta negli Alloggi</div>
       </div>
 
@@ -402,7 +461,7 @@
 
     <div class="hud-bottom">
       <div class="controls-mini">
-        WASD: Cammina • MOUSE: Guarda • E / CLICK: Interagisci • ESC: Pausa
+        WASD: Cammina • MOUSE: Guarda • E / CLICK: Interagisci • 1-3: Risposte • ESC: Pausa
       </div>
       <div id="toast-msg"></div>
     </div>
@@ -414,27 +473,25 @@
     <div id="interact-prompt">[E] INTERAGISCI</div>
   </div>
 
-  <!-- BOX DIALOGO -->
+  <!-- DIALOGO STILE SCREENSHOT (DESTRA, MACCHINA DA SCRIVERE + 3 SCELTE) -->
   <div id="dialogue-box">
-    <div class="dlg-header">
-      <div id="dlg-speaker">DIEGO 'TURBO' MORALES</div>
-      <div class="dlg-hint" id="dlg-hint">[SPAZIO / CLICK] AVANTI</div>
-    </div>
+    <div id="dlg-speaker">Viktor 'Tank' Kovacs:</div>
     <div id="dlg-text"></div>
     <div id="dlg-choices"></div>
-    <div class="dlg-next-row" id="dlg-next-row">
-      <button class="btn btn-primary" id="btn-dlg-next" type="button" style="padding:8px 16px; font-size:12px;">Avanti ▸</button>
+    <div class="dlg-footer">
+      <span id="dlg-hint">[CLICK / SPAZIO]</span>
+      <button id="btn-dlg-next" type="button">Avanti ▸</button>
     </div>
   </div>
 
   <!-- INTRO -->
   <div class="screen-overlay" id="intro-overlay">
     <div class="panel">
-      <div class="panel-tag">CAPITOLO 01 // CAPE CANAVERAL — NOVEMBRE 2011</div>
+      <div class="panel-tag">CAPITOLO 01 // CAPE CANAVERAL, TERRA — NOVEMBRE 2011</div>
       <h1 class="panel-title">Decollo e rotta per Giove</h1>
       <p class="panel-desc">
-        La <strong>USV-11 "Orione"</strong> è ancora ferma sulla rampa di lancio sulla Terra, sotto un cielo limpido del mattino.
-        Prima di lasciare il pianeta per il lungo viaggio verso Giove, fai un giro a bordo, prendi un caffè, chiacchiera con l'equipaggio e dai il via al decollo dalla cabina di pilotaggio.
+        La <strong>USV-11 "Orione"</strong> è ancora ferma sulla rampa di lancio sulla Terra, sotto il cielo limpido del mattino.
+        Esplora gli interni della navicella, chiacchiera con l'equipaggio in tuta NASA, avvia il decollo dalla Terra e gestisci il viaggio verso Giove.
       </p>
       <div class="btn-row">
         <a href="index.html" class="btn">← Menu</a>
@@ -464,8 +521,8 @@
       <div class="panel-tag">CAPITOLO 1 COMPLETATO // SALVATAGGIO AGGIORNATO</div>
       <h2 class="panel-title" style="color:#4cd98b;">In orbita su Giove</h2>
       <p class="panel-desc">
-        Dalla rampa di lancio terrestre fino al gigante gassoso: la USV-11 "Orione" ha agganciato l'orbita bassa di Giove.
-        La parte tranquilla del viaggio finisce qui. È ora di preparare la discesa.
+        Partiti dalla rampa terrestre, avete attraversato lo spazio e agganciato l'orbita bassa di Giove.
+        La parte tranquilla del viaggio finisce qui: è il momento di preparare la discesa.
       </p>
       <div class="stats-row" id="end-stats"></div>
       <div class="btn-row">
@@ -479,7 +536,7 @@
 
   <script>
     /* =========================================================================
-       1. SALVATAGGIO & OPZIONI
+       1. SALVATAGGIO & OPZIONI (Compatibile con index.html e capitolo2.html)
     ========================================================================= */
     const SAVE_KEY = "giove2011_save";
     const OPT_KEY = "giove2011_options";
@@ -518,7 +575,7 @@
     const sessionChoices = { ...saveData.choices };
 
     /* =========================================================================
-       2. AUDIO PROCEDURALE
+       2. AUDIO PROCEDURALE (Passi, Tasti Macchina da Scrivere, Decollo, Radio)
     ========================================================================= */
     let audioCtx = null;
     let radioOn = false;
@@ -536,7 +593,7 @@
       }
     }
 
-    function playTone(freq, dur = 0.09, type = "triangle", vol = 0.045, slide = null) {
+    function playTone(freq, dur = 0.08, type = "triangle", vol = 0.04, slide = null) {
       const ctx = ensureAudio();
       if (!ctx) return;
       const osc = ctx.createOscillator();
@@ -552,20 +609,24 @@
       osc.stop(ctx.currentTime + dur);
     }
 
+    function playTypeTick() {
+      playTone(580 + Math.random() * 140, 0.025, "square", 0.015);
+    }
+
     function playFootstep() {
       const ctx = ensureAudio();
       if (!ctx) return;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(95 + Math.random() * 25, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(42, ctx.currentTime + 0.065);
+      osc.frequency.setValueAtTime(92 + Math.random() * 24, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.06);
       gain.gain.setValueAtTime(0.032, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.065);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.06);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ctx.currentTime + 0.065);
+      osc.stop(ctx.currentTime + 0.06);
     }
 
     function playLaunchRumble() {
@@ -574,18 +635,18 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(48, ctx.currentTime);
-      osc.frequency.linearRampToValueAtTime(86, ctx.currentTime + 5.5);
+      osc.frequency.setValueAtTime(46, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(84, ctx.currentTime + 6.0);
       gain.gain.setValueAtTime(0.08, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 6.0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 6.5);
       const filter = ctx.createBiquadFilter();
       filter.type = "lowpass";
-      filter.frequency.value = 170;
+      filter.frequency.value = 175;
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ctx.currentTime + 6.0);
+      osc.stop(ctx.currentTime + 6.5);
     }
 
     const CHILL_NOTES = [220, 261.63, 329.63, 392.0, 329.63, 261.63, 293.66, 349.23];
@@ -610,149 +671,238 @@
     }
 
     /* =========================================================================
-       3. TEXTURE PROCEDURALI SU CANVAS (Niente più blocchi piatti!)
+       3. TEXTURE PIXEL-ART PS1 (Volti, Tute NASA, Pareti, Schermi, Pianeti)
     ========================================================================= */
-    function makePanelTexture(baseHex, lineHex, accentHex) {
+    function makePS1Texture(drawFn, w = 64, h = 64, repeatX = 1, repeatY = 1) {
       const c = document.createElement("canvas");
-      c.width = 256; c.height = 256;
+      c.width = w;
+      c.height = h;
       const g = c.getContext("2d");
-      g.fillStyle = baseHex;
-      g.fillRect(0, 0, 256, 256);
-
-      // Leggera grana metallica
-      for (let i = 0; i < 900; i++) {
-        g.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.04)";
-        g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-      }
-
-      // Pannelli e fughe
-      g.strokeStyle = lineHex;
-      g.lineWidth = 3;
-      g.strokeRect(6, 6, 244, 244);
-      g.beginPath();
-      g.moveTo(0, 128); g.lineTo(256, 128);
-      g.moveTo(128, 0); g.lineTo(128, 256);
-      g.stroke();
-
-      // Striscia tecnica
-      if (accentHex) {
-        g.fillStyle = accentHex;
-        g.fillRect(8, 210, 240, 10);
-      }
-
-      // Rivetti
-      g.fillStyle = "rgba(255,255,255,0.22)";
-      [16, 118, 138, 240].forEach(x => {
-        [16, 118, 138, 240].forEach(y => {
-          g.beginPath(); g.arc(x, y, 2.2, 0, Math.PI * 2); g.fill();
-        });
-      });
-
+      g.imageSmoothingEnabled = false;
+      drawFn(g, w, h);
       const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      if (repeatX > 1 || repeatY > 1) {
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+      }
       return tex;
     }
 
-    function makeFloorTexture() {
-      const c = document.createElement("canvas");
-      c.width = 256; c.height = 256;
-      const g = c.getContext("2d");
-      g.fillStyle = "#242932";
-      g.fillRect(0, 0, 256, 256);
-      g.strokeStyle = "#181c23";
-      g.lineWidth = 4;
-      g.strokeRect(2, 2, 252, 252);
-      // Griglia antiscivolo
-      g.fillStyle = "#313844";
-      for (let x = 16; x < 256; x += 32) {
-        for (let y = 16; y < 256; y += 32) {
-          g.fillRect(x - 6, y - 2, 12, 4);
+    // Texture volto stile PS1 (ispirata all'immagine di riferimento: pelle pixelata, rughe, bocca seria, occhiali/visiera)
+    function makePS1FaceTexture(skinBase, skinShade, hasSunglasses, beard) {
+      return makePS1Texture((g, w, h) => {
+        g.fillStyle = skinBase;
+        g.fillRect(0, 0, w, h);
+
+        // Grana pixelata stile PS1 sulla pelle
+        for (let y = 0; y < h; y += 2) {
+          for (let x = 0; x < w; x += 2) {
+            const n = Math.random();
+            if (n > 0.68) {
+              g.fillStyle = skinShade;
+              g.fillRect(x, y, 2, 2);
+            } else if (n < 0.16) {
+              g.fillStyle = "rgba(255,235,215,0.16)";
+              g.fillRect(x, y, 2, 2);
+            }
+          }
         }
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(4, 4);
-      return tex;
+
+        // Ombre ai lati del viso e sotto gli zigomi
+        g.fillStyle = "rgba(20, 12, 10, 0.34)";
+        g.fillRect(0, 0, 12, h);
+        g.fillRect(w - 12, 0, 12, h);
+        g.fillRect(14, 34, 10, 8);
+        g.fillRect(40, 34, 10, 8);
+
+        // Sopracciglia aggrottate
+        g.fillStyle = "#1c1512";
+        g.fillRect(15, 20, 13, 3);
+        g.fillRect(36, 20, 13, 3);
+
+        if (hasSunglasses) {
+          // Occhiali scuri PS1 come nell'immagine di riferimento
+          g.fillStyle = "#090a0d";
+          g.fillRect(12, 23, 17, 9);
+          g.fillRect(35, 23, 17, 9);
+          g.fillRect(29, 25, 6, 3);
+          g.fillRect(6, 25, 6, 2);
+          g.fillRect(52, 25, 6, 2);
+          // Riflesso pixel sulle lenti
+          g.fillStyle = "#3b4654";
+          g.fillRect(14, 24, 5, 2);
+          g.fillRect(37, 24, 5, 2);
+        } else {
+          // Occhi espressivi stile PS1
+          g.fillStyle = "#e8e4dc";
+          g.fillRect(17, 25, 9, 4);
+          g.fillRect(38, 25, 9, 4);
+          g.fillStyle = "#121010";
+          g.fillRect(20, 25, 4, 4);
+          g.fillRect(41, 25, 4, 4);
+        }
+
+        // Ombra naso centrale
+        g.fillStyle = "rgba(30, 16, 12, 0.42)";
+        g.fillRect(30, 26, 4, 15);
+
+        // Rughe ai lati della bocca + bocca seria
+        g.fillStyle = "rgba(25, 14, 12, 0.48)";
+        g.fillRect(21, 42, 2, 8);
+        g.fillRect(41, 42, 2, 8);
+        g.fillStyle = "#2b1614";
+        g.fillRect(24, 47, 16, 3);
+
+        if (beard) {
+          g.fillStyle = "rgba(25, 22, 20, 0.42)";
+          g.fillRect(16, 44, 32, 18);
+        }
+      }, 64, 64);
     }
 
-    function makeScreenTexture(title, colorHex) {
-      const c = document.createElement("canvas");
-      c.width = 256; c.height = 128;
-      const g = c.getContext("2d");
-      g.fillStyle = "#081217";
-      g.fillRect(0, 0, 256, 128);
-      g.strokeStyle = colorHex;
-      g.lineWidth = 3;
-      g.strokeRect(6, 6, 244, 116);
-      g.fillStyle = colorHex;
-      g.font = "bold 16px Courier New";
-      g.fillText(title, 16, 30);
-      // Grafico onda
-      g.beginPath();
-      for (let x = 16; x < 240; x += 6) {
-        const y = 74 + Math.sin(x * 0.08) * 18 + Math.cos(x * 0.17) * 8;
-        if (x === 16) g.moveTo(x, y); else g.lineTo(x, y);
-      }
-      g.stroke();
-      // Barre stato
-      for (let i = 0; i < 6; i++) {
-        g.fillRect(18 + i * 36, 102, 26, 8);
-      }
-      return new THREE.CanvasTexture(c);
-    }
+    // Texture tuta NASA stile screenshot (bianco sporco/beige con pieghe pixelate, logo NASA e unità pettorale)
+    function makeNasaSuitTexture(tintHex, stripeHex) {
+      return makePS1Texture((g, w, h) => {
+        g.fillStyle = tintHex;
+        g.fillRect(0, 0, w, h);
 
-    function makePlanetTexture(type) {
-      const c = document.createElement("canvas");
-      c.width = 512; c.height = 256;
-      const g = c.getContext("2d");
-      if (type === "earth") {
-        g.fillStyle = "#1b5ea8";
-        g.fillRect(0, 0, 512, 256);
-        g.fillStyle = "#3a8c4f";
-        for (let i = 0; i < 18; i++) {
-          g.beginPath();
-          g.ellipse(Math.random() * 512, 40 + Math.random() * 176, 25 + Math.random() * 50, 15 + Math.random() * 25, Math.random(), 0, Math.PI * 2);
-          g.fill();
+        // Pieghe pixelate della tuta
+        for (let y = 0; y < h; y += 2) {
+          for (let x = 0; x < w; x += 2) {
+            if (Math.random() > 0.62) {
+              g.fillStyle = "rgba(0,0,0,0.14)";
+              g.fillRect(x, y, 2, 2);
+            }
+          }
         }
-        g.fillStyle = "rgba(255,255,255,0.45)";
-        for (let i = 0; i < 24; i++) {
-          g.beginPath();
-          g.ellipse(Math.random() * 512, Math.random() * 256, 30 + Math.random() * 60, 8 + Math.random() * 12, 0, 0, Math.PI * 2);
-          g.fill();
-        }
-      } else {
-        const bands = ["#b87b4b", "#d9a973", "#9c5b34", "#e3c598", "#a8643b", "#c98b55"];
-        for (let y = 0; y < 256; y += 16) {
-          g.fillStyle = bands[(y / 16) % bands.length];
-          g.fillRect(0, y, 512, 18);
-        }
-        // Grande Macchia Rossa
-        g.fillStyle = "#b5482b";
+
+        // Cuciture spalle e cintura
+        g.fillStyle = "#252930";
+        g.fillRect(0, 48, w, 5);
+        g.fillRect(14, 0, 3, 50);
+        g.fillRect(47, 0, 3, 50);
+
+        // Striscia grado/ruolo
+        g.fillStyle = stripeHex;
+        g.fillRect(18, 12, 28, 3);
+
+        // Unità controllo pettorale
+        g.fillStyle = "#2a2e35";
+        g.fillRect(23, 24, 18, 16);
+        g.fillStyle = "#c94332";
+        g.fillRect(26, 27, 4, 4);
+        g.fillStyle = "#48d6e8";
+        g.fillRect(33, 27, 5, 4);
+        g.fillStyle = "#8a929e";
+        g.fillRect(26, 34, 12, 3);
+
+        // Logo blu NASA sul petto (fronte)
+        g.fillStyle = "#1c4ea8";
         g.beginPath();
-        g.ellipse(310, 158, 42, 22, 0, 0, Math.PI * 2);
+        g.arc(42, 18, 5, 0, Math.PI * 2);
         g.fill();
+        g.fillStyle = "#ffffff";
+        g.fillRect(39, 17, 6, 2);
+      }, 64, 64);
+    }
+
+    const wallTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#423e38";
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 400; i++) {
+        g.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.08)";
+        g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
       }
-      return new THREE.CanvasTexture(c);
+      g.strokeStyle = "#23201d";
+      g.lineWidth = 2;
+      g.strokeRect(1, 1, w - 2, h - 2);
+      g.beginPath();
+      g.moveTo(0, h / 2); g.lineTo(w, h / 2);
+      g.stroke();
+      g.fillStyle = "#1b1917";
+      g.fillRect(0, 48, w, 4);
+    }, 64, 64, 3, 2);
+
+    const floorTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#242629";
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#17181a";
+      g.lineWidth = 2;
+      g.strokeRect(1, 1, w - 2, h - 2);
+      g.fillStyle = "#32353a";
+      for (let x = 8; x < w; x += 16) {
+        for (let y = 8; y < h; y += 16) {
+          g.fillRect(x, y, 6, 2);
+        }
+      }
+    }, 64, 64, 6, 6);
+
+    function makeScreenTex(lines, color) {
+      return makePS1Texture((g, w, h) => {
+        g.fillStyle = "#080b0e";
+        g.fillRect(0, 0, w, h);
+        g.strokeStyle = color;
+        g.lineWidth = 2;
+        g.strokeRect(3, 3, w - 6, h - 6);
+        g.fillStyle = color;
+        g.font = "bold 11px Courier New";
+        lines.forEach((txt, idx) => {
+          g.fillText(txt, 10, 20 + idx * 16);
+        });
+      }, 128, 64);
+    }
+
+    function makePlanetTex(type) {
+      return makePS1Texture((g, w, h) => {
+        if (type === "earth") {
+          g.fillStyle = "#1b5ea8";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#3a8c4f";
+          for (let i = 0; i < 16; i++) {
+            g.beginPath();
+            g.ellipse(Math.random() * w, 16 + Math.random() * (h - 32), 14 + Math.random() * 24, 8 + Math.random() * 14, 0, 0, Math.PI * 2);
+            g.fill();
+          }
+          g.fillStyle = "rgba(255,255,255,0.45)";
+          for (let i = 0; i < 18; i++) {
+            g.fillRect(Math.random() * w, Math.random() * h, 24, 4);
+          }
+        } else {
+          const bands = ["#b87b4b", "#d9a973", "#9c5b34", "#e3c598", "#a8643b", "#c98b55"];
+          for (let y = 0; y < h; y += 8) {
+            g.fillStyle = bands[(y / 8) % bands.length];
+            g.fillRect(0, y, w, 8);
+          }
+          g.fillStyle = "#b5482b";
+          g.beginPath();
+          g.ellipse(150, 78, 22, 11, 0, 0, Math.PI * 2);
+          g.fill();
+        }
+      }, 256, 128);
     }
 
     /* =========================================================================
-       4. SCENA THREE.JS + AMBIENTE TERRA -> DECOLLO -> SPAZIO
+       4. SCENA 3D THREE.JS (STILE PS1 RETRO + PARTENZA DALLA TERRA)
     ========================================================================= */
     const container = document.getElementById("game-container");
     const scene = new THREE.Scene();
-    const skyColorEarth = new THREE.Color(0x5fa4e0);
-    const skyColorUpper = new THREE.Color(0x162b5c);
-    const skyColorSpace = new THREE.Color(0x03050a);
+    const skyColorEarth = new THREE.Color(0x5da2de);
+    const skyColorUpper = new THREE.Color(0x14264f);
+    const skyColorSpace = new THREE.Color(0x030408);
     scene.background = skyColorEarth.clone();
 
     const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 320);
     camera.rotation.order = "YXZ";
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    const PS1_SCALE = 2.4;
 
     function handleResize() {
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      const w = Math.max(320, Math.floor(window.innerWidth / PS1_SCALE));
+      const h = Math.max(200, Math.floor(window.innerHeight / PS1_SCALE));
+      renderer.setSize(w, h, false);
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
     }
@@ -760,42 +910,36 @@
     window.addEventListener("resize", handleResize);
     container.appendChild(renderer.domElement);
 
-    // Luci (Hemisphere solare quando a terra + luci calde interne)
-    const hemiLight = new THREE.HemisphereLight(0xdff1ff, 0x3b3026, 0.75);
+    // Illuminazione retro atmosferica (stile neon a soffitto + luce diurna dalla vetrata)
+    const hemiLight = new THREE.HemisphereLight(0xdbeeff, 0x2b2520, 0.65);
     scene.add(hemiLight);
 
-    const cockpitLight = new THREE.PointLight(0x8fd4ff, 1.1, 18);
-    cockpitLight.position.set(0, 3.2, -11);
-    scene.add(cockpitLight);
+    function addCeilingNeon(x, z, color = 0xfff2dc, intensity = 1.15) {
+      const tube = new THREE.Mesh(
+        new THREE.BoxGeometry(1.6, 0.08, 0.22),
+        new THREE.MeshBasicMaterial({ color })
+      );
+      tube.position.set(x, 3.66, z);
+      scene.add(tube);
 
-    const corridorLight = new THREE.PointLight(0xffcf8a, 1.0, 14);
-    corridorLight.position.set(0, 3.1, 0);
-    scene.add(corridorLight);
+      const light = new THREE.PointLight(color, intensity, 14);
+      light.position.set(x, 3.2, z);
+      scene.add(light);
+    }
 
-    const engLight = new THREE.PointLight(0xff8c42, 1.25, 14);
-    engLight.position.set(-5.8, 3.0, 0);
-    scene.add(engLight);
+    addCeilingNeon(0, -11, 0xdbeeff, 1.1);
+    addCeilingNeon(0, 0, 0xffe4bd, 1.0);
+    addCeilingNeon(-5.8, 0, 0xffb36b, 1.15);
+    addCeilingNeon(5.8, 0, 0x8be8ff, 1.1);
+    addCeilingNeon(0, 10.8, 0xffe4bd, 1.15);
 
-    const commsLight = new THREE.PointLight(0x4ed6e8, 1.15, 14);
-    commsLight.position.set(5.8, 3.0, 0);
-    scene.add(commsLight);
-
-    const quartersLight = new THREE.PointLight(0xffd7a1, 1.25, 18);
-    quartersLight.position.set(0, 3.2, 10.5);
-    scene.add(quartersLight);
-
-    // Materiali texturizzati PBR
-    const wallTex = makePanelTexture("#4a5361", "#2a303a", "#c9853b");
-    const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.65, metalness: 0.25 });
-    const floorMat = new THREE.MeshStandardMaterial({ map: makeFloorTexture(), roughness: 0.75, metalness: 0.3 });
-    const ceilMat = new THREE.MeshStandardMaterial({ color: 0x222730, roughness: 0.8, metalness: 0.2 });
-    const metalDark = new THREE.MeshStandardMaterial({ color: 0x1f242d, roughness: 0.45, metalness: 0.6 });
-    const trimMat = new THREE.MeshStandardMaterial({ color: 0x6b513e, roughness: 0.7, metalness: 0.15 });
-    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x9aa4b2, roughness: 0.35, metalness: 0.75 });
-
-    const scrNavMat = new THREE.MeshBasicMaterial({ map: makeScreenTexture("NAV // TERRA -> GIOVE", "#57d6e6") });
-    const scrEngMat = new THREE.MeshBasicMaterial({ map: makeScreenTexture("REATTORE // 98% OK", "#e2a447") });
-    const scrComMat = new THREE.MeshBasicMaterial({ map: makeScreenTexture("COMMS // HOUSTON", "#4cd98b") });
+    // Materiali interni
+    const wallMat = new THREE.MeshLambertMaterial({ map: wallTex });
+    const floorMat = new THREE.MeshLambertMaterial({ map: floorTex });
+    const ceilMat = new THREE.MeshLambertMaterial({ color: 0x1b1c1f });
+    const metalDark = new THREE.MeshLambertMaterial({ color: 0x1e2024 });
+    const trimMat = new THREE.MeshLambertMaterial({ color: 0x5c4738 });
+    const pipeMat = new THREE.MeshLambertMaterial({ color: 0x7b828c });
 
     function addBox(w, h, d, x, y, z, mat) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -804,7 +948,6 @@
       return m;
     }
 
-    // --- STRUTTURA INTERNA CON COSTOLATURE CURVE ---
     // Pavimenti e soffitti
     addBox(12, 0.2, 10, 0, -0.1, -11, floorMat);
     addBox(12, 0.2, 10, 0, 3.8, -11, ceilMat);
@@ -817,36 +960,32 @@
     addBox(14, 0.2, 10, 0, -0.1, 11, floorMat);
     addBox(14, 0.2, 10, 0, 3.8, 11, ceilMat);
 
-    // Archi cilindrici nel corridoio (effetto fusoliera curva)
+    // Costolature curve e tubi nel corridoio
     for (let z = -5.2; z <= 5.2; z += 2.6) {
-      const arch = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.14, 8, 20, Math.PI), metalDark);
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.12, 6, 14, Math.PI), metalDark);
       arch.position.set(0, 1.35, z);
       scene.add(arch);
     }
-
-    // Tubi cilindrici lungo il soffitto del corridoio
     [-1.4, 1.4].forEach(x => {
-      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 12, 10), pipeMat);
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 12, 8), pipeMat);
       pipe.rotation.x = Math.PI / 2;
       pipe.position.set(x, 3.45, 0);
       scene.add(pipe);
     });
 
-    // Pareti esterne
+    // Pareti e grande vetrata cabina
     addBox(0.3, 3.8, 10, -6, 1.9, -11, wallMat);
     addBox(0.3, 3.8, 10, 6, 1.9, -11, wallMat);
-    addBox(12, 1.05, 0.35, 0, 0.52, -16, metalDark); // base vetrata
-    addBox(12, 0.55, 0.35, 0, 3.55, -16, metalDark); // cornice alta vetrata
-    // Montanti curvi/inclinati della vetrata panoramica
+    addBox(12, 1.05, 0.35, 0, 0.52, -16, metalDark);
+    addBox(12, 0.55, 0.35, 0, 3.55, -16, metalDark);
     [-2.7, 2.7].forEach(x => {
-      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 2.6, 8), metalDark);
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 2.6, 6), metalDark);
       strut.position.set(x, 2.15, -15.85);
       scene.add(strut);
     });
-    // Vetro semitrasparente
     const glass = new THREE.Mesh(
       new THREE.PlaneGeometry(11.6, 2.4),
-      new THREE.MeshBasicMaterial({ color: 0x99d6ff, transparent: true, opacity: 0.09, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: 0x99d6ff, transparent: true, opacity: 0.08, side: THREE.DoubleSide })
     );
     glass.position.set(0, 2.15, -15.9);
     scene.add(glass);
@@ -870,44 +1009,31 @@
     addBox(4.5, 3.8, 0.3, -4.75, 1.9, 6, wallMat);
     addBox(4.5, 3.8, 0.3, 4.75, 1.9, 6, wallMat);
 
-    // --- ARREDI DETTAGLIATI ---
-    // Console Cabina inclinata + schermi + poltrone pilota
+    // Console Cabina + Schermi CRT
     addBox(7.2, 0.9, 1.5, 0, 0.45, -14.6, metalDark);
     const deskSlope = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.14, 1.1), metalDark);
     deskSlope.position.set(0, 0.98, -14.55);
     deskSlope.rotation.x = 0.22;
     scene.add(deskSlope);
 
-    const s1 = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.72), scrNavMat);
-    s1.position.set(-2.0, 1.38, -14.9); s1.rotation.x = -0.18; scene.add(s1);
-    const s2 = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.72), scrEngMat);
-    s2.position.set(2.0, 1.38, -14.9); s2.rotation.x = -0.18; scene.add(s2);
-    const s3 = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.65), scrComMat);
-    s3.position.set(0, 1.36, -14.9); s3.rotation.x = -0.18; scene.add(s3);
+    const scrNav = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.72), new THREE.MeshBasicMaterial({ map: makeScreenTex(["NAV // ROTTA", "TERRA -> GIOVE", "STATUS: PRONTO"], "#57d6e6") }));
+    scrNav.position.set(-2.0, 1.38, -14.9); scrNav.rotation.x = -0.18; scene.add(scrNav);
 
-    // Poltrona copilota (destra)
-    function createPilotChair(x, z) {
-      const g = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.42, 0.45, 12), metalDark);
-      base.position.y = 0.22; g.add(base);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.16, 0.7), trimMat);
-      seat.position.y = 0.52; g.add(seat);
-      const back = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.95, 0.16), trimMat);
-      back.position.set(0, 0.98, 0.3); back.rotation.x = -0.14; g.add(back);
-      g.position.set(x, 0, z);
-      scene.add(g);
-    }
-    createPilotChair(1.7, -12.6);
+    const scrLaunch = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.68), new THREE.MeshBasicMaterial({ map: makeScreenTex(["PROPULSORI", "RAMPA 39B", "[E] AVVIA"], "#e28b3b") }));
+    scrLaunch.position.set(0, 1.36, -14.9); scrLaunch.rotation.x = -0.18; scene.add(scrLaunch);
 
-    // Reattore cilindrico con anelli luminosi in Sala Motori
+    const scrEng = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.72), new THREE.MeshBasicMaterial({ map: makeScreenTex(["REATTORE", "TEMP: 310K", "CARICO: 98%"], "#4cd98b") }));
+    scrEng.position.set(2.0, 1.38, -14.9); scrEng.rotation.x = -0.18; scene.add(scrEng);
+
+    // Reattore Sala Motori
     const reactorGroup = new THREE.Group();
     const reactorCore = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.75, 0.75, 3.4, 18),
-      new THREE.MeshStandardMaterial({ color: 0xff8c42, emissive: 0xd95b16, emissiveIntensity: 0.85, roughness: 0.2 })
+      new THREE.CylinderGeometry(0.75, 0.75, 3.4, 12),
+      new THREE.MeshBasicMaterial({ color: 0xe28b3b })
     );
     reactorGroup.add(reactorCore);
     for (let y = -1.1; y <= 1.1; y += 0.73) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.08, 10, 22), metalDark);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.08, 6, 14), metalDark);
       ring.rotation.x = Math.PI / 2;
       ring.position.y = y;
       reactorGroup.add(ring);
@@ -916,57 +1042,54 @@
     scene.add(reactorGroup);
 
     addBox(1.3, 1.05, 1.6, -6.0, 0.52, -2.7, metalDark);
-    const sEng = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), scrEngMat);
+    const sEng = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.55), new THREE.MeshBasicMaterial({ map: makeScreenTex(["PRESSIONE", "VALVOLA OK"], "#e28b3b") }));
     sEng.position.set(-6.0, 1.38, -2.0); scene.add(sEng);
 
     // Console Comunicazioni
     addBox(1.4, 1.05, 3.4, 7.6, 0.52, 0, metalDark);
-    const sCom = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.9), scrComMat);
+    const sCom = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.9), new THREE.MeshBasicMaterial({ map: makeScreenTex(["HOUSTON LINK", "TELEMETRIA", "ANTENNA ATTIVA"], "#4cd98b") }));
     sCom.position.set(6.88, 1.55, 0); sCom.rotation.y = -Math.PI / 2; scene.add(sCom);
 
-    // Alloggi: Tavolo mensa con bordi arrotondati + tazze di caffè
-    const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.12, 20), trimMat);
-    tableTop.position.set(0, 0.88, 11.2);
-    scene.add(tableTop);
-    const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 0.86, 12), metalDark);
-    tableLeg.position.set(0, 0.43, 11.2);
-    scene.add(tableLeg);
+    // Alloggi: Tavolo + Casse Life Support ("SUPPLY / 84" come nello screenshot!) + Cuccette
+    const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.12, 14), trimMat);
+    tableTop.position.set(0, 0.88, 11.2); scene.add(tableTop);
+    const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.3, 0.86, 10), metalDark);
+    tableLeg.position.set(0, 0.43, 11.2); scene.add(tableLeg);
 
     // Tazza sul tavolo
-    const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.16, 12), new THREE.MeshStandardMaterial({ color: 0xeae4d8 }));
-    mug.position.set(0.45, 1.02, 11.0);
-    scene.add(mug);
+    const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.16, 10), new THREE.MeshLambertMaterial({ color: 0x22262e }));
+    mug.position.set(0.45, 1.02, 11.0); scene.add(mug);
 
-    // Cuccette con cuscini
+    // Cassa Life Support + Terminale "SUPPLY / 84"
+    addBox(1.3, 0.75, 0.9, -4.4, 0.38, 14.5, new THREE.MeshLambertMaterial({ color: 0x3b443b }));
+    addBox(1.1, 0.82, 0.85, -5.8, 0.41, 14.4, metalDark);
+    const supplyScr = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.32), new THREE.MeshBasicMaterial({ map: makeScreenTex(["SUPPLY / 84", "O2: 100%"], "#e2643b") }));
+    supplyScr.position.set(-5.8, 0.95, 13.95); scene.add(supplyScr);
+
+    // Cuccette
     function createBunk(x, y, z) {
       addBox(2.2, 0.25, 1.05, x, y, z, metalDark);
-      addBox(2.05, 0.16, 0.92, x, y + 0.18, z, new THREE.MeshStandardMaterial({ color: 0x3b4d63 }));
-      const pillow = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd9d2c5 }));
-      pillow.scale.set(1.2, 0.45, 1.4);
-      pillow.position.set(x - 0.72, y + 0.3, z);
-      scene.add(pillow);
+      addBox(2.05, 0.16, 0.92, x, y + 0.18, z, new THREE.MeshLambertMaterial({ color: 0x3b4d63 }));
     }
     createBunk(-5.5, 0.4, 8.2);
     createBunk(-5.5, 1.7, 8.2);
-    createBunk(-5.5, 0.4, 13.4);
+    createBunk(-5.5, 0.4, 11.2);
 
     // Bancone caffè + Radio retro
     addBox(1.4, 1.0, 3.8, 5.8, 0.5, 10.5, metalDark);
-    const coffeeMachine = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.62, 12), new THREE.MeshStandardMaterial({ color: 0xb84a2c, metalness: 0.4, roughness: 0.4 }));
-    coffeeMachine.position.set(5.55, 1.31, 9.4);
-    scene.add(coffeeMachine);
-    addBox(0.48, 0.44, 0.88, 5.55, 1.22, 11.5, new THREE.MeshStandardMaterial({ color: 0x3b4d63, metalness: 0.5 }));
+    const coffeeMachine = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.62, 10), new THREE.MeshLambertMaterial({ color: 0xb84a2c }));
+    coffeeMachine.position.set(5.55, 1.31, 9.4); scene.add(coffeeMachine);
+    addBox(0.48, 0.44, 0.88, 5.55, 1.22, 11.5, new THREE.MeshLambertMaterial({ color: 0x3b4d63 }));
     addBox(0.1, 0.2, 0.6, 5.3, 1.24, 11.5, new THREE.MeshBasicMaterial({ color: 0x4cd98b }));
 
     /* =========================================================================
-       5. ESTERNO: RAMPA DI LANCIO SULLA TERRA -> DECOLLO -> SPAZIO & GIOVE
+       5. ESTERNO: PARTENZA DALLA TERRA (RAMPA 39B) -> DECOLLO -> SPAZIO & GIOVE
     ========================================================================= */
     const earthLaunchGroup = new THREE.Group();
 
-    // Terreno / Costa + Oceano visti dalla rampa
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(360, 240),
-      new THREE.MeshBasicMaterial({ color: 0x3c6e47 })
+      new THREE.MeshBasicMaterial({ color: 0x3a6b44 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(0, -14, -90);
@@ -974,35 +1097,34 @@
 
     const ocean = new THREE.Mesh(
       new THREE.PlaneGeometry(360, 140),
-      new THREE.MeshBasicMaterial({ color: 0x24629c })
+      new THREE.MeshBasicMaterial({ color: 0x225c94 })
     );
     ocean.rotation.x = -Math.PI / 2;
     ocean.position.set(0, -13.8, -160);
     earthLaunchGroup.add(ocean);
 
-    // Torre di lancio metallica rossa/bianca davanti a sinistra
-    const towerMat = new THREE.MeshStandardMaterial({ color: 0xc2432d, roughness: 0.6 });
+    // Torre di lancio rossa/bianca
+    const towerMat = new THREE.MeshLambertMaterial({ color: 0xc2432d });
     for (let y = -12; y <= 26; y += 4.5) {
       const beam = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.45, 5.5), towerMat);
       beam.position.set(-12, y, -34);
       earthLaunchGroup.add(beam);
     }
     [[-14.5, -31.5], [-9.5, -31.5], [-14.5, -36.5], [-9.5, -36.5]].forEach(([px, pz]) => {
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 42, 8), towerMat);
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 42, 6), towerMat);
       pillar.position.set(px, 7, pz);
       earthLaunchGroup.add(pillar);
     });
-    // Braccio di servizio verso la navicella
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(10, 0.7, 0.9), new THREE.MeshStandardMaterial({ color: 0xd9d4c7 }));
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(10, 0.7, 0.9), new THREE.MeshLambertMaterial({ color: 0xd9d4c7 }));
     arm.position.set(-6.5, 2.5, -32);
     earthLaunchGroup.add(arm);
 
-    // Nuvole morbide nel cielo terrestre
+    // Nuvole
     const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.78 });
     for (let i = 0; i < 16; i++) {
       const cGroup = new THREE.Group();
       for (let j = 0; j < 3; j++) {
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(3.2 + Math.random() * 2.5, 10, 8), cloudMat);
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(3.2 + Math.random() * 2.5, 8, 6), cloudMat);
         puff.position.set((j - 1) * 3.4, Math.random() * 1.2, (Math.random() - 0.5) * 2);
         cGroup.add(puff);
       }
@@ -1011,7 +1133,7 @@
     }
     scene.add(earthLaunchGroup);
 
-    // Stelle (invisibili a terra, appaiono durante l'uscita dall'atmosfera)
+    // Stelle
     const starGeo = new THREE.BufferGeometry();
     const starCount = 750;
     const starPos = new Float32Array(starCount * 3);
@@ -1025,84 +1147,190 @@
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // Pianeta Terra (appare quando si entra in orbita)
+    // Terra e Giove
     const earthSphere = new THREE.Mesh(
-      new THREE.SphereGeometry(18, 28, 22),
-      new THREE.MeshStandardMaterial({ map: makePlanetTexture("earth"), roughness: 0.85 })
+      new THREE.SphereGeometry(18, 20, 16),
+      new THREE.MeshBasicMaterial({ map: makePlanetTex("earth") })
     );
     earthSphere.position.set(-18, -14, -78);
     earthSphere.visible = false;
     scene.add(earthSphere);
 
-    // Pianeta Giove (appare in Fase 3 e si avvicina in Fase 4)
     const jupiter = new THREE.Mesh(
-      new THREE.SphereGeometry(26, 30, 24),
-      new THREE.MeshStandardMaterial({ map: makePlanetTexture("jupiter"), roughness: 0.9 })
+      new THREE.SphereGeometry(26, 22, 18),
+      new THREE.MeshBasicMaterial({ map: makePlanetTex("jupiter") })
     );
     jupiter.position.set(16, 6, -180);
     jupiter.visible = false;
     scene.add(jupiter);
 
     /* =========================================================================
-       6. EQUIPAGGIO 3D DETTAGLIATO (Con arti, spalle, casco/capelli, respiro)
+       6. PERSONAGGI PS1 LOW-POLY CON TUTE NASA (Ispirati alle tue immagini)
     ========================================================================= */
-    function createCrewNPC(x, z, suitHex, hairHex, name) {
+    function createPS1Astronaut(opts) {
       const g = new THREE.Group();
-      const suitMat = new THREE.MeshStandardMaterial({ color: suitHex, roughness: 0.65 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe3bfa0, roughness: 0.7 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1d2129, roughness: 0.7 });
 
-      // Gambe
-      [-0.14, 0.14].forEach(lx => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.78, 10), darkMat);
-        leg.position.set(lx, 0.39, 0);
-        g.add(leg);
+      const suitMat = new THREE.MeshLambertMaterial({
+        map: makeNasaSuitTexture(opts.suitTint, opts.stripeColor),
+        flatShading: true
+      });
+      const limbMat = new THREE.MeshLambertMaterial({ color: opts.suitTint, flatShading: true });
+      const bootMat = new THREE.MeshLambertMaterial({ color: 0x1d1f24, flatShading: true });
+      const faceMat = new THREE.MeshLambertMaterial({
+        map: makePS1FaceTexture(opts.skinBase, opts.skinShade, opts.sunglasses, opts.beard),
+        flatShading: true
       });
 
-      // Torso sagomato
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.68, 12), suitMat);
-      torso.position.y = 1.12;
+      // Gambe e scarponi NASA
+      [-0.14, 0.14].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.74, 7), limbMat);
+        leg.position.set(lx, 0.42, 0);
+        g.add(leg);
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.28), bootMat);
+        boot.position.set(lx, 0.07, 0.04);
+        g.add(boot);
+      });
+
+      // Torso tuta NASA imbottita (orientata in modo che il fronte della texture guardi +Z)
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.23, 0.72, 8), suitMat);
+      torso.position.y = 1.13;
+      torso.rotation.y = Math.PI / 2;
       g.add(torso);
 
-      // Spalle e braccia
-      [-0.3, 0.3].forEach(ax => {
-        const shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), suitMat);
-        shoulder.position.set(ax, 1.38, 0);
+      // Zaino supporto vitale
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 0.18), limbMat);
+      pack.position.set(0, 1.18, -0.24);
+      g.add(pack);
+
+      // Spalle e braccia imbottite
+      [-0.31, 0.31].forEach(ax => {
+        const shoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13, 0), limbMat);
+        shoulder.position.set(ax, 1.4, 0);
         g.add(shoulder);
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.56, 10), suitMat);
-        arm.position.set(ax * 1.04, 1.1, 0);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.54, 7), limbMat);
+        arm.position.set(ax * 1.04, 1.11, 0.03);
+        arm.rotation.x = -0.12;
         g.add(arm);
+        const glove = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.13, 0.14), bootMat);
+        glove.position.set(ax * 1.04, 0.81, 0.06);
+        g.add(glove);
       });
 
-      // Testa + Capelli
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 12), skinMat);
-      head.position.y = 1.66;
-      g.add(head);
+      // Collare tuta
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 5, 10), bootMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = 1.49;
+      g.add(collar);
 
-      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: hairHex }));
-      hair.position.y = 1.69;
-      g.add(hair);
+      // Testa spigolosa PS1 (8 lati per spigoli netti come nell'immagine di riferimento)
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 1.69;
 
-      // Occhiali/visiera
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 0.08), darkMat);
-      visor.position.set(0, 1.67, 0.18);
-      g.add(visor);
+      const headMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.34, 8), faceMat);
+      headMesh.rotation.y = Math.PI / 2;
+      headGroup.add(headMesh);
 
-      g.position.set(x, 0, z);
+      // Naso spigoloso 3D
+      const nose = new THREE.Mesh(
+        new THREE.ConeGeometry(0.045, 0.11, 4),
+        new THREE.MeshLambertMaterial({ color: opts.skinBase, flatShading: true })
+      );
+      nose.rotation.x = Math.PI / 2;
+      nose.position.set(0, -0.01, 0.17);
+      headGroup.add(nose);
+
+      // Copricapo specifico (Cappello a tesa larga stile immagine 1, capelli afro/ricci stile immagine 2, berretto, ecc.)
+      const hatMat = new THREE.MeshLambertMaterial({ color: opts.hatColor, flatShading: true });
+      if (opts.headgear === "hat") {
+        // Cappello a tesa larga identico al personaggio di riferimento
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.15, 7), hatMat);
+        crown.position.y = 0.2;
+        headGroup.add(crown);
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.03, 9), hatMat);
+        brim.position.y = 0.13;
+        headGroup.add(brim);
+      } else if (opts.headgear === "afro") {
+        // Capelli voluminosi low-poly stile astronauta NASA del secondo screenshot
+        const hair = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 1), hatMat);
+        hair.position.set(0, 0.12, -0.02);
+        hair.scale.set(1.12, 0.92, 1.08);
+        headGroup.add(hair);
+      } else if (opts.headgear === "beanie") {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.185, 7, 5, 0, Math.PI * 2, 0, Math.PI * 0.6), hatMat);
+        cap.position.y = 0.08;
+        headGroup.add(cap);
+      } else {
+        const hair = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.34), hatMat);
+        hair.position.set(0, 0.16, -0.01);
+        headGroup.add(hair);
+      }
+
+      g.add(headGroup);
+      g.position.set(opts.x, 0, opts.z);
       scene.add(g);
-      return { group: g, torso, name, x, z };
+
+      return { group: g, torso, headGroup, name: opts.name, x: opts.x, z: opts.z };
     }
 
-    const npcDiego  = createCrewNPC(-1.6, -12.6, 0xd45d3a, 0x221c18, "Diego");
-    const npcElena  = createCrewNPC(-5.4, 1.4,   0x3c91c9, 0x733a22, "Elena");
-    const npcSara   = createCrewNPC(5.6,  -1.4,  0x4cd98b, 0x18181c, "Sara");
-    const npcViktor = createCrewNPC(-2.2, 11.4,  0x7a6a53, 0x55524d, "Viktor");
-    const allNPCs = [npcDiego, npcElena, npcSara, npcViktor];
+    // I 4 membri dell'equipaggio in tuta NASA
+    const npcDiego = createPS1Astronaut({
+      name: "Diego 'Turbo' Morales",
+      x: -1.6, z: -12.6,
+      suitTint: "#cfc7ba",
+      stripeColor: "#d45d3a",
+      skinBase: "#9c6d4e",
+      skinShade: "#6e4830",
+      sunglasses: true,
+      beard: false,
+      headgear: "hat",
+      hatColor: "#3b2318"
+    });
+
+    const npcViktor = createPS1Astronaut({
+      name: "Viktor 'Tank' Kovacs",
+      x: -2.3, z: 11.4,
+      suitTint: "#c7c2b8",
+      stripeColor: "#48d6e8",
+      skinBase: "#6b4936",
+      skinShade: "#472f22",
+      sunglasses: false,
+      beard: false,
+      headgear: "afro",
+      hatColor: "#141212"
+    });
+
+    const npcElena = createPS1Astronaut({
+      name: "Elena 'Spark' Rostova",
+      x: -5.4, z: 1.4,
+      suitTint: "#d4cec4",
+      stripeColor: "#e28b3b",
+      skinBase: "#b5896b",
+      skinShade: "#855d44",
+      sunglasses: true,
+      beard: false,
+      headgear: "beanie",
+      hatColor: "#263242"
+    });
+
+    const npcSara = createPS1Astronaut({
+      name: "Sara 'Doc' Lin",
+      x: 5.6, z: -1.4,
+      suitTint: "#c9c5bc",
+      stripeColor: "#4cd98b",
+      skinBase: "#ad8263",
+      skinShade: "#7d583e",
+      sunglasses: false,
+      beard: false,
+      headgear: "hair",
+      hatColor: "#1a1818"
+    });
+
+    const allNPCs = [npcDiego, npcViktor, npcElena, npcSara];
 
     // Marker obiettivo
     const marker = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.2, 0),
-      new THREE.MeshBasicMaterial({ color: 0xe2a447 })
+      new THREE.OctahedronGeometry(0.18, 0),
+      new THREE.MeshBasicMaterial({ color: 0xe28b3b })
     );
     scene.add(marker);
 
@@ -1118,7 +1346,7 @@
     ];
 
     function isWalkable(x, z) {
-      if (Math.hypot(x - 0, z - 11.2) < 1.7) return false; // tavolo rotondo
+      if (Math.hypot(x - 0, z - 11.2) < 1.65) return false;
       for (const r of WALKABLE_RECTS) {
         if (x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ) return true;
       }
@@ -1133,19 +1361,33 @@
     }
 
     /* =========================================================================
-       8. FASI, DECOLLO DALLA TERRA E DIALOGHI STILE GTA
+       8. FASI DEL CAPITOLO (~10 MINUTI CHILL, PARTENZA DALLA TERRA -> GIOVE)
     ========================================================================= */
     const STEPS = [
       {
         id: "coffee",
-        phase: "FASE 1 / 4 — SULLA RAMPA DI LANCIO",
+        phase: "FASE 1 / 4 — RAMPA DI LANCIO (TERRA)",
         objective: "Prendi un caffè alla macchinetta negli Alloggi",
-        target: { x: 5.4, z: 9.4, y: 2.0 },
+        target: { x: 5.4, z: 9.4, y: 1.95 },
+        flight: "A TERRA — RAMPA 39B"
+      },
+      {
+        id: "supply_check",
+        phase: "FASE 1 / 4 — RAMPA DI LANCIO (TERRA)",
+        objective: "Controlla il terminale scorte (SUPPLY / 84) negli Alloggi",
+        target: { x: -5.6, z: 13.8, y: 1.55 },
+        flight: "A TERRA — RAMPA 39B"
+      },
+      {
+        id: "talk_viktor",
+        phase: "FASE 1 / 4 — RAMPA DI LANCIO (TERRA)",
+        objective: "Parla con Viktor vicino al tavolo della mensa",
+        target: { x: -2.3, z: 11.4, y: 2.35 },
         flight: "A TERRA — RAMPA 39B"
       },
       {
         id: "talk_diego",
-        phase: "FASE 1 / 4 — SULLA RAMPA DI LANCIO",
+        phase: "FASE 1 / 4 — RAMPA DI LANCIO (TERRA)",
         objective: "Vai in Cabina di Pilotaggio e parla con Diego",
         target: { x: -1.6, z: -12.6, y: 2.35 },
         flight: "A TERRA — RAMPA 39B"
@@ -1160,7 +1402,7 @@
       {
         id: "talk_elena",
         phase: "FASE 2 / 4 — USCITA DALL'ATMOSFERA",
-        objective: "Vai in Sala Motori (sinistra) e controlla con Elena",
+        objective: "Vai in Sala Motori (sinistra) e parla con Elena",
         target: { x: -5.4, z: 1.4, y: 2.35 },
         flight: "ORBITA BASSA — 28.000 KM/H"
       },
@@ -1173,24 +1415,17 @@
       },
       {
         id: "talk_sara",
-        phase: "FASE 3 / 4 — ROTTA PER GIOVE",
+        phase: "FASE 3 / 4 — ROTTA DI CROCIERA",
         objective: "Vai in Sala Comunicazioni (destra) e parla con Sara",
         target: { x: 5.6, z: -1.4, y: 2.35 },
         flight: "CROCIERA — 42.000 KM/H"
       },
       {
         id: "calib_comms",
-        phase: "FASE 3 / 4 — ROTTA PER GIOVE",
+        phase: "FASE 3 / 4 — ROTTA DI CROCIERA",
         objective: "Calibra il terminale di rotta verso Giove",
         target: { x: 7.2, z: 0, y: 2.1 },
         flight: "CROCIERA — 42.000 KM/H"
-      },
-      {
-        id: "talk_viktor",
-        phase: "FASE 3 / 4 — PAUSA IN MENSA",
-        objective: "Torna negli Alloggi e fai due chiacchiere con Viktor",
-        target: { x: -2.2, z: 11.4, y: 2.35 },
-        flight: "CROCIERA — CHILL"
       },
       {
         id: "final_orbit",
@@ -1203,7 +1438,7 @@
 
     let currentStepIdx = 0;
     let launching = false;
-    let launchProgress = 0; // 0 = a terra, 1 = spazio profondo
+    let launchProgress = 0;
     let launchShake = 0;
     let jupiterClose = false;
 
@@ -1242,18 +1477,23 @@
       }
     }
 
-    // Dialoghi
+    /* =========================================================================
+       9. MOTORE DIALOGHI (MACCHINA DA SCRIVERE + 3 OPZIONI DI RISPOSTA)
+    ========================================================================= */
     const dlgBox = document.getElementById("dialogue-box");
     const dlgSpeaker = document.getElementById("dlg-speaker");
     const dlgText = document.getElementById("dlg-text");
     const dlgChoices = document.getElementById("dlg-choices");
-    const dlgNextRow = document.getElementById("dlg-next-row");
     const dlgHint = document.getElementById("dlg-hint");
     const btnDlgNext = document.getElementById("btn-dlg-next");
 
     let activeDialogue = null;
     let dlgIndex = 0;
     let dlgOnComplete = null;
+    let typingTimer = null;
+    let isTyping = false;
+    let fullLineText = "";
+    let selectedChoiceIdx = 0;
 
     function startDialogue(lines, onComplete) {
       state = "dialogue";
@@ -1265,52 +1505,106 @@
       renderDialogueLine();
     }
 
-    function renderDialogueLine() {
-      const line = activeDialogue[dlgIndex];
-      dlgSpeaker.textContent = line.speaker;
-      dlgText.textContent = line.text;
-      playTone(320, 0.04, "sine", 0.03);
+    function finishTypingImmediately() {
+      clearInterval(typingTimer);
+      isTyping = false;
+      dlgText.textContent = fullLineText;
+      revealChoicesOrNext();
+    }
 
-      if (line.choices) {
-        dlgNextRow.style.display = "none";
-        dlgHint.textContent = "SCEGLI RISPOSTA";
-        dlgChoices.style.display = "grid";
+    function revealChoicesOrNext() {
+      const line = activeDialogue[dlgIndex];
+      if (line && line.choices) {
+        btnDlgNext.style.display = "none";
+        dlgHint.textContent = "[1-3 / CLICK] SCEGLI RISPOSTA";
+        dlgChoices.style.display = "flex";
         dlgChoices.innerHTML = "";
-        line.choices.forEach((ch) => {
-          const b = document.createElement("button");
-          b.className = "dlg-choice";
-          b.type = "button";
-          b.innerHTML = `${ch.label}${ch.note ? `<small>${ch.note}</small>` : ""}`;
-          b.addEventListener("click", () => {
-            if (ch.rep) {
-              sessionRep += ch.rep;
-              hudRep.textContent = sessionRep;
-            }
-            if (ch.choiceKey) sessionChoices[ch.choiceKey] = ch.choiceVal;
-            if (ch.reply) activeDialogue.splice(dlgIndex + 1, 0, ch.reply);
-            dlgIndex++;
-            if (dlgIndex < activeDialogue.length) renderDialogueLine();
-            else closeDialogue();
+        selectedChoiceIdx = 0;
+
+        line.choices.forEach((ch, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "dlg-choice" + (idx === 0 ? " selected" : "");
+          btn.type = "button";
+          btn.textContent = ch.label;
+          btn.addEventListener("mouseenter", () => {
+            document.querySelectorAll(".dlg-choice").forEach(el => el.classList.remove("selected"));
+            btn.classList.add("selected");
+            selectedChoiceIdx = idx;
           });
-          dlgChoices.appendChild(b);
+          btn.addEventListener("click", () => pickChoice(idx));
+          dlgChoices.appendChild(btn);
         });
       } else {
         dlgChoices.style.display = "none";
-        dlgNextRow.style.display = "flex";
-        dlgHint.textContent = "[SPAZIO / CLICK] AVANTI";
+        btnDlgNext.style.display = "inline-block";
+        dlgHint.textContent = "[SPAZIO / CLICK]";
       }
     }
 
-    function nextDialogueLine() {
-      if (state !== "dialogue") return;
+    function pickChoice(idx) {
       const line = activeDialogue[dlgIndex];
-      if (line && line.choices) return;
+      if (!line || !line.choices || !line.choices[idx]) return;
+      const ch = line.choices[idx];
+      playTone(460, 0.08, "triangle", 0.04);
+
+      if (ch.rep) {
+        sessionRep += ch.rep;
+        hudRep.textContent = sessionRep;
+      }
+      if (ch.choiceKey) sessionChoices[ch.choiceKey] = ch.choiceVal;
+      if (ch.reply) {
+        activeDialogue.splice(dlgIndex + 1, 0, ch.reply);
+      }
+
       dlgIndex++;
-      if (dlgIndex < activeDialogue.length) renderDialogueLine();
-      else closeDialogue();
+      if (dlgIndex < activeDialogue.length) {
+        renderDialogueLine();
+      } else {
+        closeDialogue();
+      }
+    }
+
+    function renderDialogueLine() {
+      clearInterval(typingTimer);
+      const line = activeDialogue[dlgIndex];
+      dlgSpeaker.textContent = line.speaker.endsWith(":") ? line.speaker : line.speaker + ":";
+      fullLineText = line.text;
+      dlgText.textContent = "";
+      dlgChoices.style.display = "none";
+      btnDlgNext.style.display = "none";
+      dlgHint.textContent = "[CLICK / SPAZIO PER COMPLETARE]";
+      isTyping = true;
+
+      let charPos = 0;
+      typingTimer = setInterval(() => {
+        charPos++;
+        dlgText.textContent = fullLineText.slice(0, charPos);
+        if (charPos % 2 === 0) playTypeTick();
+        if (charPos >= fullLineText.length) {
+          finishTypingImmediately();
+        }
+      }, 24);
+    }
+
+    function handleDialogueAdvance() {
+      if (state !== "dialogue") return;
+      if (isTyping) {
+        finishTypingImmediately();
+        return;
+      }
+      const line = activeDialogue[dlgIndex];
+      if (line && line.choices) return; // aspetta una delle 3 scelte
+      dlgIndex++;
+      if (dlgIndex < activeDialogue.length) {
+        renderDialogueLine();
+      } else {
+        closeDialogue();
+      }
     }
 
     function closeDialogue() {
+      clearInterval(typingTimer);
+      isTyping = false;
       dlgBox.classList.remove("show");
       const cb = dlgOnComplete;
       activeDialogue = null;
@@ -1320,21 +1614,23 @@
       if (state === "playing") requestLock();
     }
 
-    btnDlgNext.addEventListener("click", nextDialogueLine);
+    btnDlgNext.addEventListener("click", handleDialogueAdvance);
+    dlgText.addEventListener("click", handleDialogueAdvance);
 
     /* =========================================================================
-       9. INTERAZIONI
+       10. INTERAZIONI A BORDO (TUTTE CON 3 OPZIONI DI RISPOSTA)
     ========================================================================= */
     const INTERACTABLES = [
       { id: "coffee",         x: 5.4,  z: 9.4,   label: "Macchina del caffè" },
+      { id: "supply_check",   x: -5.6, z: 13.8,  label: "Terminale Scorte" },
       { id: "radio",          x: 5.4,  z: 11.5,  label: "Radio Synth di bordo" },
+      { id: "talk_viktor",    x: -2.3, z: 11.4,  label: "Parla con Viktor" },
       { id: "talk_diego",     x: -1.6, z: -12.6, label: "Parla con Diego" },
       { id: "launch_console", x: 0,    z: -14.2, label: "Console di Pilotaggio" },
       { id: "talk_elena",     x: -5.4, z: 1.4,   label: "Parla con Elena" },
       { id: "valve_reactor",  x: -6.0, z: -2.4,  label: "Console Reattore" },
       { id: "talk_sara",      x: 5.6,  z: -1.4,  label: "Parla con Sara" },
-      { id: "calib_comms",    x: 7.2,  z: 0,     label: "Terminale Comunicazioni" },
-      { id: "talk_viktor",    x: -2.2, z: 11.4,  label: "Parla con Viktor" }
+      { id: "calib_comms",    x: 7.2,  z: 0,     label: "Terminale Comunicazioni" }
     ];
 
     function getNearbyInteractable() {
@@ -1358,11 +1654,99 @@
       if (it.id === "coffee") {
         if (stepId === "coffee") {
           startDialogue([
-            { speaker: "MARCO 'IL CAPO' VANCE", text: "Ah... sa di plastica bruciata e fondi di magazzino NASA del 2004. Perfetto per staccarsi dalla Terra." },
-            { speaker: "INTERFONO — DIEGO", text: "Capo, la torre di lancio ha appena sganciato i cavi. Passa in cabina che il cielo oggi è uno spettacolo!" }
+            {
+              speaker: "Marco 'Il Capo' Vance",
+              text: "La macchinetta borbotta come un vecchio trattore, ma il caffè è caldo. Come lo prendi prima di lasciare la Terra?",
+              choices: [
+                {
+                  label: "Nero bollente, senza zucchero.",
+                  rep: 10,
+                  reply: { speaker: "Marco 'Il Capo' Vance", text: "Amaro come i tagli al budget della NASA. Ora sì che sono sveglio." }
+                },
+                {
+                  label: "Doppio, mi aspetta una giornata lunga.",
+                  rep: 10,
+                  reply: { speaker: "Marco 'Il Capo' Vance", text: "Meglio fare scorta di caffeina finché siamo ancora a gravità terrestre." }
+                },
+                {
+                  label: "Un sorso veloce e via, non c'è tempo.",
+                  rep: 15,
+                  reply: { speaker: "Marco 'Il Capo' Vance", text: "Efficienza prima di tutto. Controlliamo le scorte qui negli alloggi." }
+                }
+              ]
+            }
           ], () => advanceStep());
         } else {
-          showToast("Un altro sorso di caffè. Meglio non esagerare prima del volo.");
+          showToast("Un altro caffè? Meglio non esagerare prima del lancio.");
+        }
+        return;
+      }
+
+      if (it.id === "supply_check") {
+        if (stepId === "supply_check") {
+          playTone(480, 0.1, "square", 0.04);
+          startDialogue([
+            {
+              speaker: "Terminale Scorte [SUPPLY / 84]",
+              text: "Ossigeno: 100%. Razioni: 84 unità. Tute EVA: 5 sigillate. Tutto pronto per il distacco dalla rampa 39B.",
+              choices: [
+                {
+                  label: "Conferma carico e firma il registro.",
+                  rep: 10,
+                  reply: { speaker: "Sistema di Bordo", text: "Registro firmato. Viktor ti aspetta qui vicino al tavolo della mensa." }
+                },
+                {
+                  label: "Controlla due volte le riserve d'ossigeno.",
+                  rep: 15,
+                  reply: { speaker: "Sistema di Bordo", text: "Serbatoi ausiliari verificati al 100%. Puoi parlare con Viktor." }
+                },
+                {
+                  label: "Chiudi il terminale, sembra tutto a posto.",
+                  rep: 5,
+                  reply: { speaker: "Sistema di Bordo", text: "Terminale in standby. Vai a fare due chiacchiere con Viktor." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showToast("SUPPLY / 84 — Tutti i sistemi di supporto vitale sono verdi.");
+        }
+        return;
+      }
+
+      if (it.id === "talk_viktor") {
+        if (stepId === "talk_viktor") {
+          startDialogue([
+            {
+              speaker: "Viktor 'Tank' Kovacs",
+              text: "Capo, non hai ancora visto Matteo nei corridoi, vero? Mi aveva detto che passava a controllare i portelloni prima del lancio.",
+              choices: [
+                {
+                  label: "Sì, l'ho incrociato poco fa verso il ponte.",
+                  rep: 10,
+                  choiceKey: "cap1_viktor",
+                  choiceVal: "visto",
+                  reply: { speaker: "Viktor 'Tank' Kovacs", text: "Perfetto, allora è già al suo posto. Diego ci sta chiamando in cabina per il decollo." }
+                },
+                {
+                  label: "No, non l'ho ancora visto stamattina.",
+                  rep: 10,
+                  choiceKey: "cap1_viktor",
+                  choiceVal: "non_visto",
+                  reply: { speaker: "Viktor 'Tank' Kovacs", text: "Strano, sarà già salito al ponte superiore. Andiamo in cabina da Diego, ci aspettano per partire." }
+                },
+                {
+                  label: "Che diavolo... pensavo fosse con te!",
+                  rep: 15,
+                  choiceKey: "cap1_viktor",
+                  choiceVal: "sorpreso",
+                  reply: { speaker: "Viktor 'Tank' Kovacs", text: "Ahah, calmo Capo, sarà in bagno a smaltire la tensione! Vai in cabina da Diego, è ora di accendere i motori." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showToast("Viktor: \"Accendi la radio sul bancone se vuoi un po' di musica.\"");
         }
         return;
       }
@@ -1370,32 +1754,36 @@
       if (it.id === "talk_diego") {
         if (stepId === "talk_diego") {
           startDialogue([
-            { speaker: "DIEGO 'TURBO' MORALES", text: "Guarda fuori dalla vetrata, Capo: cielo azzurro, oceano e la torre di Cape Canaveral. Ultima occasione per scendere e andare al bar." },
             {
-              speaker: "MARCO 'IL CAPO' VANCE",
-              text: "I motori sono pronti per il decollo?",
+              speaker: "Diego 'Turbo' Morales",
+              text: "Guarda fuori dalla vetrata, Capo: cielo limpido sulla Florida e la torre di lancio pronta a sganciarsi. Ultima occasione per scendere dalla nave.",
               choices: [
                 {
-                  label: "\"Accendi tutto, voglio lasciare la Terra col botto.\"",
-                  note: "+15 REP • Stile spavaldo",
+                  label: "Spingi al massimo, voglio lasciare la Terra col botto.",
                   rep: 15,
                   choiceKey: "cap1_vibe",
                   choiceVal: "spavaldo",
-                  reply: { speaker: "DIEGO 'TURBO' MORALES", text: "Così mi piaci! Vai alla console centrale e dai il via al lancio!" }
+                  reply: { speaker: "Diego 'Turbo' Morales", text: "Così mi piaci! Premi l'avvio sulla console centrale qui davanti e decolliamo!" }
                 },
                 {
-                  label: "\"Decollo pulito, Diego. Niente numeri da circo.\"",
-                  note: "+10 REP • Stile professionale",
+                  label: "Decollo pulito, Diego. Niente manovre da circo.",
                   rep: 10,
                   choiceKey: "cap1_vibe",
                   choiceVal: "professionale",
-                  reply: { speaker: "DIEGO 'TURBO' MORALES", text: "Ricevuto, salita da manuale. Premi l'accensione sulla console centrale quando sei pronto." }
+                  reply: { speaker: "Diego 'Turbo' Morales", text: "Ricevuto, salita da manuale. Attiva la sequenza sulla console centrale." }
+                },
+                {
+                  label: "Speriamo solo che questo rottame regga fino a Giove.",
+                  rep: 10,
+                  choiceKey: "cap1_vibe",
+                  choiceVal: "ironico",
+                  reply: { speaker: "Diego 'Turbo' Morales", text: "Ahah, abbi fede! Vai alla console centrale e dai il via al lancio." }
                 }
               ]
             }
           ], () => advanceStep());
         } else {
-          showToast("Diego: \"Che vista, eh Capo?\"");
+          showToast("Diego: \"Che spettacolo quassù, vero Capo?\"");
         }
         return;
       }
@@ -1403,21 +1791,59 @@
       if (it.id === "launch_console") {
         if (stepId === "launch_console") {
           launching = true;
-          launchShake = 6.0;
+          launchShake = 6.5;
           playLaunchRumble();
           startDialogue([
-            { speaker: "TORRE DI CONTROLLO", text: "T-3... 2... 1... ACCENSIONE! Buon viaggio verso Giove, Orione!" },
-            { speaker: "DIEGO 'TURBO' MORALES", text: "WOOHOO! Guarda la torre che scende! Stiamo bucando le nuvole, il cielo sta già diventando nero!" },
-            { speaker: "INTERFONO — ELENA", text: "Uscita dall'atmosfera completata! Capo, fai un salto in Sala Motori a sinistra, voglio controllare la pressione dopo lo strappo." }
+            { speaker: "Torre di Controllo — Houston", text: "T-3... 2... 1... ACCENSIONE! Rampa 39B sganciata. Buon viaggio verso Giove, Orione!" },
+            {
+              speaker: "Diego 'Turbo' Morales",
+              text: "WOOHOO! Guarda la torre che sparisce sotto di noi! Stiamo bucando le nuvole!",
+              choices: [
+                {
+                  label: "Mantieni l'assetto, ci vediamo in orbita.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Elena", text: "Uscita dall'atmosfera completata! Capo, vieni in Sala Motori a sinistra, voglio controllare il reattore." }
+                },
+                {
+                  label: "Grande Diego! Finalmente si fa sul serio!",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Elena", text: "Meno festeggiamenti e più controlli! Capo, passa in Sala Motori a sinistra." }
+                },
+                {
+                  label: "Un'ultima occhiata alla Terra dal finestrino...",
+                  rep: 20,
+                  reply: { speaker: "Interfono — Elena", text: "Bella vista, ma il reattore ha bisogno di un check. Ti aspetto in Sala Motori a sinistra." }
+                }
+              ]
+            }
           ], () => advanceStep());
         } else if (stepId === "final_orbit") {
+          jupiterClose = true;
           startDialogue([
-            { speaker: "DIEGO 'TURBO' MORALES", text: "Eccolo lì, Capo. Giove a pieno schermo. Enorme, arancione e decisamente poco amichevole." },
-            { speaker: "MARCO 'IL CAPO' VANCE", text: "Bene ragazzi, la crociera è finita. Aggancio l'orbita bassa e prepariamo la discesa." },
-            { speaker: "SISTEMA DI BORDO", text: "[INSERIMENTO ORBITALE COMPLETATO] Benvenuti nell'orbita di Giove. Preparazione Capitolo 2..." }
+            {
+              speaker: "Diego 'Turbo' Morales",
+              text: "Eccolo lì, Capo. Giove a pieno schermo. Enorme, arancione e decisamente poco ospitale. Pronti ad agganciare l'orbita?",
+              choices: [
+                {
+                  label: "Aggancia l'orbita bassa. Inizia la vera missione.",
+                  rep: 25,
+                  reply: { speaker: "Sistema di Bordo", text: "[ORBITA GIOVIANA STABILIZZATA] Preparazione modulo di discesa per il Capitolo 2..." }
+                },
+                {
+                  label: "Fai un giro di ricognizione prima di scendere.",
+                  rep: 20,
+                  reply: { speaker: "Sistema di Bordo", text: "[ORBITA GIOVIANA STABILIZZATA] Scansione superficie avviata. Passaggio al Capitolo 2..." }
+                },
+                {
+                  label: "Speriamo che laggiù sia tranquillo come quassù.",
+                  rep: 15,
+                  reply: { speaker: "Sistema di Bordo", text: "[ORBITA GIOVIANA STABILIZZATA] Benvenuti su Giove. Capitolo 1 completato." }
+                }
+              ]
+            }
           ], () => advanceStep());
         } else {
-          showToast("Console di pilotaggio: tutti i parametri nominali.");
+          showToast("Console di pilotaggio: tutti i sistemi nominali.");
         }
         return;
       }
@@ -1425,11 +1851,30 @@
       if (it.id === "talk_elena") {
         if (stepId === "talk_elena") {
           startDialogue([
-            { speaker: "ELENA 'SPARK' ROSTOVA", text: "Bella botta il decollo, eh? Questo reattore l'hanno montato con i fondi avanzati del 2008 e tre rotoli di nastro americano." },
-            { speaker: "ELENA 'SPARK' ROSTOVA", text: "Dai un colpetto alla console qui accanto per stabilizzare la pressione in modalità crociera." }
+            {
+              speaker: "Elena 'Spark' Rostova",
+              text: "Bella botta il decollo, eh? Questo reattore l'hanno assemblato con i fondi avanzati del 2008 e tre rotoli di nastro americano.",
+              choices: [
+                {
+                  label: "Se l'hai revisionato tu, mi fido cieco.",
+                  rep: 15,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "Parole sante. Dai un colpetto alla console qui accanto per stabilizzare la pressione." }
+                },
+                {
+                  label: "Dimmi solo che non esplode prima di Giove.",
+                  rep: 10,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "Reggerà benissimo. Stabilizza la valvola sulla console qui accanto e siamo a posto." }
+                },
+                {
+                  label: "Tipico appalto governativo al ribasso.",
+                  rep: 10,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "Esatto! Ora attiva il bilanciamento sulla console qui vicino." }
+                }
+              ]
+            }
           ], () => advanceStep());
         } else {
-          showToast("Elena: \"Il reattore fa le fusa come un gatto. Tutto ok.\"");
+          showToast("Elena: \"Il reattore fa le fusa come un gatto.\"");
         }
         return;
       }
@@ -1438,8 +1883,27 @@
         if (stepId === "valve_reactor") {
           playTone(420, 0.16, "square", 0.05, 620);
           startDialogue([
-            { speaker: "SISTEMA DI BORDO", text: "[PRESSIONE REATTORE STABILIZZATA] Temperatura ottimale. Modalità crociera attiva." },
-            { speaker: "ELENA 'SPARK' ROSTOVA", text: "Perfetto! Ora possiamo rilassarci. Sara ti cercava in Sala Comunicazioni dall'altro lato del corridoio." }
+            {
+              speaker: "Sistema di Bordo",
+              text: "[PRESSIONE REATTORE STABILIZZATA] Temperatura ottimale. Modalità crociera attiva.",
+              choices: [
+                {
+                  label: "Perfetto. Vado in Sala Comunicazioni da Sara.",
+                  rep: 10,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "Ottimo, attraversa il corridoio e vai a destra, Sara ti cercava." }
+                },
+                {
+                  label: "Ottimo lavoro, Elena. Ci vediamo dopo.",
+                  rep: 15,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "A dopo Capo! Sara è in Sala Comunicazioni dall'altro lato." }
+                },
+                {
+                  label: "Un problema in meno. Proseguiamo.",
+                  rep: 10,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "Vai pure in Sala Comunicazioni a destra, Sara ha novità da Houston." }
+                }
+              ]
+            }
           ], () => advanceStep());
         } else {
           showToast("Reattore stabile al 98%.");
@@ -1450,22 +1914,24 @@
       if (it.id === "talk_sara") {
         if (stepId === "talk_sara") {
           startDialogue([
-            { speaker: "SARA 'DOC' LIN", text: "Ehi Capo. Ho appena ricevuto l'ultimo saluto da Houston prima che il segnale diventi lento per la distanza." },
             {
-              speaker: "SARA 'DOC' LIN",
-              text: "Ci hanno augurato buona fortuna e mandato zero istruzioni su cosa fare se le tempeste su Giove superano i 400 km/h.",
+              speaker: "Sara 'Doc' Lin",
+              text: "Ehi Capo. Ho appena ricevuto l'ultimo pacchetto dati da Houston prima che il ritardo radio superi i venti minuti.",
               choices: [
                 {
-                  label: "\"Classica NASA. Ci arrangeremo sul posto.\"",
-                  note: "+15 REP",
-                  rep: 15,
-                  reply: { speaker: "SARA 'DOC' LIN", text: "Esatto, come sempre. Mi aiuti a calibrare il terminale qui dietro così agganciamo la rotta?" }
+                  label: "Cosa dicono i pezzi grossi da laggiù?",
+                  rep: 10,
+                  reply: { speaker: "Sara 'Doc' Lin", text: "I soliti auguri formali... e un file criptato sulle tempeste gioviane. Calibra il terminale qui accanto per scaricarlo." }
                 },
                 {
-                  label: "\"Almeno ci pagano bene... spero.\"",
-                  note: "+10 REP",
+                  label: "Lascia perdere Houston, pensiamo alla rotta.",
+                  rep: 15,
+                  reply: { speaker: "Sara 'Doc' Lin", text: "Giusto. Mi aiuti a calibrare l'antenna sul terminale qui dietro?" }
+                },
+                {
+                  label: "Almeno ci hanno mandato le previsioni meteo?",
                   rep: 10,
-                  reply: { speaker: "SARA 'DOC' LIN", text: "Ahah, sogna pure! Dai, calibra il terminale qui accanto che finiamo il turno." }
+                  reply: { speaker: "Sara 'Doc' Lin", text: "Ahah, venti a 400 km/h e nuvole di ammoniaca! Calibra il terminale qui accanto per allineare l'antenna." }
                 }
               ]
             }
@@ -1481,52 +1947,36 @@
           jupiter.visible = true;
           playTone(600, 0.18, "triangle", 0.05, 920);
           startDialogue([
-            { speaker: "SISTEMA DI BORDO", text: "[ANTENNA CALIBRATA] Telemetria di Giove acquisita. Arrivo stimato imminente." },
-            { speaker: "SARA 'DOC' LIN", text: "Ottimo lavoro! Viktor ha detto che negli alloggi ha acceso la radio e vuole fare due chiacchiere prima dell'arrivo." }
+            {
+              speaker: "Sistema di Bordo",
+              text: "[ANTENNA CALIBRATA] Telemetria di Giove acquisita. Il pianeta è ora visibile dalla cabina.",
+              choices: [
+                {
+                  label: "Torno in cabina a godermi l'arrivo.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Diego", text: "Corri in cabina Capo! Giove riempie già metà parabrezza, aggancia l'orbita dalla console!" }
+                },
+                {
+                  label: "Ottimo, tutti pronti per l'inserimento orbitale.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Diego", text: "Siamo pronti! Vieni alla console centrale in cabina e chiudiamo la traversata." }
+                },
+                {
+                  label: "Finalmente ci siamo quasi.",
+                  rep: 10,
+                  reply: { speaker: "Interfono — Diego", text: "Già! Ti aspetto in cabina alla console principale per agganciare l'orbita." }
+                }
+              ]
+            }
           ], () => advanceStep());
         } else {
           showToast("Terminale comunicazioni sincronizzato.");
-        }
-        return;
-      }
-
-      if (it.id === "talk_viktor") {
-        if (stepId === "talk_viktor") {
-          jupiterClose = true;
-          startDialogue([
-            { speaker: "VIKTOR 'TANK' KOVACS", text: "Siediti un secondo, Marco. Qui dietro c'è pace... se accendi la radio sul bancone sembra quasi di stare in un bar a Miami invece che nello spazio profondo." },
-            {
-              speaker: "VIKTOR 'TANK' KOVACS",
-              text: "Dimmi la verità: perché hai accettato di guidare questa banda di matti fino a Giove?",
-              choices: [
-                {
-                  label: "\"Per la gloria. E perché sulla Terra mi annoiavo.\"",
-                  note: "+20 REP • Motivazione",
-                  rep: 20,
-                  choiceKey: "cap1_motive",
-                  choiceVal: "gloria",
-                  reply: { speaker: "VIKTOR 'TANK' KOVACS", text: "Ahah, onesto! Se laggiù va male, ti copro io le spalle." }
-                },
-                {
-                  label: "\"Perché mi fido di questa squadra.\"",
-                  note: "+25 REP • Spirito di gruppo",
-                  rep: 25,
-                  choiceKey: "cap1_motive",
-                  choiceVal: "squadra",
-                  reply: { speaker: "VIKTOR 'TANK' KOVACS", text: "Belle parole, Capo. Allora non deluderci." }
-                }
-              ]
-            },
-            { speaker: "INTERFONO — DIEGO", text: "Ragazzi, venite in cabina! Giove è proprio davanti al parabrezza! Capo, tocca a te agganciare l'orbita finale." }
-          ], () => advanceStep());
-        } else {
-          showToast("Viktor: \"Accendi pure la radio sul bancone se vuoi un po' di musica.\"");
         }
       }
     }
 
     /* =========================================================================
-       10. CONTROLLI, STATO E FINE CAPITOLO
+       11. CONTROLLI, STATO E FINE CAPITOLO
     ========================================================================= */
     const introOverlay = document.getElementById("intro-overlay");
     const pauseOverlay = document.getElementById("pause-overlay");
@@ -1554,7 +2004,7 @@
       state = "playing";
       updateStepUI();
       requestLock();
-      showToast("USV-11 Orione — Rampa 39B, Cape Canaveral.");
+      showToast("USV-11 Orione — Rampa 39B, Cape Canaveral (Terra).");
     });
 
     document.getElementById("btn-resume").addEventListener("click", () => {
@@ -1582,11 +2032,18 @@
 
     window.addEventListener("keydown", (e) => {
       keys[e.code] = true;
-      if (state === "dialogue" && (e.code === "Space" || e.code === "Enter" || e.code === "KeyE")) {
-        e.preventDefault();
-        nextDialogueLine();
-        return;
+
+      if (state === "dialogue") {
+        if (e.code === "Digit1" || e.code === "Numpad1") { if (!isTyping) pickChoice(0); return; }
+        if (e.code === "Digit2" || e.code === "Numpad2") { if (!isTyping) pickChoice(1); return; }
+        if (e.code === "Digit3" || e.code === "Numpad3") { if (!isTyping) pickChoice(2); return; }
+        if (e.code === "Space" || e.code === "Enter" || e.code === "KeyE") {
+          e.preventDefault();
+          handleDialogueAdvance();
+          return;
+        }
       }
+
       if (state === "playing" && e.code === "KeyE") {
         const it = getNearbyInteractable();
         if (it) handleInteract(it);
@@ -1628,7 +2085,7 @@
     }
 
     /* =========================================================================
-       11. LOOP PRINCIPALE
+       12. LOOP PRINCIPALE
     ========================================================================= */
     let lastTime = performance.now();
 
@@ -1641,23 +2098,18 @@
       // Transizione fluida TERRA -> DECOLLO -> SPAZIO
       if (launching && launchProgress < 1) {
         launchProgress = Math.min(1, launchProgress + dt * 0.14);
-        // La torre e il terreno scendono velocemente sotto la nave
         earthLaunchGroup.position.y = -launchProgress * 120;
         if (launchProgress > 0.75) earthLaunchGroup.visible = false;
 
-        // Cielo: azzurro -> blu stratosferico -> nero spazio
         if (launchProgress < 0.5) {
           scene.background.lerpColors(skyColorEarth, skyColorUpper, launchProgress * 2);
         } else {
           scene.background.lerpColors(skyColorUpper, skyColorSpace, (launchProgress - 0.5) * 2);
         }
 
-        // Luce solare esterna si attenua nello spazio
-        hemiLight.intensity = 0.75 - launchProgress * 0.4;
-        // Stelle compaiono gradualmente
+        hemiLight.intensity = 0.65 - launchProgress * 0.45;
         starMat.opacity = Math.max(0, (launchProgress - 0.4) * 1.66);
 
-        // Quando siamo fuori dall'atmosfera, appare la Terra sferica in basso
         if (launchProgress > 0.65) {
           earthSphere.visible = true;
         }
@@ -1672,21 +2124,21 @@
 
       if (jupiter.visible) {
         jupiter.rotation.y += dt * 0.04;
-        if (jupiterClose && jupiter.position.z < -68) {
-          jupiter.position.z += dt * 16;
+        if (jupiterClose && jupiter.position.z < -66) {
+          jupiter.position.z += dt * 18;
         }
       }
 
-      // Animazioni ambiente & NPC
       marker.rotation.y += dt * 2.4;
       marker.position.y = (STEPS[currentStepIdx]?.target.y || 2) + Math.sin(t * 3.2) * 0.12;
       reactorGroup.rotation.y += dt * 0.8;
 
+      // Personaggi guardano il giocatore quando si avvicina
       for (let i = 0; i < allNPCs.length; i++) {
         const npc = allNPCs[i];
         npc.torso.scale.y = 1 + Math.sin(t * 2.2 + i) * 0.02;
         const d = Math.hypot(playerX - npc.x, playerZ - npc.z);
-        if (d < 7) npc.group.lookAt(playerX, 0, playerZ);
+        if (d < 7.5) npc.group.lookAt(playerX, 0, playerZ);
       }
 
       if (state === "playing") {
@@ -1721,7 +2173,7 @@
         let shakeX = 0, shakeY = 0;
         if (launchShake > 0) {
           launchShake = Math.max(0, launchShake - dt);
-          const mag = (launchShake / 6.0) * 0.075;
+          const mag = (launchShake / 6.5) * 0.075;
           shakeX = (Math.random() - 0.5) * mag;
           shakeY = (Math.random() - 0.5) * mag;
         }
@@ -1746,7 +2198,7 @@
           crosshair.classList.remove("active");
         }
       } else if (state === "intro") {
-        // Inquadratura iniziale dalla cabina verso la torre di lancio sulla Terra
+        // Inquadratura iniziale dalla cabina verso la rampa di lancio sulla Terra
         camera.position.set(Math.sin(t * 0.25) * 1.8, 2.0, -9.8);
         camera.lookAt(-2, 2.1, -24);
       }
