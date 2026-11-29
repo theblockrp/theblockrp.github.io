@@ -3,621 +3,613 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CAPITOLO 1: Benvenuti su Giove — GIOVE 2011</title>
+  <title>CAPITOLO 1: Benvenuti su Giove // GIOVE 2011</title>
   <style>
-    :root {
-      --bg-dark: #090611;
-      --bg-panel: rgba(16, 11, 28, 0.92);
-      --neon-pink: #ff2e93;
-      --neon-orange: #ff7b29;
-      --neon-gold: #ffd166;
-      --neon-cyan: #00f0ff;
-      --danger: #ff3355;
-      --success: #2ee68a;
-      --text-main: #f7f4ff;
-      --text-muted: #a699c2;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --text: #e6e2da;
+      --muted: #8f897e;
+      --accent: #c9332b;
+      --amber: #d4943a;
+      --cyan: #48d6e8;
+      --green: #42d68a;
+    }
 
     html, body {
       width: 100%;
       height: 100%;
-      background: var(--bg-dark);
-      color: var(--text-main);
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
-      overflow: hidden;
-      user-select: none;
-    }
-
-    /* LAYOUT PRINCIPALE */
-    .game-wrapper {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background: radial-gradient(circle at 50% 40%, #241033 0%, #090611 100%);
-    }
-
-    /* TOP HUD */
-    .top-hud {
-      position: relative;
-      z-index: 10;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 18px;
-      background: rgba(12, 8, 22, 0.92);
-      border-bottom: 2px solid rgba(255, 46, 147, 0.4);
-      flex-wrap: wrap;
-    }
-
-    .hud-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .back-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.2s ease;
-    }
-
-    .back-btn:hover {
-      border-color: var(--neon-cyan);
-      color: var(--neon-cyan);
-    }
-
-    .chapter-tag {
-      font-family: Impact, "Arial Black", sans-serif;
-      font-size: 1.15rem;
-      font-style: italic;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--neon-gold);
-    }
-
-    .chapter-tag span {
-      color: #fff;
-    }
-
-    .hud-center {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-size: 0.85rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .obj-pill {
-      padding: 5px 12px;
-      background: rgba(0, 240, 255, 0.1);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      color: var(--neon-cyan);
-    }
-
-    .obj-pill.alert {
-      background: rgba(255, 51, 85, 0.16);
-      border-color: var(--danger);
-      color: #ff9eb0;
-      animation: blinkBorder 0.9s infinite;
-    }
-
-    @keyframes blinkBorder {
-      0%, 100% { box-shadow: 0 0 10px rgba(255, 51, 85, 0.5); }
-      50% { box-shadow: 0 0 2px rgba(255, 51, 85, 0.1); }
-    }
-
-    .hud-right {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .stamina-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .stamina-track {
-      width: 110px;
-      height: 10px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #040304;
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
       overflow: hidden;
     }
 
-    .stamina-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, var(--neon-orange), var(--neon-gold));
-      transition: width 0.08s linear;
+    /* CANVAS 3D PIXELATO STILE PS1 */
+    #game-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: #080504;
     }
 
-    /* AREA CANVAS */
-    .canvas-stage {
-      position: relative;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    #game-canvas {
+    #game-container canvas {
+      width: 100% !important;
+      height: 100% !important;
       display: block;
-      width: 100%;
-      height: 100%;
-      background: #1b0c1f;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* EFFETTO VHS / CRT */
+    .vhs-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.28) 3px
+        ),
+        radial-gradient(
+          circle at center,
+          rgba(0, 0, 0, 0) 52%,
+          rgba(0, 0, 0, 0.78) 100%
+        );
+      transition: opacity 0.2s;
+    }
+
+    body.no-vhs .vhs-overlay {
+      opacity: 0;
     }
 
     /* VIGNETTA PERICOLO KEIS */
-    .danger-vignette {
-      position: absolute;
+    #danger-overlay {
+      position: fixed;
       inset: 0;
+      z-index: 5;
       pointer-events: none;
-      box-shadow: inset 0 0 0px rgba(255, 30, 70, 0);
-      transition: box-shadow 0.15s ease;
-      z-index: 4;
+      box-shadow: inset 0 0 0px rgba(201, 30, 30, 0);
+      background: rgba(180, 15, 20, 0);
+      transition: background 0.1s;
     }
 
-    /* CONTROLLI RAPIDI IN BASSO */
-    .controls-hint {
-      position: absolute;
-      bottom: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 6;
-      background: rgba(12, 8, 22, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 7px 16px;
-      font-size: 0.78rem;
-      letter-spacing: 0.06em;
-      color: #d7cde8;
-      pointer-events: none;
-      white-space: nowrap;
-    }
-
-    .controls-hint strong {
-      color: var(--neon-gold);
-    }
-
-    /* OVERLAY NARRATIVO STILE GTA */
-    .story-overlay {
-      position: absolute;
+    /* HUD IN-GAME STILE BODYCAM NASA 2011 */
+    .hud-layer {
+      position: fixed;
       inset: 0;
-      z-index: 20;
-      background: linear-gradient(180deg, rgba(8, 5, 16, 0.76) 0%, rgba(12, 7, 22, 0.94) 100%);
-      backdrop-filter: blur(4px);
+      z-index: 10;
+      pointer-events: none;
+      padding: 20px 26px;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
-      padding: 28px;
-      gap: 18px;
+      justify-content: space-between;
     }
 
-    .story-overlay.hidden {
-      display: none;
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 6px #000;
     }
 
-    .scene-banner {
-      position: absolute;
-      top: 28px;
-      left: 28px;
-      border-left: 4px solid var(--neon-pink);
-      padding-left: 14px;
-    }
-
-    .scene-banner .loc {
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--neon-cyan);
-    }
-
-    .scene-banner .title {
-      font-family: Impact, "Arial Black", sans-serif;
-      font-size: clamp(1.8rem, 4vw, 2.8rem);
-      font-style: italic;
-      text-transform: uppercase;
-      color: #fff;
-      text-shadow: 0 4px 0 rgba(0, 0, 0, 0.75);
-    }
-
-    .dialogue-box {
-      max-width: 920px;
-      width: 100%;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 120px 1fr;
-      gap: 20px;
-      align-items: center;
-      background: var(--bg-panel);
-      border: 1px solid rgba(255, 46, 147, 0.45);
-      border-left: 6px solid var(--neon-orange);
-      padding: 20px 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
-    }
-
-    .portrait-frame {
-      width: 112px;
-      height: 112px;
-      background: linear-gradient(135deg, #2b1442, #12081f);
-      border: 2px solid var(--neon-gold);
+    .rec-line {
       display: flex;
       align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
+      gap: 8px;
+      color: #e0463e;
+      font-weight: bold;
     }
 
-    .dialogue-content {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #e0463e;
+      box-shadow: 0 0 8px #e0463e;
+      animation: blink 1s steps(2, start) infinite;
     }
 
-    .speaker-line {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    @keyframes blink {
+      to { opacity: 0; }
     }
 
-    .speaker-name {
-      font-family: Impact, "Arial Black", sans-serif;
-      font-size: 1.25rem;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--neon-gold);
+    .obj-box {
+      text-align: center;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 8px 16px;
     }
 
-    .speaker-role {
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      padding: 2px 8px;
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--neon-cyan);
-    }
-
-    .dialogue-text {
-      font-size: 1.05rem;
-      line-height: 1.5;
-      color: #f3eeff;
-      min-height: 52px;
-    }
-
-    .dialogue-actions {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 4px;
-    }
-
-    .choices-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      width: 100%;
-      margin-top: 6px;
-    }
-
-    .choice-btn {
-      text-align: left;
-      padding: 14px 16px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(0, 240, 255, 0.4);
-      color: #fff;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .choice-btn:hover {
-      background: rgba(255, 46, 147, 0.2);
-      border-color: var(--neon-pink);
-      transform: translateY(-2px);
-    }
-
-    .choice-btn strong {
-      display: block;
-      font-size: 0.92rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--neon-gold);
+    .obj-title {
+      font-size: 11px;
+      color: var(--amber);
+      letter-spacing: 3px;
       margin-bottom: 4px;
     }
 
-    .choice-btn span {
-      font-size: 0.82rem;
-      color: #d1c7e4;
+    #hud-objective {
+      font-size: 14px;
+      color: #fff;
+      font-weight: bold;
     }
 
-    /* PULSANTI GTA */
-    .btn {
-      display: inline-flex;
+    #hud-objective.extract {
+      color: var(--green);
+    }
+
+    .hud-right {
+      text-align: right;
+      color: rgba(230, 226, 218, 0.78);
+    }
+
+    #hud-compass {
+      color: var(--cyan);
+      margin-top: 4px;
+      font-size: 12px;
+    }
+
+    /* MIRINO CENTRALE + PROMPT INTERAZIONE */
+    .crosshair-wrap {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 22px;
-      font-size: 0.9rem;
-      font-weight: 900;
-      letter-spacing: 0.1em;
+      gap: 12px;
+    }
+
+    .crosshair {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+      box-shadow: 0 0 4px #000;
+      transition: transform 0.12s, background 0.12s;
+    }
+
+    .crosshair.active {
+      transform: scale(1.7);
+      background: var(--cyan);
+    }
+
+    #interact-prompt {
+      background: rgba(0, 0, 0, 0.78);
+      border: 1px solid var(--cyan);
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 12px;
+      letter-spacing: 2px;
       text-transform: uppercase;
-      border: none;
-      cursor: pointer;
-      text-decoration: none;
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
-      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      opacity: 0;
+      transition: opacity 0.12s;
+      white-space: nowrap;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--neon-orange), var(--neon-pink));
-      color: #fff;
-      box-shadow: 0 8px 22px rgba(255, 46, 147, 0.45);
+    #interact-prompt.show {
+      opacity: 1;
     }
 
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(255, 46, 147, 0.65);
+    /* SOTTOTITOLI RADIO IN BASSO */
+    .hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
     }
 
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
+    .stamina-wrap {
+      width: 190px;
+    }
+
+    .stamina-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .stamina-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
 
-    .btn-secondary:hover {
-      background: rgba(0, 240, 255, 0.18);
-      border-color: var(--neon-cyan);
+    #stamina-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--amber);
+      transition: width 0.08s linear;
     }
 
-    /* SCHERMATA MISSIONE COMPLETATA / FALLITA */
-    .result-overlay {
-      position: absolute;
+    #radio-sub {
+      max-width: 560px;
+      background: rgba(5, 4, 4, 0.82);
+      border-left: 3px solid var(--amber);
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #f0ece4;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    #radio-sub.show {
+      opacity: 1;
+    }
+
+    #radio-sub strong {
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+
+    .controls-mini {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: rgba(230, 226, 218, 0.55);
+      text-align: right;
+      line-height: 1.6;
+    }
+
+    /* OVERLAY INTRO / PAUSA / FINE */
+    .screen-overlay {
+      position: fixed;
       inset: 0;
-      z-index: 30;
-      background: rgba(7, 4, 14, 0.88);
-      backdrop-filter: blur(8px);
-      display: none;
+      z-index: 25;
+      background: rgba(4, 3, 4, 0.9);
+      backdrop-filter: blur(4px);
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
     }
 
-    .result-overlay.open {
-      display: flex;
+    .screen-overlay.hidden {
+      display: none;
     }
 
-    .result-card {
+    .panel {
       width: 100%;
-      max-width: 580px;
-      background: #140c24;
-      border: 2px solid var(--neon-gold);
-      padding: 32px 28px;
-      text-align: center;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
+      max-width: 680px;
+      background: #0c0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 4px solid var(--accent);
+      padding: 30px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9);
     }
 
-    .result-card.failed {
-      border-color: var(--danger);
-    }
-
-    .result-banner {
-      font-family: Impact, "Arial Black", sans-serif;
-      font-size: clamp(2.2rem, 5vw, 3.4rem);
-      font-style: italic;
-      letter-spacing: 0.05em;
+    .panel-tag {
+      font-size: 11px;
+      letter-spacing: 3.5px;
+      color: var(--amber);
       text-transform: uppercase;
-      line-height: 1;
+      margin-bottom: 8px;
     }
 
-    .result-banner.passed {
-      background: linear-gradient(180deg, #fff6d6 0%, #ffd166 55%, #ff7b29 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.85));
+    .panel-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #f4efe6;
+      margin-bottom: 18px;
     }
 
-    .result-banner.failed {
-      color: var(--danger);
-      text-shadow: 0 5px 0 rgba(0, 0, 0, 0.85), 0 0 24px rgba(255, 51, 85, 0.6);
+    .speaker-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 18px;
+      margin-bottom: 20px;
+      min-height: 110px;
     }
 
-    .result-sub {
-      font-size: 0.96rem;
-      color: #d6cce8;
-      line-height: 1.5;
+    .speaker-name {
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 8px;
+      font-weight: bold;
     }
 
-    .result-stats {
+    .speaker-name.alert {
+      color: var(--accent);
+    }
+
+    .speaker-text {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #e6e2da;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .choice-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-family: inherit;
+      text-align: left;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--accent);
+      background: rgba(201, 51, 43, 0.16);
+    }
+
+    .choice-btn strong {
+      display: block;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      color: var(--amber);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .choice-btn span {
+      font-size: 12px;
+      color: #bbb5aa;
+      line-height: 1.4;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 11px 20px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: #e03a31;
+      border-color: #e03a31;
+    }
+
+    .stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin: 4px 0;
+      margin: 18px 0;
     }
 
-    .r-stat {
-      background: rgba(255, 255, 255, 0.05);
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 10px;
+      padding: 12px;
+      text-align: center;
     }
 
-    .r-stat small {
+    .stat-box small {
       display: block;
-      font-size: 0.7rem;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
-    .r-stat strong {
-      font-size: 1.05rem;
-      color: var(--neon-cyan);
+    .stat-box strong {
+      font-size: 16px;
+      color: var(--amber);
     }
 
-    .result-actions {
-      display: flex;
-      flex-wrap: wrap;
+    /* JUMPSCARE FLASH */
+    #jumpscare-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: #140202;
+      display: none;
+      align-items: center;
       justify-content: center;
-      gap: 12px;
-      margin-top: 6px;
+      pointer-events: none;
     }
 
-    @media (max-width: 720px) {
-      .dialogue-box {
-        grid-template-columns: 1fr;
-        text-align: left;
-      }
-      .portrait-frame {
-        width: 76px;
-        height: 76px;
-      }
-      .choices-grid {
-        grid-template-columns: 1fr;
-      }
-      .controls-hint {
-        display: none;
-      }
+    #jumpscare-flash.show {
+      display: flex;
+      animation: shake 0.08s infinite;
+    }
+
+    @keyframes shake {
+      0% { transform: translate(0, 0) scale(1.04); }
+      25% { transform: translate(-8px, 6px) scale(1.08); }
+      50% { transform: translate(8px, -6px) scale(1.04); }
+      75% { transform: translate(-6px, -8px) scale(1.09); }
+      100% { transform: translate(6px, 8px) scale(1.04); }
+    }
+
+    @media (max-width: 680px) {
+      .choice-grid { grid-template-columns: 1fr; }
+      .controls-mini { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="game-wrapper">
-    <!-- HUD SUPERIORE -->
-    <header class="top-hud">
-      <div class="hud-left">
-        <a href="index.html" class="back-btn">← Menu</a>
-        <div class="chapter-tag">CAP. 01 <span>// Benvenuti su Giove</span></div>
+  <div id="game-container"></div>
+  <div class="vhs-overlay"></div>
+  <div id="danger-overlay"></div>
+
+  <!-- HUD BODYCAM -->
+  <div class="hud-layer">
+    <div class="hud-top">
+      <div>
+        <div class="rec-line"><span class="rec-dot"></span><span>REC // CAM-01 VANCE</span></div>
+        <div id="hud-clock" style="margin-top:4px; color:rgba(230,226,218,0.65);">NOV 14 2011 03:18:00</div>
       </div>
 
-      <div class="hud-center">
-        <div class="obj-pill" id="hud-objective">Obiettivo: In attesa di briefing</div>
+      <div class="obj-box">
+        <div class="obj-title">OBIETTIVO MISSIONE</div>
+        <div id="hud-objective">Raccogli 3 campioni (0/3)</div>
       </div>
 
       <div class="hud-right">
-        <div class="stamina-box">
-          <span>Scatto</span>
-          <div class="stamina-track">
-            <div class="stamina-fill" id="stamina-fill"></div>
-          </div>
-        </div>
+        <div>TORCIA [F]: <span id="hud-torch" style="color:#42d68a;">ON</span></div>
+        <div id="hud-compass">SEGNALE PIÙ VICINO: -- m</div>
       </div>
-    </header>
+    </div>
 
-    <!-- STAGE GIOCO 2D -->
-    <main class="canvas-stage">
-      <canvas id="game-canvas"></canvas>
-      <div class="danger-vignette" id="danger-vignette"></div>
-
-      <div class="controls-hint">
-        <strong>WASD / Frecce</strong> Muovi • <strong>SHIFT</strong> Scatto • Avvicinati ai <strong>Campioni</strong> per raccoglierli e fuggi dalle <strong>KEIS</strong>
+    <div class="hud-bottom">
+      <div class="stamina-wrap">
+        <div class="stamina-label">
+          <span>SCATTO [SHIFT]</span>
+          <span id="stamina-pct">100%</span>
+        </div>
+        <div class="stamina-bar"><div id="stamina-fill"></div></div>
       </div>
 
-      <!-- OVERLAY DIALOGHI E SCELTA NARRATIVA -->
-      <section class="story-overlay" id="story-overlay">
-        <div class="scene-banner">
-          <div class="loc">SETTORE ALFA — SUPERFICIE DI GIOVE, 2011</div>
-          <div class="title">Benvenuti su Giove</div>
-        </div>
+      <div id="radio-sub"></div>
 
-        <div class="dialogue-box">
-          <div class="portrait-frame" id="portrait-frame"></div>
-          <div class="dialogue-content">
-            <div class="speaker-line">
-              <span class="speaker-name" id="speaker-name">Marco 'Il Capo' Vance</span>
-              <span class="speaker-role" id="speaker-role">Comandante</span>
-            </div>
-            <div class="dialogue-text" id="dialogue-text"></div>
-            <div class="choices-grid" id="choices-grid" style="display: none;"></div>
-            <div class="dialogue-actions" id="dialogue-actions">
-              <button class="btn btn-primary" id="btn-next-dialogue" type="button">Avanti ▶</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- OVERLAY RISULTATO MISSIONE -->
-      <section class="result-overlay" id="result-overlay">
-        <div class="result-card" id="result-card">
-          <div class="result-banner" id="result-banner">MISSIONE COMPLETATA</div>
-          <p class="result-sub" id="result-sub"></p>
-          <div class="result-stats" id="result-stats"></div>
-          <div class="result-actions" id="result-actions"></div>
-        </div>
-      </section>
-    </main>
+      <div class="controls-mini">
+        WASD: Muovi • MOUSE: Guarda<br />
+        SHIFT: Corri • E / CLICK: Raccogli • ESC: Pausa
+      </div>
+    </div>
   </div>
+
+  <!-- MIRINO -->
+  <div class="crosshair-wrap">
+    <div class="crosshair" id="crosshair"></div>
+    <div id="interact-prompt">[E] RACCOGLI CAMPIONE</div>
+  </div>
+
+  <!-- OVERLAY BRIEFING INIZIALE -->
+  <div class="screen-overlay" id="intro-overlay">
+    <div class="panel">
+      <div class="panel-tag">CAPITOLO 01 // SUPERFICIE DI GIOVE, 2011</div>
+      <h1 class="panel-title">Benvenuti su Giove</h1>
+
+      <div class="speaker-box">
+        <div class="speaker-name" id="intro-speaker">MARCO 'IL CAPO' VANCE</div>
+        <div class="speaker-text" id="intro-text"></div>
+      </div>
+
+      <div class="choice-grid" id="intro-choices" style="display:none;"></div>
+
+      <div class="btn-row" id="intro-actions">
+        <a href="index.html" class="btn">← Menu</a>
+        <button class="btn btn-primary" id="btn-next-line" type="button">Avanti ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY PAUSA / RIPRENDI POINTER LOCK -->
+  <div class="screen-overlay hidden" id="pause-overlay">
+    <div class="panel" style="max-width:440px; text-align:center;">
+      <div class="panel-tag">SEGNALE IN PAUSA</div>
+      <h2 class="panel-title" style="font-size:1.8rem;">Missione Sospesa</h2>
+      <p style="font-size:13px; color:#b8b1a6; line-height:1.6; margin-bottom:20px;">
+        Clicca su <strong>Riprendi</strong> per bloccare il cursore e tornare nella visuale in prima persona.
+      </p>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-primary" id="btn-resume" type="button">Riprendi</button>
+        <a href="index.html" class="btn">Menu Principale</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY FINE MISSIONE (VITTORIA / MORTE) -->
+  <div class="screen-overlay hidden" id="end-overlay">
+    <div class="panel" id="end-panel">
+      <div class="panel-tag" id="end-tag">RAPPORTO MISSIONE</div>
+      <h2 class="panel-title" id="end-title">MISSIONE COMPLETATA</h2>
+      <p id="end-desc" style="font-size:14px; color:#ccc6ba; line-height:1.55;"></p>
+      <div class="stats-row" id="end-stats"></div>
+      <div class="btn-row" id="end-actions"></div>
+    </div>
+  </div>
+
+  <!-- FLASH JUMPSCARE -->
+  <div id="jumpscare-flash">
+    <svg viewBox="0 0 200 200" width="420" height="420">
+      <ellipse cx="100" cy="100" rx="75" ry="90" fill="#070203" stroke="#c9332b" stroke-width="4"/>
+      <circle cx="68" cy="78" r="14" fill="#ff2a2a"/>
+      <circle cx="132" cy="78" r="14" fill="#ff2a2a"/>
+      <circle cx="68" cy="78" r="5" fill="#fff"/>
+      <circle cx="132" cy="78" r="5" fill="#fff"/>
+      <path d="M52 132 Q100 168 148 132 Q100 118 52 132 Z" fill="#3b0508" stroke="#ff3b3b" stroke-width="3"/>
+    </svg>
+  </div>
+
+  <!-- THREE.JS CDN (r128 UMD: funziona subito anche su GitHub Pages e in locale) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <script>
     /* =========================================================================
-       SALVATAGGIO CONDIVISO (localStorage - compatibile con index.html)
+       1. SALVATAGGIO & OPZIONI (Compatibile con index.html)
     ========================================================================= */
-    const SAVE_KEY = "giove2011_save_v1";
+    const SAVE_KEY = "giove2011_save";
+    const OPT_KEY = "giove2011_options";
 
-    const DEFAULT_SAVE = {
-      unlockedChapter: 1,
-      completedChapters: [],
-      reputation: 0,
-      lastPlayed: 1,
-      choices: {},
-      crew: {
-        marco:  { name: "Marco 'Il Capo' Vance",  role: "Comandante",    alive: true, trust: 50 },
-        elena:  { name: "Elena 'Spark' Rostova",  role: "Ingegnere",     alive: true, trust: 50 },
-        diego:  { name: "Diego 'Turbo' Morales",  role: "Pilota Rover",  alive: true, trust: 50 },
-        sara:   { name: "Sara 'Ghost' Chen",      role: "Analista Dati", alive: true, trust: 50 },
-        viktor: { name: "Viktor 'Tank' Kovacs",   role: "Sicurezza",     alive: true, trust: 50 }
-      }
-    };
+    const options = JSON.parse(localStorage.getItem(OPT_KEY) || '{"vhs":true,"sfx":true}');
+    if (!options.vhs) document.body.classList.add("no-vhs");
 
     function loadSave() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_SAVE));
-        const parsed = JSON.parse(raw);
-        const merged = JSON.parse(JSON.stringify(DEFAULT_SAVE));
-        merged.unlockedChapter = Math.max(1, Math.min(10, Number(parsed.unlockedChapter) || 1));
-        merged.completedChapters = Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [];
-        merged.reputation = Number(parsed.reputation) || 0;
-        merged.lastPlayed = 1;
-        merged.choices = parsed.choices && typeof parsed.choices === "object" ? parsed.choices : {};
-        if (parsed.crew) {
-          for (const k of Object.keys(merged.crew)) {
-            if (parsed.crew[k]) {
-              merged.crew[k].alive = Boolean(parsed.crew[k].alive);
-              if (typeof parsed.crew[k].trust === "number") merged.crew[k].trust = parsed.crew[k].trust;
-            }
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          chapter: Number(parsed.chapter) || 1,
+          completedChapters: Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [],
+          reputation: Number(parsed.reputation) || 0,
+          choices: parsed.choices && typeof parsed.choices === "object" ? parsed.choices : {},
+          crew: parsed.crew || {
+            marco: true, elena: true, diego: true, sara: true, viktor: true
           }
-        }
-        return merged;
+        };
       } catch (_) {
-        return JSON.parse(JSON.stringify(DEFAULT_SAVE));
+        return { chapter: 1, completedChapters: [], reputation: 0, choices: {}, crew: { marco: true, elena: true, diego: true, sara: true, viktor: true } };
       }
     }
 
@@ -625,748 +617,879 @@
       localStorage.setItem(SAVE_KEY, JSON.stringify(data));
     }
 
-    let saveData = loadSave();
-
     /* =========================================================================
-       AUDIO SYNTH (Web Audio API)
+       2. AUDIO PROCEDURALE HORROR (Web Audio API)
     ========================================================================= */
     let audioCtx = null;
-    function playSound(freq, duration = 0.1, type = "triangle", vol = 0.06, slideTo = null) {
+    function ensureAudio() {
+      if (!options.sfx) return null;
       try {
-        if (!audioCtx) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new Ctx();
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        if (slideTo) {
-          osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
-        }
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playBeep(freq, dur = 0.08, type = "triangle", vol = 0.05, slide = null) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    }
+
+    function playFootstep(sprinting) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const bufSize = ctx.sampleRate * 0.06;
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = sprinting ? 480 : 320;
+      const gain = ctx.createGain();
+      gain.gain.value = sprinting ? 0.09 : 0.05;
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+    }
+
+    function playJumpscareSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      playBeep(95, 0.55, "sawtooth", 0.22, 42);
+      playBeep(410, 0.45, "square", 0.14, 130);
     }
 
     /* =========================================================================
-       RITRATTI 2D STILIZZATI (SVG INLINE)
+       3. BRIEFING NARRATIVO & SCELTA INIZIALE
     ========================================================================= */
-    const PORTRAITS = {
-      marco: `<svg viewBox="0 0 100 100" width="100" height="100">
-        <rect width="100" height="100" fill="#1e1033"/>
-        <circle cx="50" cy="46" r="26" fill="#f0b68a"/>
-        <path d="M24 38 Q50 10 76 38 L76 26 Q50 6 24 26 Z" fill="#2c1e1a"/>
-        <rect x="33" y="40" width="14" height="7" rx="2" fill="#090611"/>
-        <rect x="53" y="40" width="14" height="7" rx="2" fill="#090611"/>
-        <line x1="47" y1="43" x2="53" y2="43" stroke="#090611" stroke-width="2"/>
-        <path d="M40 58 Q50 65 60 58" stroke="#6b3324" stroke-width="3" fill="none"/>
-        <path d="M18 100 Q50 72 82 100 Z" fill="#ff7b29"/>
-      </svg>`,
-      diego: `<svg viewBox="0 0 100 100" width="100" height="100">
-        <rect width="100" height="100" fill="#1b1236"/>
-        <circle cx="50" cy="48" r="24" fill="#d99668"/>
-        <path d="M26 36 L50 18 L74 36 Z" fill="#ff2e93"/>
-        <circle cx="42" cy="46" r="3" fill="#111"/>
-        <circle cx="58" cy="46" r="3" fill="#111"/>
-        <path d="M39 58 Q50 68 62 56" stroke="#fff" stroke-width="3" fill="none"/>
-        <path d="M16 100 Q50 74 84 100 Z" fill="#00f0ff"/>
-      </svg>`,
-      elena: `<svg viewBox="0 0 100 100" width="100" height="100">
-        <rect width="100" height="100" fill="#1a0f2e"/>
-        <path d="M22 46 Q50 8 78 46 L82 78 L18 78 Z" fill="#ffd166"/>
-        <circle cx="50" cy="48" r="23" fill="#f5c6a5"/>
-        <circle cx="42" cy="47" r="3" fill="#111"/>
-        <circle cx="58" cy="47" r="3" fill="#111"/>
-        <path d="M43 59 L57 59" stroke="#a63c52" stroke-width="3"/>
-        <path d="M18 100 Q50 74 82 100 Z" fill="#8b3dff"/>
-      </svg>`,
-      viktor: `<svg viewBox="0 0 100 100" width="100" height="100">
-        <rect width="100" height="100" fill="#210d1b"/>
-        <rect x="28" y="24" width="44" height="48" rx="12" fill="#e5a984"/>
-        <path d="M28 32 L72 32 L70 22 L30 22 Z" fill="#3a3338"/>
-        <line x1="36" y1="42" x2="46" y2="45" stroke="#111" stroke-width="3"/>
-        <line x1="64" y1="42" x2="54" y2="45" stroke="#111" stroke-width="3"/>
-        <path d="M40 60 L60 58" stroke="#5e2a20" stroke-width="3"/>
-        <path d="M12 100 Q50 70 88 100 Z" fill="#ff3355"/>
-      </svg>`,
-      keis: `<svg viewBox="0 0 100 100" width="100" height="100">
-        <rect width="100" height="100" fill="#19040b"/>
-        <ellipse cx="50" cy="50" rx="28" ry="34" fill="#ff2e55" opacity="0.25"/>
-        <path d="M30 75 Q24 30 50 18 Q76 30 70 75 Q50 62 30 75 Z" fill="#120512" stroke="#ff3355" stroke-width="3"/>
-        <circle cx="40" cy="44" r="5" fill="#ff3355"/>
-        <circle cx="60" cy="44" r="5" fill="#ff3355"/>
-        <path d="M38 60 L44 55 L50 61 L56 55 L62 60" stroke="#ffd166" stroke-width="2.5" fill="none"/>
-      </svg>`
-    };
-
-    /* =========================================================================
-       SEQUENZA NARRATIVA INTRODUTTIVA (STILE GTA)
-    ========================================================================= */
-    const INTRO_DIALOGUES = [
+    const INTRO_LINES = [
       {
-        id: "marco",
-        name: "Marco 'Il Capo' Vance",
-        role: "Comandante",
-        text: "Signori, benvenuti su Giove. La NASA diceva che non saremmo mai atterrati interi, e invece eccoci qui. Prendiamo 3 campioni del suolo, due foto per i libri di storia e stasera si festeggia."
+        speaker: "MARCO 'IL CAPO' VANCE",
+        text: "Bene, siamo a terra. Giove, 2011. La NASA pensava che il lander si sarebbe sbriciolato all'ingresso, e invece eccoci qua. Prendiamo 3 campioni del suolo, rientriamo e passiamo alla storia."
       },
       {
-        id: "diego",
-        name: "Diego 'Turbo' Morales",
-        role: "Pilota Rover",
-        text: "Io l'avevo detto che era una passeggiata! Gravità gestibile, vista pazzesca... se solo non ci fosse questo ronzio strano nei sensori. Sembra quasi che qualcosa si stia muovendo dietro quelle rocce."
+        speaker: "DIEGO 'TURBO' MORALES",
+        text: "Capo, non vorrei rovinare la festa, ma la visibilità fuori fa schifo. Questa nebbia rossa copre tutto oltre i venti metri... e il radar sta segnando qualcosa che si muove tra le rocce."
       },
       {
-        id: "elena",
-        name: "Elena 'Spark' Rostova",
-        role: "Ingegnere",
-        text: "Marco, non è un interferenza. I rilevatori termici sono appena impazziti. Ci sono forme biologiche velocissime che ci puntano. Che diavolo sono?!"
+        speaker: "ELENA 'SPARK' ROSTOVA",
+        text: "Non sono interferenze, Marco! Sono sagome alte, velocissime. I vecchi file riservati le chiamavano 'keis'. Se ti raggiungono allo scoperto non rimane niente di te."
       },
       {
-        id: "keis",
-        name: "ALLERTA SENSORI — KEIS",
-        role: "Entità Ostili",
-        text: "[SEGNALE CRITICO] Rilevate entità 'KEIS' in avvicinamento rapido! Ostilità massima. Contatto diretto = morte istantanea."
-      },
-      {
-        id: "viktor",
-        name: "Viktor 'Tank' Kovacs",
-        role: "Sicurezza",
-        text: "Le 'keis'?! Pensavo fossero solo una leggenda da bar di Houston! Marco, i motori del lander si stanno ancora caricando. Decidi subito come muoverci prima che ci facciano a pezzi!",
+        speaker: "ALLERTA PROSSIMITÀ — KEIS",
+        alert: true,
+        text: "[SEGNALE CRITICO] Entità ostili rilevate nel perimetro esterno. Raccogli i 3 campioni luminosi (fari ciano) e rientra alla rampa del Lander per l'estrazione.",
         choice: true
       }
     ];
 
-    let dialogueIndex = 0;
-    let selectedChoice = null; // "bold" | "cautious"
+    let introIdx = 0;
+    let chosenStyle = "cautious"; // "bold" | "cautious"
 
-    const storyOverlay = document.getElementById("story-overlay");
-    const portraitFrame = document.getElementById("portrait-frame");
-    const speakerName = document.getElementById("speaker-name");
-    const speakerRole = document.getElementById("speaker-role");
-    const dialogueText = document.getElementById("dialogue-text");
-    const dialogueActions = document.getElementById("dialogue-actions");
-    const choicesGrid = document.getElementById("choices-grid");
-    const btnNextDialogue = document.getElementById("btn-next-dialogue");
-    const hudObjective = document.getElementById("hud-objective");
-    const staminaFill = document.getElementById("stamina-fill");
-    const dangerVignette = document.getElementById("danger-vignette");
+    const introOverlay = document.getElementById("intro-overlay");
+    const introSpeaker = document.getElementById("intro-speaker");
+    const introText = document.getElementById("intro-text");
+    const introChoices = document.getElementById("intro-choices");
+    const introActions = document.getElementById("intro-actions");
+    const btnNextLine = document.getElementById("btn-next-line");
 
-    function renderDialogue() {
-      const line = INTRO_DIALOGUES[dialogueIndex];
-      portraitFrame.innerHTML = PORTRAITS[line.id] || PORTRAITS.marco;
-      speakerName.textContent = line.name;
-      speakerRole.textContent = line.role;
-      dialogueText.textContent = line.text;
+    function renderIntro() {
+      const item = INTRO_LINES[introIdx];
+      introSpeaker.textContent = item.speaker;
+      introSpeaker.classList.toggle("alert", Boolean(item.alert));
+      introText.textContent = item.text;
 
-      if (line.id === "keis") {
-        playSound(180, 0.25, "sawtooth", 0.08, 90);
-      } else {
-        playSound(420 + dialogueIndex * 35, 0.06, "triangle", 0.04);
-      }
-
-      if (line.choice) {
-        dialogueActions.style.display = "none";
-        choicesGrid.style.display = "grid";
-        choicesGrid.innerHTML = `
-          <button class="choice-btn" id="choice-bold" type="button">
-            <strong>🔥 "Esco io a prenderli tutti!" (+30 REP)</strong>
-            <span>Prendi l'iniziativa da solo: scatto potenziato (+25% resistenza), ma le keis partono più aggressive.</span>
+      if (item.choice) {
+        introActions.style.display = "none";
+        introChoices.style.display = "grid";
+        introChoices.innerHTML = `
+          <button class="choice-btn" id="pick-bold" type="button">
+            <strong>» "Esco di corsa, li prendo subito" (+30 REP)</strong>
+            <span>Scatto potenziato (+25% stamina), ma le keis partono più veloci e aggressive.</span>
           </button>
-          <button class="choice-btn" id="choice-cautious" type="button">
-            <strong>🛡️ "Viktor, coprimi dal lander!" (+15 REP)</strong>
-            <span>Piano prudente: le keis partono più lente all'inizio, ma Elena si aspetta velocità sui campioni.</span>
+          <button class="choice-btn" id="pick-cautious" type="button">
+            <strong>» "Potenzia la torcia, vado cauto" (+15 REP)</strong>
+            <span>Torcia con fascio più lungo nella nebbia e keis più lente all'inizio.</span>
           </button>
         `;
-
-        document.getElementById("choice-bold").addEventListener("click", () => {
-          selectedChoice = "bold";
-          playSound(640, 0.12, "square", 0.05);
-          startGameplay();
+        document.getElementById("pick-bold").addEventListener("click", () => {
+          chosenStyle = "bold";
+          startMission();
         });
-
-        document.getElementById("choice-cautious").addEventListener("click", () => {
-          selectedChoice = "cautious";
-          playSound(520, 0.12, "triangle", 0.05);
-          startGameplay();
+        document.getElementById("pick-cautious").addEventListener("click", () => {
+          chosenStyle = "cautious";
+          startMission();
         });
       } else {
-        dialogueActions.style.display = "flex";
-        choicesGrid.style.display = "none";
+        introActions.style.display = "flex";
+        introChoices.style.display = "none";
       }
     }
 
-    btnNextDialogue.addEventListener("click", () => {
-      dialogueIndex++;
-      if (dialogueIndex < INTRO_DIALOGUES.length) {
-        renderDialogue();
-      }
+    btnNextLine.addEventListener("click", () => {
+      playBeep(260, 0.05, "triangle", 0.04);
+      introIdx++;
+      if (introIdx < INTRO_LINES.length) renderIntro();
     });
 
     /* =========================================================================
-       MOTORE DI GIOCO 2D SU HTML5 CANVAS (TOP-DOWN SURVIVAL CHASE)
+       4. MOTORE 3D THREE.JS (STILE PS1 HORROR)
     ========================================================================= */
-    const canvas = document.getElementById("game-canvas");
-    const ctx = canvas.getContext("2d");
+    const container = document.getElementById("game-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x160a07);
+    scene.fog = new THREE.FogExp2(0x1a0c08, 0.046);
 
-    // Mondo di gioco più grande dello schermo con telecamera fluida
-    const WORLD_W = 1600;
-    const WORLD_H = 1050;
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.15, 110);
+    camera.rotation.order = "YXZ";
 
-    let viewW = 0, viewH = 0;
-    let gameState = "intro"; // "intro" | "playing" | "won" | "lost"
+    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+    const PS1_SCALE = 3; // Risoluzione ridotta scalata via CSS per effetto PS1 autentico
+
+    function handleResize() {
+      const w = Math.max(240, Math.floor(window.innerWidth / PS1_SCALE));
+      const h = Math.max(160, Math.floor(window.innerHeight / PS1_SCALE));
+      renderer.setSize(w, h, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    container.appendChild(renderer.domElement);
+
+    // Texture procedurale granulosa per terreno PS1
+    function createGroundTexture() {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const g = c.getContext("2d");
+      g.fillStyle = "#3a1e15";
+      g.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 1800; i++) {
+        const x = Math.floor(Math.random() * 128);
+        const y = Math.floor(Math.random() * 128);
+        const shade = Math.random();
+        g.fillStyle = shade > 0.65 ? "#572d1e" : (shade > 0.3 ? "#2b140e" : "#1c0c08");
+        g.fillRect(x, y, 2, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(34, 34);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      return tex;
+    }
+
+    // Luci base + tempesta gioviana
+    const ambientLight = new THREE.AmbientLight(0x4d261a, 0.55);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xc96c3b, 0.35);
+    dirLight.position.set(20, 40, -15);
+    scene.add(dirLight);
+
+    // Torcia montata sulla telecamera
+    const flashlight = new THREE.SpotLight(0xfff0d4, 2.8, 42, Math.PI / 4.8, 0.45, 1.4);
+    flashlight.position.set(0, 0, 0);
+    const flashTarget = new THREE.Object3D();
+    flashTarget.position.set(0, 0, -1);
+    camera.add(flashlight);
+    camera.add(flashTarget);
+    flashlight.target = flashTarget;
+    scene.add(camera);
+
+    // Terreno
+    const groundGeo = new THREE.PlaneGeometry(160, 160, 24, 24);
+    groundGeo.rotateX(-Math.PI / 2);
+    const groundMat = new THREE.MeshLambertMaterial({ map: createGroundTexture() });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    scene.add(ground);
+
+    // Particelle tempesta di sabbia gioviana
+    const dustCount = 450;
+    const dustGeo = new THREE.BufferGeometry();
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      dustPos[i * 3] = (Math.random() - 0.5) * 110;
+      dustPos[i * 3 + 1] = Math.random() * 14 + 0.5;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 110;
+    }
+    dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE.PointsMaterial({ color: 0xd69668, size: 0.25, transparent: true, opacity: 0.55 });
+    const dustSystem = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustSystem);
+
+    // --- LANDER NASA (Zona di partenza ed estrazione) ---
+    const colliders = []; // { x, z, r }
+    const landerGroup = new THREE.Group();
+    const metalMat = new THREE.MeshLambertMaterial({ color: 0x8b8680, flatShading: true });
+    const darkMetalMat = new THREE.MeshLambertMaterial({ color: 0x2b2928, flatShading: true });
+    const goldMat = new THREE.MeshLambertMaterial({ color: 0xb8862b, flatShading: true });
+
+    const bodyMesh = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.8, 4.2, 6), goldMat);
+    bodyMesh.position.y = 3.6;
+    landerGroup.add(bodyMesh);
+
+    const cabinMesh = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.8, 2.4, 6), metalMat);
+    cabinMesh.position.y = 6.8;
+    landerGroup.add(cabinMesh);
+
+    // 4 zampe del lander
+    for (let i = 0; i < 4; i++) {
+      const ang = (i * Math.PI) / 2 + Math.PI / 4;
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.4, 0.45), darkMetalMat);
+      leg.position.set(Math.cos(ang) * 3.6, 1.4, Math.sin(ang) * 3.6);
+      leg.rotation.z = -Math.cos(ang) * 0.45;
+      leg.rotation.x = Math.sin(ang) * 0.45;
+      landerGroup.add(leg);
+    }
+
+    // Luce lampeggiante sul tetto del lander
+    const beaconBulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.35, 6, 6),
+      new THREE.MeshBasicMaterial({ color: 0xff3322 })
+    );
+    beaconBulb.position.y = 8.4;
+    landerGroup.add(beaconBulb);
+
+    const landerLight = new THREE.PointLight(0xff3322, 2.4, 28);
+    landerLight.position.set(0, 8.6, 0);
+    landerGroup.add(landerLight);
+
+    // Pedana di estrazione davanti al lander (z = +7.5)
+    const extractPad = new THREE.Mesh(
+      new THREE.RingGeometry(1.8, 2.4, 16),
+      new THREE.MeshBasicMaterial({ color: 0x555555, side: THREE.DoubleSide })
+    );
+    extractPad.rotation.x = -Math.PI / 2;
+    extractPad.position.set(0, 0.06, 7.5);
+    landerGroup.add(extractPad);
+
+    const extractLight = new THREE.PointLight(0x42d68a, 0, 18);
+    extractLight.position.set(0, 2.2, 7.5);
+    landerGroup.add(extractLight);
+
+    scene.add(landerGroup);
+    colliders.push({ x: 0, z: 0, r: 4.5 });
+
+    // --- ROCCE LOW-POLY GIOVIANE ---
+    const rockMat = new THREE.MeshLambertMaterial({ color: 0x4b241c, flatShading: true });
+    const rockCoords = [
+      [-18, -14, 3.2], [22, -16, 3.8], [-28, 12, 4.1], [26, 18, 3.4],
+      [-10, -34, 4.5], [14, -36, 3.0], [38, -6, 4.4], [-40, -18, 3.6],
+      [-14, 28, 3.3], [16, 34, 4.2], [-34, 34, 3.5], [36, 32, 3.8],
+      [0, -22, 2.6], [-24, -4, 2.4], [18, 4, 2.5], [-6, 42, 3.9],
+      [44, -28, 4.6], [-44, -36, 4.2], [30, -42, 3.5], [-30, -44, 3.1]
+    ];
+
+    for (const [rx, rz, rr] of rockCoords) {
+      const geo = new THREE.DodecahedronGeometry(rr, 0);
+      const mesh = new THREE.Mesh(geo, rockMat);
+      mesh.position.set(rx, rr * 0.55, rz);
+      mesh.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+      mesh.scale.set(1.1, 0.85 + Math.random() * 0.5, 1.0);
+      scene.add(mesh);
+      colliders.push({ x: rx, z: rz, r: rr * 0.92 });
+    }
+
+    // --- 3 CAMPIONI DA RACCOGLIERE ---
+    const SAMPLE_LOCS = [
+      { x: -30, z: -26, label: "CAMPIONE A-01" },
+      { x: 34,  z: -24, label: "CAMPIONE B-02" },
+      { x: 24,  z: 36,  label: "CAMPIONE C-03" }
+    ];
+
+    const samples = [];
+    function buildSamples() {
+      for (const s of samples) scene.remove(s.group);
+      samples.length = 0;
+
+      for (const loc of SAMPLE_LOCS) {
+        const group = new THREE.Group();
+        group.position.set(loc.x, 0, loc.z);
+
+        // Piedistallo
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 0.6, 6), darkMetalMat);
+        base.position.y = 0.3;
+        group.add(base);
+
+        // Capsula campione fluttuante
+        const core = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.45, 0),
+          new THREE.MeshBasicMaterial({ color: 0x48d6e8 })
+        );
+        core.position.y = 1.45;
+        group.add(core);
+
+        // Fascio verticale visibile nella nebbia
+        const beam = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.22, 16, 6, 1, true),
+          new THREE.MeshBasicMaterial({ color: 0x48d6e8, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+        );
+        beam.position.y = 8;
+        group.add(beam);
+
+        const light = new THREE.PointLight(0x48d6e8, 2.0, 16);
+        light.position.y = 2.0;
+        group.add(light);
+
+        scene.add(group);
+        samples.push({
+          x: loc.x,
+          z: loc.z,
+          label: loc.label,
+          collected: false,
+          group,
+          core
+        });
+      }
+    }
+
+    // --- ENTITÀ KEIS IN 3D (LOW-POLY HORROR) ---
+    const keis = [];
+    function createKeiMesh() {
+      const group = new THREE.Group();
+      const bodyMat = new THREE.MeshLambertMaterial({ color: 0x0b0508, flatShading: true });
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff2626 });
+
+      // Torso alto e snello
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.55, 2.1, 5), bodyMat);
+      torso.position.y = 1.65;
+      group.add(torso);
+
+      // Testa spigolosa
+      const head = new THREE.Mesh(new THREE.DodecahedronGeometry(0.46, 0), bodyMat);
+      head.position.y = 3.05;
+      group.add(head);
+
+      // Occhi luminosi che bucano il buio
+      const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 5, 5), eyeMat);
+      leftEye.position.set(-0.16, 3.1, 0.38);
+      const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.09, 5, 5), eyeMat);
+      rightEye.position.set(0.16, 3.1, 0.38);
+      group.add(leftEye, rightEye);
+
+      // Braccia lunghe artigliate
+      const armGeo = new THREE.BoxGeometry(0.16, 1.85, 0.16);
+      const leftArm = new THREE.Mesh(armGeo, bodyMat);
+      leftArm.position.set(-0.62, 1.6, 0.2);
+      leftArm.rotation.z = 0.18;
+      leftArm.rotation.x = -0.35;
+
+      const rightArm = new THREE.Mesh(armGeo, bodyMat);
+      rightArm.position.set(0.62, 1.6, 0.2);
+      rightArm.rotation.z = -0.18;
+      rightArm.rotation.x = -0.35;
+      group.add(leftArm, rightArm);
+
+      // Debolissima aura rossa
+      const aura = new THREE.PointLight(0xff1e1e, 1.2, 7.5);
+      aura.position.y = 2.6;
+      group.add(aura);
+
+      return { group, leftArm, rightArm, head };
+    }
+
+    function spawnKei(x, z, speed) {
+      const parts = createKeiMesh();
+      parts.group.position.set(x, 0, z);
+      scene.add(parts.group);
+      keis.push({
+        x,
+        z,
+        speed,
+        phase: Math.random() * Math.PI * 2,
+        ...parts
+      });
+    }
+
+    function clearKeis() {
+      for (const k of keis) scene.remove(k.group);
+      keis.length = 0;
+    }
+
+    /* =========================================================================
+       5. STATO DI GIOCO, INPUT & POINTER LOCK
+    ========================================================================= */
+    const pauseOverlay = document.getElementById("pause-overlay");
+    const endOverlay = document.getElementById("end-overlay");
+    const btnResume = document.getElementById("btn-resume");
+    const hudObjective = document.getElementById("hud-objective");
+    const hudTorch = document.getElementById("hud-torch");
+    const hudCompass = document.getElementById("hud-compass");
+    const hudClock = document.getElementById("hud-clock");
+    const staminaFill = document.getElementById("stamina-fill");
+    const staminaPct = document.getElementById("stamina-pct");
+    const crosshair = document.getElementById("crosshair");
+    const interactPrompt = document.getElementById("interact-prompt");
+    const radioSub = document.getElementById("radio-sub");
+    const dangerOverlay = document.getElementById("danger-overlay");
+    const jumpscareFlash = document.getElementById("jumpscare-flash");
+
+    let state = "intro"; // "intro" | "playing" | "paused" | "ended"
+    let yaw = Math.PI;
+    let pitch = 0;
+    let playerX = 0;
+    let playerZ = 9.5;
+    let stamina = 100;
+    let maxStamina = 100;
+    let torchOn = true;
+    let extractionReady = false;
     let startTime = 0;
-    let elapsedTime = 0;
+    let elapsedSec = 0;
+    let bobTime = 0;
+    let stepTimer = 0;
+    let heartbeatTimer = 0;
+    let radioTimeout = null;
 
     const keys = {};
-    window.addEventListener("keydown", (e) => {
-      keys[e.code] = true;
-      if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
-        e.preventDefault();
+
+    function showRadio(speaker, text, ms = 4200) {
+      radioSub.innerHTML = `<strong>${speaker}:</strong>${text}`;
+      radioSub.classList.add("show");
+      clearTimeout(radioTimeout);
+      radioTimeout = setTimeout(() => radioSub.classList.remove("show"), ms);
+    }
+
+    function requestLock() {
+      try {
+        renderer.domElement.requestPointerLock();
+      } catch (_) {}
+    }
+
+    document.addEventListener("pointerlockchange", () => {
+      const locked = document.pointerLockElement === renderer.domElement;
+      if (state === "playing" && !locked) {
+        state = "paused";
+        pauseOverlay.classList.remove("hidden");
+      } else if (state === "paused" && locked) {
+        state = "playing";
+        pauseOverlay.classList.add("hidden");
       }
     });
+
+    btnResume.addEventListener("click", () => {
+      pauseOverlay.classList.add("hidden");
+      state = "playing";
+      requestLock();
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (state !== "playing" || document.pointerLockElement !== renderer.domElement) return;
+      const sens = 0.0022;
+      yaw -= e.movementX * sens;
+      pitch = Math.max(-1.32, Math.min(1.32, pitch - e.movementY * sens));
+    });
+
+    window.addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+      if (state !== "playing") return;
+
+      if (e.code === "KeyF") {
+        torchOn = !torchOn;
+        flashlight.visible = torchOn;
+        hudTorch.textContent = torchOn ? "ON" : "OFF";
+        hudTorch.style.color = torchOn ? "#42d68a" : "#c9332b";
+        playBeep(torchOn ? 520 : 280, 0.04, "square", 0.04);
+      }
+
+      if (e.code === "KeyE") {
+        tryCollectSample();
+      }
+    });
+
     window.addEventListener("keyup", (e) => {
       keys[e.code] = false;
     });
 
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      viewW = canvas.width = Math.max(320, Math.floor(rect.width));
-      viewH = canvas.height = Math.max(320, Math.floor(rect.height));
-    }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-
-    // Entità di gioco
-    let player = null;
-    let samples = [];
-    let obstacles = [];
-    let keis = [];
-    let dustParticles = [];
-    let extractionZone = { x: 180, y: 525, r: 58, active: false };
-    let camera = { x: 0, y: 0 };
-    let lastHeartbeat = 0;
-
-    function createObstacles() {
-      return [
-        { x: 460, y: 260, r: 58 },
-        { x: 520, y: 740, r: 66 },
-        { x: 820, y: 470, r: 74 },
-        { x: 1080, y: 240, r: 56 },
-        { x: 1140, y: 760, r: 62 },
-        { x: 1360, y: 510, r: 54 },
-        { x: 310, y: 860, r: 44 },
-        { x: 920, y: 860, r: 48 }
-      ];
-    }
-
-    function spawnKei(x, y, speed) {
-      keis.push({
-        x,
-        y,
-        r: 20,
-        speed,
-        wobble: Math.random() * Math.PI * 2,
-        vx: 0,
-        vy: 0
-      });
-    }
-
-    function initLevel() {
-      const isBold = selectedChoice === "bold";
-
-      player = {
-        x: 200,
-        y: 525,
-        r: 17,
-        baseSpeed: 235,
-        sprintSpeed: 375,
-        stamina: 100,
-        maxStamina: isBold ? 125 : 100,
-        facing: 0
-      };
-      player.stamina = player.maxStamina;
-
-      obstacles = createObstacles();
-
-      samples = [
-        { x: 700, y: 210, r: 22, collected: false, label: "CAMPIONE A-01" },
-        { x: 1320, y: 260, r: 22, collected: false, label: "CAMPIONE B-02" },
-        { x: 1260, y: 860, r: 22, collected: false, label: "CAMPIONE C-03" }
-      ];
-
-      extractionZone = { x: 180, y: 525, r: 60, active: false };
-
-      keis = [];
-      const baseKeiSpeed = isBold ? 188 : 162;
-      spawnKei(980, 140, baseKeiSpeed);
-      spawnKei(1440, 880, baseKeiSpeed + 8);
-
-      dustParticles = [];
-      for (let i = 0; i < 65; i++) {
-        dustParticles.push({
-          x: Math.random() * WORLD_W,
-          y: Math.random() * WORLD_H,
-          r: Math.random() * 2.5 + 0.8,
-          vx: -25 - Math.random() * 35,
-          vy: (Math.random() - 0.5) * 14,
-          a: Math.random() * 0.45 + 0.15
-        });
-      }
-
-      startTime = performance.now();
-      elapsedTime = 0;
-      updateObjectiveHUD();
-    }
-
-    function updateObjectiveHUD() {
-      const collected = samples.filter(s => s.collected).length;
-      if (collected < 3) {
-        hudObjective.textContent = `Campioni raccolti: ${collected} / 3`;
-        hudObjective.classList.remove("alert");
-      } else {
-        hudObjective.textContent = "ESTRAZIONE ATTIVA! Torna al Lander!";
-        hudObjective.classList.add("alert");
-      }
-    }
-
-    function startGameplay() {
-      storyOverlay.classList.add("hidden");
-      document.getElementById("result-overlay").classList.remove("open");
-      initLevel();
-      gameState = "playing";
-      playSound(540, 0.14, "square", 0.05, 760);
-    }
-
-    function resolveCircleObstacles(entity) {
-      // Confini mondo
-      entity.x = Math.max(entity.r + 12, Math.min(WORLD_W - entity.r - 12, entity.x));
-      entity.y = Math.max(entity.r + 12, Math.min(WORLD_H - entity.r - 12, entity.y));
-
-      for (const obs of obstacles) {
-        const dx = entity.x - obs.x;
-        const dy = entity.y - obs.y;
-        const dist = Math.hypot(dx, dy);
-        const minDist = entity.r + obs.r;
-        if (dist < minDist && dist > 0.001) {
-          const push = minDist - dist;
-          entity.x += (dx / dist) * push;
-          entity.y += (dy / dist) * push;
+    window.addEventListener("mousedown", () => {
+      if (state === "playing") {
+        if (document.pointerLockElement !== renderer.domElement) {
+          requestLock();
+        } else {
+          tryCollectSample();
         }
       }
-    }
+    });
 
-    function updateGame(dt) {
-      if (gameState !== "playing") return;
-      elapsedTime = (performance.now() - startTime) / 1000;
-
-      // Input movimento
-      let ix = 0, iy = 0;
-      if (keys["KeyW"] || keys["ArrowUp"]) iy -= 1;
-      if (keys["KeyS"] || keys["ArrowDown"]) iy += 1;
-      if (keys["KeyA"] || keys["ArrowLeft"]) ix -= 1;
-      if (keys["KeyD"] || keys["ArrowRight"]) ix += 1;
-
-      const moving = ix !== 0 || iy !== 0;
-      if (moving) {
-        const len = Math.hypot(ix, iy);
-        ix /= len;
-        iy /= len;
-        player.facing = Math.atan2(iy, ix);
-      }
-
-      const wantSprint = (keys["ShiftLeft"] || keys["ShiftRight"]) && moving && player.stamina > 2;
-      const speed = wantSprint ? player.sprintSpeed : player.baseSpeed;
-
-      if (wantSprint) {
-        player.stamina = Math.max(0, player.stamina - 36 * dt);
-      } else {
-        player.stamina = Math.min(player.maxStamina, player.stamina + 22 * dt);
-      }
-      staminaFill.style.width = `${(player.stamina / player.maxStamina) * 100}%`;
-
-      player.x += ix * speed * dt;
-      player.y += iy * speed * dt;
-      resolveCircleObstacles(player);
-
-      // Raccolta campioni
-      let collectedCount = 0;
-      for (const s of samples) {
-        if (!s.collected) {
-          const d = Math.hypot(player.x - s.x, player.y - s.y);
-          if (d < player.r + s.r + 10) {
-            s.collected = true;
-            playSound(680, 0.14, "triangle", 0.07, 1080);
-            const nowCollected = samples.filter(item => item.collected).length;
-
-            // Escalation: quando raccogli il 2° campione appare una terza kei!
-            if (nowCollected === 2) {
-              spawnKei(WORLD_W - 120, 120, selectedChoice === "bold" ? 210 : 192);
-              playSound(150, 0.3, "sawtooth", 0.08, 80);
-            }
-            // Tutte le keis accelerano leggermente ad ogni campione
-            for (const k of keis) k.speed += 10;
-            updateObjectiveHUD();
-          }
-        }
-        if (s.collected) collectedCount++;
-      }
-
-      if (collectedCount === 3 && !extractionZone.active) {
-        extractionZone.active = true;
-        playSound(520, 0.25, "square", 0.06, 880);
-      }
-
-      // Controllo arrivo in zona estrazione
-      if (extractionZone.active) {
-        const distEx = Math.hypot(player.x - extractionZone.x, player.y - extractionZone.y);
-        if (distEx < extractionZone.r - 6) {
-          finishMission(true);
-          return;
-        }
-      }
-
-      // Aggiornamento AI delle Keis
-      let minDistToKei = Infinity;
-      for (const k of keis) {
-        k.wobble += dt * 7;
-        const dx = player.x - k.x;
-        const dy = player.y - k.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        if (dist < minDistToKei) minDistToKei = dist;
-
-        // Direzione diretta verso il giocatore + leggero scarto per aggirare rocce
-        let dirX = dx / dist;
-        let dirY = dy / dist;
-
-        for (const obs of obstacles) {
-          const ox = k.x - obs.x;
-          const oy = k.y - obs.y;
-          const od = Math.hypot(ox, oy);
-          if (od < obs.r + k.r + 28 && od > 0.01) {
-            dirX += (ox / od) * 0.9;
-            dirY += (oy / od) * 0.9;
-          }
-        }
-
-        const nLen = Math.hypot(dirX, dirY) || 1;
-        k.vx = (dirX / nLen) * k.speed;
-        k.vy = (dirY / nLen) * k.speed;
-
-        k.x += k.vx * dt;
-        k.y += k.vy * dt;
-        resolveCircleObstacles(k);
-
-        // Collisione mortale con il giocatore
-        if (Math.hypot(player.x - k.x, player.y - k.y) < player.r + k.r - 3) {
-          finishMission(false);
-          return;
-        }
-      }
-
-      // Effetto vignetta e battito pericolo quando una kei è vicina
-      const dangerLevel = Math.max(0, Math.min(1, 1 - (minDistToKei - 80) / 260));
-      if (dangerLevel > 0.1) {
-        dangerVignette.style.boxShadow = `inset 0 0 ${Math.round(dangerLevel * 120)}px rgba(255, 30, 70, ${(dangerLevel * 0.65).toFixed(2)})`;
-        const now = performance.now();
-        if (now - lastHeartbeat > 520 - dangerLevel * 280) {
-          lastHeartbeat = now;
-          playSound(95, 0.08, "sine", 0.05 * dangerLevel, 55);
-        }
-      } else {
-        dangerVignette.style.boxShadow = "inset 0 0 0px rgba(255, 30, 70, 0)";
-      }
-
-      // Particelle tempesta gioviana
-      for (const p of dustParticles) {
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        if (p.x < 0) p.x = WORLD_W;
-        if (p.y < 0) p.y = WORLD_H;
-        if (p.y > WORLD_H) p.y = 0;
-      }
-
-      // Telecamera centrata sul giocatore
-      camera.x = Math.max(0, Math.min(WORLD_W - viewW, player.x - viewW / 2));
-      camera.y = Math.max(0, Math.min(WORLD_H - viewH, player.y - viewH / 2));
-    }
-
-    function drawGame() {
-      ctx.clearRect(0, 0, viewW, viewH);
-
-      ctx.save();
-      ctx.translate(-camera.x, -camera.y);
-
-      // Terreno di Giove
-      const bgGrad = ctx.createLinearGradient(0, 0, WORLD_W, WORLD_H);
-      bgGrad.addColorStop(0, "#2c1328");
-      bgGrad.addColorStop(0.5, "#3d1a26");
-      bgGrad.addColorStop(1, "#220f24");
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-
-      // Griglia tattica leggera
-      ctx.strokeStyle = "rgba(255, 180, 120, 0.06)";
-      ctx.lineWidth = 1;
-      for (let x = 0; x <= WORLD_W; x += 80) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
-      }
-      for (let y = 0; y <= WORLD_H; y += 80) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
-      }
-
-      // Zona di estrazione (Modulo Lander)
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(extractionZone.x, extractionZone.y, extractionZone.r, 0, Math.PI * 2);
-      ctx.fillStyle = extractionZone.active ? "rgba(46, 230, 138, 0.22)" : "rgba(255, 255, 255, 0.06)";
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = extractionZone.active ? "#2ee68a" : "rgba(255, 255, 255, 0.25)";
-      ctx.setLineDash([8, 6]);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = extractionZone.active ? "#2ee68a" : "#a699c2";
-      ctx.font = "bold 12px Segoe UI, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(extractionZone.active ? "ESTRAZIONE PRONTA" : "LANDER NASA", extractionZone.x, extractionZone.y + 4);
-
-      // Ostacoli rocciosi gioviani
-      for (const obs of obstacles) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(obs.x, obs.y, obs.r, 0, Math.PI * 2);
-        const rockGrad = ctx.createRadialGradient(obs.x - obs.r * 0.3, obs.y - obs.r * 0.3, 6, obs.x, obs.y, obs.r);
-        rockGrad.addColorStop(0, "#753746");
-        rockGrad.addColorStop(1, "#2a101b");
-        ctx.fillStyle = rockGrad;
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "rgba(255, 123, 41, 0.35)";
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Campioni da raccogliere
-      const t = performance.now() / 1000;
+    function getNearestCollectible() {
+      let best = null;
+      let bestDist = Infinity;
       for (const s of samples) {
         if (s.collected) continue;
-        const pulse = 1 + Math.sin(t * 5) * 0.14;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r * pulse, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 240, 255, 0.22)";
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = "#00f0ff";
-        ctx.stroke();
-
-        ctx.fillStyle = "#ffd166";
-        ctx.fillRect(s.x - 6, s.y - 6, 12, 12);
-
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 11px Segoe UI, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(s.label, s.x, s.y - 28);
-        ctx.restore();
-      }
-
-      // Entità KEIS
-      for (const k of keis) {
-        ctx.save();
-        ctx.translate(k.x, k.y);
-        const aura = 26 + Math.sin(k.wobble) * 5;
-        ctx.beginPath();
-        ctx.arc(0, 0, aura, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 51, 85, 0.22)";
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(0, 0, k.r, 0, Math.PI * 2);
-        ctx.fillStyle = "#16040e";
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#ff3355";
-        ctx.stroke();
-
-        // Occhi luminosi delle keis
-        ctx.fillStyle = "#ff3355";
-        ctx.beginPath();
-        ctx.arc(-6, -3, 3.2, 0, Math.PI * 2);
-        ctx.arc(6, -3, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#ffd166";
-        ctx.font = "900 10px Segoe UI, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("KEI", 0, -24);
-        ctx.restore();
-      }
-
-      // Giocatore (Marco Vance)
-      if (player) {
-        ctx.save();
-        ctx.translate(player.x, player.y);
-        ctx.beginPath();
-        ctx.arc(0, 0, player.r + 5, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(255, 209, 102, 0.16)";
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(0, 0, player.r, 0, Math.PI * 2);
-        ctx.fillStyle = "#ff7b29";
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = "#fff";
-        ctx.stroke();
-
-        // Visiera direzionale
-        ctx.rotate(player.facing);
-        ctx.fillStyle = "#00f0ff";
-        ctx.fillRect(6, -6, 9, 12);
-        ctx.restore();
-      }
-
-      // Polvere / tempesta di Giove
-      for (const p of dustParticles) {
-        ctx.fillStyle = `rgba(255, 190, 140, ${p.a})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.restore();
-
-      // Indicatori direzionali sui bordi dello schermo verso gli obiettivi
-      if (gameState === "playing" && player) {
-        const targets = extractionZone.active
-          ? [{ x: extractionZone.x, y: extractionZone.y, color: "#2ee68a" }]
-          : samples.filter(s => !s.collected).map(s => ({ x: s.x, y: s.y, color: "#00f0ff" }));
-
-        for (const tg of targets) {
-          const sx = tg.x - camera.x;
-          const sy = tg.y - camera.y;
-          if (sx < 20 || sx > viewW - 20 || sy < 20 || sy > viewH - 20) {
-            const angle = Math.atan2(tg.y - player.y, tg.x - player.x);
-            const px = Math.max(24, Math.min(viewW - 24, viewW / 2 + Math.cos(angle) * (viewW * 0.44)));
-            const py = Math.max(24, Math.min(viewH - 24, viewH / 2 + Math.sin(angle) * (viewH * 0.42)));
-            ctx.save();
-            ctx.translate(px, py);
-            ctx.rotate(angle);
-            ctx.fillStyle = tg.color;
-            ctx.beginPath();
-            ctx.moveTo(10, 0);
-            ctx.lineTo(-8, -7);
-            ctx.lineTo(-8, 7);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-          }
+        const d = Math.hypot(playerX - s.x, playerZ - s.z);
+        if (d < bestDist) {
+          bestDist = d;
+          best = s;
         }
+      }
+      return { sample: best, dist: bestDist };
+    }
+
+    function tryCollectSample() {
+      const { sample, dist } = getNearestCollectible();
+      if (!sample || dist > 4.2) return;
+
+      sample.collected = true;
+      sample.group.visible = false;
+      playBeep(520, 0.12, "triangle", 0.08, 920);
+
+      const count = samples.filter(s => s.collected).length;
+      if (count < 3) {
+        hudObjective.textContent = `Raccogli 3 campioni (${count}/3)`;
+        hudObjective.classList.remove("extract");
+      }
+
+      // Escalation keis e dialoghi radio
+      for (const k of keis) k.speed += 0.55;
+
+      if (count === 1) {
+        showRadio("ELENA", "Primo campione preso! Attento, quei cosi hanno appena aumentato il passo!");
+      } else if (count === 2) {
+        spawnKei(-42, 34, chosenStyle === "bold" ? 6.1 : 5.4);
+        playBeep(130, 0.35, "sawtooth", 0.09, 70);
+        showRadio("VIKTOR", "Ne è spuntata una terza da sud-ovest! Prendi l'ultimo campione e corri!");
+      } else if (count === 3) {
+        extractionReady = true;
+        extractPad.material.color.setHex(0x42d68a);
+        extractLight.intensity = 3.2;
+        hudObjective.textContent = "ESTRAZIONE ATTIVA! Torna al Lander!";
+        hudObjective.classList.add("extract");
+        playBeep(440, 0.22, "square", 0.07, 880);
+        showRadio("DIEGO", "Portellone aperto! Torna subito alla pedana verde davanti al Lander, muoviti!");
+        for (const k of keis) k.speed += 0.65;
       }
     }
 
-    /* =========================================================================
-       FINE MISSIONE & SALVATAGGIO LOCALSTORAGE
-    ========================================================================= */
-    const resultOverlay = document.getElementById("result-overlay");
-    const resultCard = document.getElementById("result-card");
-    const resultBanner = document.getElementById("result-banner");
-    const resultSub = document.getElementById("result-sub");
-    const resultStats = document.getElementById("result-stats");
-    const resultActions = document.getElementById("result-actions");
+    function startMission() {
+      introOverlay.classList.add("hidden");
+      endOverlay.classList.add("hidden");
+      pauseOverlay.classList.add("hidden");
+
+      const isBold = chosenStyle === "bold";
+      maxStamina = isBold ? 125 : 100;
+      stamina = maxStamina;
+      flashlight.distance = isBold ? 38 : 54;
+      flashlight.intensity = isBold ? 2.6 : 3.4;
+      torchOn = true;
+      flashlight.visible = true;
+      hudTorch.textContent = "ON";
+      hudTorch.style.color = "#42d68a";
+
+      playerX = 0;
+      playerZ = 9.5;
+      yaw = 0; // guarda verso nord (-Z)
+      pitch = 0;
+      extractionReady = false;
+      extractPad.material.color.setHex(0x555555);
+      extractLight.intensity = 0;
+
+      buildSamples();
+      clearKeis();
+      const baseKeiSpeed = isBold ? 5.2 : 4.4;
+      spawnKei(-38, -38, baseKeiSpeed);
+      spawnKei(40, 28, baseKeiSpeed + 0.35);
+
+      hudObjective.textContent = "Raccogli 3 campioni (0/3)";
+      hudObjective.classList.remove("extract");
+      dangerOverlay.style.boxShadow = "inset 0 0 0px rgba(201, 30, 30, 0)";
+      dangerOverlay.style.background = "rgba(180, 15, 20, 0)";
+
+      startTime = performance.now();
+      elapsedSec = 0;
+      state = "playing";
+      requestLock();
+
+      showRadio("MARCO", "Segui i fasci di luce ciano nella nebbia. Occhi aperti per le keis.");
+    }
+
+    function resolveCollisions(pos, radius) {
+      const bound = 56;
+      pos.x = Math.max(-bound, Math.min(bound, pos.x));
+      pos.z = Math.max(-bound, Math.min(bound, pos.z));
+
+      for (const c of colliders) {
+        const dx = pos.x - c.x;
+        const dz = pos.z - c.z;
+        const dist = Math.hypot(dx, dz);
+        const minDist = radius + c.r;
+        if (dist < minDist && dist > 0.0001) {
+          const push = minDist - dist;
+          pos.x += (dx / dist) * push;
+          pos.z += (dz / dist) * push;
+        }
+      }
+    }
 
     function finishMission(won) {
-      gameState = won ? "won" : "lost";
-      dangerVignette.style.boxShadow = "inset 0 0 0px rgba(255, 30, 70, 0)";
-      resultOverlay.classList.add("open");
+      state = "ended";
+      if (document.pointerLockElement) document.exitPointerLock();
+
+      const endTag = document.getElementById("end-tag");
+      const endTitle = document.getElementById("end-title");
+      const endDesc = document.getElementById("end-desc");
+      const endStats = document.getElementById("end-stats");
+      const endActions = document.getElementById("end-actions");
+      const endPanel = document.getElementById("end-panel");
 
       if (won) {
-        playSound(523, 0.14, "triangle", 0.08, 784);
-        setTimeout(() => playSound(784, 0.28, "triangle", 0.08, 1046), 140);
+        playBeep(440, 0.14, "triangle", 0.08, 660);
+        setTimeout(() => playBeep(660, 0.25, "triangle", 0.08, 880), 140);
 
-        const repGain = selectedChoice === "bold" ? 30 : 15;
-        saveData = loadSave();
-        saveData.unlockedChapter = Math.max(saveData.unlockedChapter, 2);
-        if (!saveData.completedChapters.includes(1)) {
-          saveData.completedChapters.push(1);
-          saveData.reputation += repGain;
+        const repGain = chosenStyle === "bold" ? 30 : 15;
+        const save = loadSave();
+        save.chapter = Math.max(save.chapter, 2);
+        if (!save.completedChapters.includes(1)) {
+          save.completedChapters.push(1);
+          save.reputation += repGain;
         }
-        saveData.choices.cap1_approach = selectedChoice;
-        saveData.lastPlayed = 2;
-        if (selectedChoice === "bold") {
-          saveData.crew.viktor.trust = Math.min(100, saveData.crew.viktor.trust + 10);
-        } else {
-          saveData.crew.elena.trust = Math.min(100, saveData.crew.elena.trust + 10);
-        }
-        writeSave(saveData);
+        save.choices.cap1_style = chosenStyle;
+        writeSave(save);
 
-        resultCard.classList.remove("failed");
-        resultBanner.className = "result-banner passed";
-        resultBanner.textContent = "MISSIONE COMPLETATA";
-        resultSub.textContent = "Sei rientrato nel lander con tutti e 3 i campioni prima che le keis sfondassero il portellone. Ma questo è solo l'inizio dell'incubo su Giove.";
-
-        resultStats.innerHTML = `
-          <div class="r-stat"><small>Tempo</small><strong>${elapsedTime.toFixed(1)}s</strong></div>
-          <div class="r-stat"><small>Reputazione</small><strong>+${repGain} REP</strong></div>
-          <div class="r-stat"><small>Sbloccato</small><strong>Capitolo 2</strong></div>
+        endPanel.style.borderLeftColor = "#42d68a";
+        endTag.textContent = "ESTRAZIONE COMPLETATA // SALVATAGGIO AGGIORNATO";
+        endTitle.textContent = "MISSIONE COMPLETATA";
+        endTitle.style.color = "#42d68a";
+        endDesc.textContent = "Hai sigillato il portellone del lander con i 3 campioni mentre le keis graffiavano lo scafo esterno. I dati della scatola nera però sono ancora là fuori: il Capitolo 2 ti aspetta.";
+        endStats.innerHTML = `
+          <div class="stat-box"><small>Tempo</small><strong>${elapsedSec.toFixed(1)}s</strong></div>
+          <div class="stat-box"><small>Reputazione</small><strong>+${repGain} REP</strong></div>
+          <div class="stat-box"><small>Prossimo</small><strong>Capitolo 2</strong></div>
         `;
-
-        resultActions.innerHTML = `
-          <a href="capitolo2.html" class="btn btn-primary">Vai al Capitolo 2 →</a>
-          <button class="btn btn-secondary" id="btn-replay" type="button">Rigioca</button>
-          <a href="index.html" class="btn btn-secondary">Menu Principale</a>
+        endActions.innerHTML = `
+          <a href="capitolo2.html" class="btn btn-primary">Capitolo 2 ▸</a>
+          <button class="btn" id="btn-retry" type="button">Rigioca</button>
+          <a href="index.html" class="btn">Menu Principale</a>
         `;
+        endOverlay.classList.remove("hidden");
+        document.getElementById("btn-retry").addEventListener("click", () => startMission());
       } else {
-        playSound(160, 0.4, "sawtooth", 0.09, 55);
-
-        resultCard.classList.add("failed");
-        resultBanner.className = "result-banner failed";
-        resultBanner.textContent = "WASTED — MISSIONE FALLITA";
-        resultSub.textContent = "Le keis ti hanno raggiunto sul terreno di Giove. Non lasciare che ti chiudano tra le rocce e usa SHIFT per scattare nei momenti critici.";
-
-        const collected = samples.filter(s => s.collected).length;
-        resultStats.innerHTML = `
-          <div class="r-stat"><small>Campioni</small><strong>${collected} / 3</strong></div>
-          <div class="r-stat"><small>Sopravvissuto</small><strong>${elapsedTime.toFixed(1)}s</strong></div>
-          <div class="r-stat"><small>Stato</small><strong style="color:#ff3355;">ELIMINATO</strong></div>
-        `;
-
-        resultActions.innerHTML = `
-          <button class="btn btn-primary" id="btn-replay" type="button">↻ Riprova Missione</button>
-          <a href="index.html" class="btn btn-secondary">Menu Principale</a>
-        `;
-      }
-
-      const replayBtn = document.getElementById("btn-replay");
-      if (replayBtn) {
-        replayBtn.addEventListener("click", () => startGameplay());
+        playJumpscareSound();
+        jumpscareFlash.classList.add("show");
+        setTimeout(() => {
+          jumpscareFlash.classList.remove("show");
+          const count = samples.filter(s => s.collected).length;
+          endPanel.style.borderLeftColor = "#c9332b";
+          endTag.textContent = "SEGNALE BODYCAM INTERROTTO";
+          endTitle.textContent = "ELIMINATO DALLE KEIS";
+          endTitle.style.color = "#c9332b";
+          endDesc.textContent = "Le keis ti hanno raggiunto nella nebbia di Giove. Usa le rocce per spezzare la linea d'inseguimento e risparmia lo scatto per gli ultimi metri.";
+          endStats.innerHTML = `
+            <div class="stat-box"><small>Campioni</small><strong>${count} / 3</strong></div>
+            <div class="stat-box"><small>Sopravvissuto</small><strong>${elapsedSec.toFixed(1)}s</strong></div>
+            <div class="stat-box"><small>Stato</small><strong style="color:#c9332b;">K.I.A.</strong></div>
+          `;
+          endActions.innerHTML = `
+            <button class="btn btn-primary" id="btn-retry" type="button">↻ Riprova</button>
+            <a href="index.html" class="btn">Menu Principale</a>
+          `;
+          endOverlay.classList.remove("hidden");
+          document.getElementById("btn-retry").addEventListener("click", () => startMission());
+        }, 550);
       }
     }
 
     /* =========================================================================
-       GAME LOOP
+       6. LOOP PRINCIPALE 3D
     ========================================================================= */
-    let lastFrame = performance.now();
-    function loop(now) {
-      const dt = Math.min(0.05, (now - lastFrame) / 1000);
-      lastFrame = now;
+    let lastTime = performance.now();
 
-      updateGame(dt);
-      drawGame();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
 
-      requestAnimationFrame(loop);
+      const t = now * 0.001;
+
+      // Animazione beacon lander
+      const pulse = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.8));
+      landerLight.intensity = 2.6 * pulse;
+      beaconBulb.scale.setScalar(0.85 + 0.25 * pulse);
+
+      // Animazione campioni fluttuanti
+      for (const s of samples) {
+        if (!s.collected) {
+          s.core.rotation.y += dt * 2.2;
+          s.core.position.y = 1.45 + Math.sin(t * 3 + s.x) * 0.18;
+        }
+      }
+
+      // Tempesta di polvere
+      const dAttr = dustGeo.attributes.position;
+      for (let i = 0; i < dustCount; i++) {
+        let dx = dAttr.getX(i) - dt * 5.5;
+        if (dx < -55) dx = 55;
+        dAttr.setX(i, dx);
+      }
+      dAttr.needsUpdate = true;
+
+      if (state === "playing") {
+        elapsedSec = (now - startTime) / 1000;
+
+        // Orologio VHS
+        const secs = Math.floor(elapsedSec);
+        const mm = String(18 + Math.floor(secs / 60)).padStart(2, "0");
+        const ss = String(secs % 60).padStart(2, "0");
+        hudClock.textContent = `NOV 14 2011 03:${mm}:${ss}`;
+
+        // Movimento giocatore relativo allo yaw
+        let forward = 0, strafe = 0;
+        if (keys["KeyW"] || keys["ArrowUp"]) forward += 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) forward -= 1;
+        if (keys["KeyA"] || keys["ArrowLeft"]) strafe -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) strafe += 1;
+
+        const moving = forward !== 0 || strafe !== 0;
+        const sprinting = (keys["ShiftLeft"] || keys["ShiftRight"]) && moving && stamina > 3;
+        const moveSpeed = sprinting ? 10.6 : 6.2;
+
+        if (sprinting) {
+          stamina = Math.max(0, stamina - 30 * dt);
+        } else {
+          stamina = Math.min(maxStamina, stamina + 18 * dt);
+        }
+        const pct = Math.round((stamina / maxStamina) * 100);
+        staminaFill.style.width = `${pct}%`;
+        staminaPct.textContent = `${pct}%`;
+
+        if (moving) {
+          const len = Math.hypot(forward, strafe);
+          forward /= len;
+          strafe /= len;
+
+          const sinY = Math.sin(yaw);
+          const cosY = Math.cos(yaw);
+          const vx = (-sinY * forward + cosY * strafe) * moveSpeed;
+          const vz = (-cosY * forward - sinY * strafe) * moveSpeed;
+
+          const pos = { x: playerX + vx * dt, z: playerZ + vz * dt };
+          resolveCollisions(pos, 0.85);
+          playerX = pos.x;
+          playerZ = pos.z;
+
+          bobTime += dt * (sprinting ? 13 : 8.5);
+          stepTimer += dt;
+          if (stepTimer > (sprinting ? 0.3 : 0.46)) {
+            stepTimer = 0;
+            playFootstep(sprinting);
+          }
+        }
+
+        // Aggiorna posizione/rotazione camera
+        camera.position.set(playerX, 1.75 + (moving ? Math.sin(bobTime) * 0.08 : 0), playerZ);
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
+
+        // Controllo prompt raccolta campione + bussola segnale
+        if (!extractionReady) {
+          const { sample, dist } = getNearestCollectible();
+          if (sample) {
+            hudCompass.textContent = `SEGNALE PIÙ VICINO: ${Math.round(dist)} m`;
+            if (dist <= 4.2) {
+              interactPrompt.textContent = `[E] RACCOGLI ${sample.label}`;
+              interactPrompt.classList.add("show");
+              crosshair.classList.add("active");
+            } else {
+              interactPrompt.classList.remove("show");
+              crosshair.classList.remove("active");
+            }
+          }
+        } else {
+          const distLand = Math.hypot(playerX - 0, playerZ - 7.5);
+          hudCompass.textContent = `LANDER ESTRAZIONE: ${Math.round(distLand)} m`;
+          interactPrompt.classList.remove("show");
+          crosshair.classList.remove("active");
+          if (distLand < 2.9) {
+            finishMission(true);
+            return;
+          }
+        }
+
+        // Aggiornamento AI delle KEIS
+        let minKeiDist = Infinity;
+        for (const k of keis) {
+          k.phase += dt * 9;
+          const dx = playerX - k.x;
+          const dz = playerZ - k.z;
+          const dist = Math.hypot(dx, dz) || 1;
+          if (dist < minKeiDist) minKeiDist = dist;
+
+          // Direzione inseguimento + aggiramento rocce
+          let dirX = dx / dist;
+          let dirZ = dz / dist;
+          for (const c of colliders) {
+            const ox = k.x - c.x;
+            const oz = k.z - c.z;
+            const od = Math.hypot(ox, oz);
+            if (od < c.r + 2.2 && od > 0.01) {
+              dirX += (ox / od) * 1.1;
+              dirZ += (oz / od) * 1.1;
+            }
+          }
+          const nLen = Math.hypot(dirX, dirZ) || 1;
+          const pos = {
+            x: k.x + (dirX / nLen) * k.speed * dt,
+            z: k.z + (dirZ / nLen) * k.speed * dt
+          };
+          resolveCollisions(pos, 0.9);
+          k.x = pos.x;
+          k.z = pos.z;
+
+          k.group.position.set(k.x, Math.abs(Math.sin(k.phase)) * 0.14, k.z);
+          k.group.lookAt(playerX, 0, playerZ);
+          k.leftArm.rotation.x = -0.35 + Math.sin(k.phase) * 0.45;
+          k.rightArm.rotation.x = -0.35 - Math.sin(k.phase) * 0.45;
+          k.head.rotation.z = Math.sin(k.phase * 1.3) * 0.14;
+
+          if (dist < 1.85) {
+            finishMission(false);
+            return;
+          }
+        }
+
+        // Effetto tensione/battito quando una kei è vicina
+        const danger = Math.max(0, Math.min(1, 1 - (minKeiDist - 5) / 22));
+        if (danger > 0.05) {
+          dangerOverlay.style.boxShadow = `inset 0 0 ${Math.round(danger * 140)}px rgba(201, 24, 24, ${(danger * 0.72).toFixed(2)})`;
+          dangerOverlay.style.background = `rgba(180, 15, 20, ${(danger * 0.12).toFixed(3)})`;
+          heartbeatTimer += dt;
+          if (heartbeatTimer > 0.65 - danger * 0.36) {
+            heartbeatTimer = 0;
+            playBeep(75, 0.09, "sine", 0.08 * danger, 45);
+          }
+        } else {
+          dangerOverlay.style.boxShadow = "inset 0 0 0px rgba(201, 24, 24, 0)";
+          dangerOverlay.style.background = "rgba(180, 15, 20, 0)";
+        }
+      } else if (state === "intro") {
+        // Inquadratura lenta d'atmosfera prima dell'avvio
+        camera.position.set(Math.sin(t * 0.18) * 14, 3.2, 16 + Math.cos(t * 0.18) * 4);
+        camera.lookAt(0, 3.5, 0);
+      }
+
+      renderer.render(scene, camera);
     }
 
-    // Avvio iniziale
-    renderDialogue();
-    requestAnimationFrame(loop);
+    renderIntro();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
