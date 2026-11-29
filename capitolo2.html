@@ -1,0 +1,2613 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAPITOLO 2: Piedi su Giove // GIOVE 2011</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    :root {
+      --text: #eae4d8;
+      --muted: #989184;
+      --amber: #e28b3b;
+      --cyan: #57d6e6;
+      --green: #4cd98b;
+      --panel: rgba(8, 8, 10, 0.88);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #140b06;
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
+      overflow: hidden;
+    }
+
+    #game-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: #1b0f08;
+    }
+
+    #game-container canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* FILTRO RETRO PS1 / CRT */
+    .vhs-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.17) 3px
+        ),
+        radial-gradient(
+          circle at center,
+          rgba(0, 0, 0, 0) 56%,
+          rgba(0, 0, 0, 0.65) 100%
+        );
+      transition: opacity 0.2s;
+    }
+
+    body.no-vhs .vhs-overlay {
+      opacity: 0;
+    }
+
+    /* HUD */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 6px #000;
+    }
+
+    .ship-tag {
+      color: var(--amber);
+      font-weight: bold;
+    }
+
+    .room-tag {
+      margin-top: 4px;
+      color: var(--cyan);
+      font-size: 11px;
+    }
+
+    .obj-box {
+      background: rgba(8, 9, 12, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 2px solid var(--amber);
+      padding: 8px 18px;
+      text-align: center;
+      max-width: 520px;
+    }
+
+    .obj-phase {
+      font-size: 10px;
+      color: var(--amber);
+      letter-spacing: 3px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    #hud-objective {
+      font-size: 13px;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .hud-right {
+      text-align: right;
+      color: rgba(234, 228, 216, 0.85);
+      line-height: 1.5;
+    }
+
+    #hud-rep {
+      color: var(--green);
+      font-weight: bold;
+    }
+
+    .hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .controls-mini {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: rgba(234, 228, 216, 0.68);
+      background: rgba(0, 0, 0, 0.58);
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* RIQUADRO IN BASSO A DESTRA: SOLO PER ESAMINARE OGGETTI / STRUMENTI */
+    #toast-msg {
+      background: rgba(8, 10, 14, 0.92);
+      border-left: 3px solid var(--green);
+      padding: 9px 14px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: #fff;
+      max-width: 450px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* MIRINO CENTRALE */
+    .crosshair-wrap {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .crosshair {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 0 4px #000;
+      transition: transform 0.12s, background 0.12s;
+    }
+
+    .crosshair.active {
+      transform: scale(1.8);
+      background: var(--amber);
+    }
+
+    #interact-prompt {
+      background: rgba(8, 9, 12, 0.88);
+      border: 1px solid var(--amber);
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.12s;
+      white-space: nowrap;
+    }
+
+    #interact-prompt.show {
+      opacity: 1;
+    }
+
+    /* DIALOGO MACCHINA DA SCRIVERE + 3 OPZIONI (SULLA DESTRA) */
+    #dialogue-box {
+      position: fixed;
+      right: 5vw;
+      bottom: 14vh;
+      width: min(470px, 46vw);
+      z-index: 20;
+      background: rgba(6, 6, 8, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 18px 20px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.88);
+      display: none;
+    }
+
+    #dialogue-box.show {
+      display: block;
+    }
+
+    #dlg-speaker {
+      font-size: 14px;
+      letter-spacing: 1.2px;
+      color: var(--amber);
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    #dlg-text {
+      font-size: 14px;
+      line-height: 1.52;
+      color: #f2ede4;
+      min-height: 46px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    #dlg-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dlg-choice {
+      width: 100%;
+      background: rgba(12, 12, 15, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e6e0d5;
+      font-family: inherit;
+      font-size: 13px;
+      text-align: left;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s, color 0.12s;
+    }
+
+    .dlg-choice:hover,
+    .dlg-choice.selected {
+      border-color: var(--amber);
+      background: rgba(226, 139, 59, 0.16);
+      color: #ffffff;
+    }
+
+    .dlg-footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    #btn-dlg-next {
+      background: transparent;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+
+    #btn-dlg-next:hover {
+      background: var(--amber);
+      color: #08080a;
+      font-weight: bold;
+    }
+
+    /* OVERLAYS */
+    .screen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(8, 6, 5, 0.88);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .screen-overlay.hidden {
+      display: none;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 670px;
+      background: #0c0a09;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 4px solid var(--amber);
+      padding: 30px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.92);
+    }
+
+    .panel-tag {
+      font-size: 11px;
+      letter-spacing: 3.5px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .panel-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 3.8vw, 2.5rem);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #f6f1e7;
+      margin-bottom: 16px;
+    }
+
+    .panel-desc {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #c9c3b8;
+      margin-bottom: 20px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 22px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .stat-box strong {
+      font-size: 15px;
+      color: var(--amber);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 11px 20px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #0b0c10;
+      font-weight: bold;
+    }
+
+    .btn-primary:hover {
+      background: #f0a456;
+      border-color: #f0a456;
+    }
+
+    @media (max-width: 780px) {
+      #dialogue-box {
+        left: 16px;
+        right: 16px;
+        bottom: 18px;
+        width: auto;
+      }
+      .controls-mini {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+  <div class="vhs-overlay"></div>
+
+  <!-- HUD -->
+  <div class="hud-layer">
+    <div class="hud-top">
+      <div>
+        <div class="ship-tag">USV-11 "ORIONE" // SETTORE SBARCO ALFA (GIOVE)</div>
+        <div class="room-tag" id="hud-room">ZONA: CAMERA DI EQUILIBRIO (AIRLOCK)</div>
+      </div>
+
+      <div class="obj-box">
+        <div class="obj-phase" id="hud-phase">FASE 1 / 4 — ATTERRAGGIO SU GIOVE</div>
+        <div id="hud-objective">Parla con Diego nell'Airlock prima di aprire il portellone</div>
+      </div>
+
+      <div class="hud-right">
+        <div>ATMOSFERA: <span id="hud-env" style="color:#4cd98b;">PRESSURIZZATO — 1.0 ATM</span></div>
+        <div>REP: <span id="hud-rep">0</span> • RADIO: <span id="hud-radio">OFF</span></div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="controls-mini">
+        WASD: Cammina • MOUSE: Guarda • E / CLICK: Parla / Esamina • 1-3: Risposte • ESC: Pausa
+      </div>
+      <div id="toast-msg"></div>
+    </div>
+  </div>
+
+  <!-- MIRINO -->
+  <div class="crosshair-wrap">
+    <div class="crosshair" id="crosshair"></div>
+    <div id="interact-prompt">[E] INTERAGISCI</div>
+  </div>
+
+  <!-- DIALOGO MACCHINA DA SCRIVERE + 3 SCELTE -->
+  <div id="dialogue-box">
+    <div id="dlg-speaker">Diego 'Turbo' Morales:</div>
+    <div id="dlg-text"></div>
+    <div id="dlg-choices"></div>
+    <div class="dlg-footer">
+      <span id="dlg-hint">[CLICK / SPAZIO]</span>
+      <button id="btn-dlg-next" type="button">Avanti ▸</button>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen-overlay" id="intro-overlay">
+    <div class="panel">
+      <div class="panel-tag">CAPITOLO 02 // SETTORE SBARCO ALFA, GIOVE — NOVEMBRE 2011</div>
+      <h1 class="panel-title">Piedi su Giove</h1>
+      <p class="panel-desc">
+        I retrorazzi della <strong>USV-11 "Orione"</strong> hanno toccato il suolo denso dell'altopiano gioviano.
+        Apri il portellone della camera di equilibrio, scendi lungo la rampa in tuta NASA e allestisci il primo campo base insieme all'equipaggio tra fari perimetrali, scansioni cristalline e rilievi atmosferici.
+      </p>
+      <div class="btn-row">
+        <a href="index.html" class="btn">← Menu</a>
+        <a href="capitolo1.html" class="btn">Capitolo 1</a>
+        <button class="btn btn-primary" id="btn-start" type="button">Apri il portellone ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSA -->
+  <div class="screen-overlay hidden" id="pause-overlay">
+    <div class="panel" style="max-width:440px; text-align:center;">
+      <div class="panel-tag">ESPLORAZIONE IN PAUSA</div>
+      <h2 class="panel-title" style="font-size:1.7rem;">Pausa su Giove</h2>
+      <p class="panel-desc" style="margin-bottom:18px;">
+        Clicca su <strong>Riprendi</strong> per tornare alla visuale in prima persona.
+      </p>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-primary" id="btn-resume" type="button">Riprendi</button>
+        <a href="index.html" class="btn">Menu Principale</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINE CAPITOLO -->
+  <div class="screen-overlay hidden" id="end-overlay">
+    <div class="panel" style="border-left-color:#4cd98b;">
+      <div class="panel-tag">CAPITOLO 2 COMPLETATO // SALVATAGGIO AGGIORNATO</div>
+      <h2 class="panel-title" style="color:#4cd98b;">Campo Alfa operativo</h2>
+      <p class="panel-desc">
+        I fari perimetrali sono accesi, i campioni cristallini sono al sicuro e il ponte radio con l'orbita è attivo.
+        La squadra ha lasciato le prime impronte umane su Giove — ma i sensori a lungo raggio hanno appena captato qualcosa oltre la cresta...
+      </p>
+      <div class="stats-row" id="end-stats"></div>
+      <div class="btn-row">
+        <a href="capitolo3.html" class="btn btn-primary">Capitolo 3 ▸</a>
+        <a href="index.html" class="btn">Menu Principale</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       1. SALVATAGGIO & OPZIONI (Compatibile con index.html e capitolo3.html)
+    ========================================================================= */
+    const SAVE_KEY = "giove2011_save";
+    const OPT_KEY = "giove2011_options";
+
+    const options = JSON.parse(localStorage.getItem(OPT_KEY) || '{"vhs":true,"sfx":true}');
+    if (!options.vhs) document.body.classList.add("no-vhs");
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          chapter: Number(parsed.chapter) || 2,
+          completedChapters: Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [1],
+          reputation: Number(parsed.reputation) || 0,
+          choices: parsed.choices && typeof parsed.choices === "object" ? parsed.choices : {},
+          crew: parsed.crew || { marco: true, elena: true, diego: true, sara: true, viktor: true, matteo: true }
+        };
+      } catch (_) {
+        return {
+          chapter: 2,
+          completedChapters: [1],
+          reputation: 0,
+          choices: {},
+          crew: { marco: true, elena: true, diego: true, sara: true, viktor: true, matteo: true }
+        };
+      }
+    }
+
+    function writeSave(data) {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    }
+
+    const saveData = loadSave();
+    let sessionRep = saveData.reputation || 0;
+    const sessionChoices = { ...saveData.choices };
+    const crewState = {
+      marco: true,
+      elena: true,
+      diego: true,
+      sara: true,
+      viktor: true,
+      matteo: true,
+      ...(saveData.crew || {})
+    };
+
+    /* =========================================================================
+       2. AUDIO PROCEDURALE
+    ========================================================================= */
+    let audioCtx = null;
+    let radioOn = false;
+    let radioInterval = null;
+    let radioStep = 0;
+
+    function ensureAudio() {
+      if (!options.sfx) return null;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playTone(freq, dur = 0.08, type = "triangle", vol = 0.04, slide = null) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    }
+
+    function playTypeTick() {
+      playTone(580 + Math.random() * 140, 0.025, "square", 0.015);
+    }
+
+    function playFootstep(isMetal) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = isMetal ? "triangle" : "sine";
+      osc.frequency.setValueAtTime((isMetal ? 145 : 78) + Math.random() * 22, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(34, ctx.currentTime + 0.075);
+      gain.gain.setValueAtTime(0.034, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.075);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.075);
+    }
+
+    function playAirlockSound() {
+      playTone(130, 0.55, "sawtooth", 0.045, 72);
+      setTimeout(() => playTone(380, 0.28, "sine", 0.03, 520), 320);
+    }
+
+    const CHILL_NOTES = [196.0, 246.94, 293.66, 369.99, 293.66, 246.94, 220.0, 329.63];
+    function toggleRadio() {
+      radioOn = !radioOn;
+      document.getElementById("hud-radio").textContent = radioOn ? "ON" : "OFF";
+      document.getElementById("hud-radio").style.color = radioOn ? "#4cd98b" : "#eae4d8";
+      if (radioOn) {
+        ensureAudio();
+        showObjectToast("Radio da campo: accesa (Jupiter Chillwave 2011 FM).");
+        radioInterval = setInterval(() => {
+          if (!radioOn) return;
+          const note = CHILL_NOTES[radioStep % CHILL_NOTES.length];
+          playTone(note, 0.45, "sine", 0.024);
+          if (radioStep % 4 === 0) playTone(note / 2, 0.7, "triangle", 0.018);
+          radioStep++;
+        }, 560);
+      } else {
+        clearInterval(radioInterval);
+        showObjectToast("Radio da campo: spenta.");
+      }
+    }
+
+    /* =========================================================================
+       3. TEXTURE PIXEL-ART PS1 (Volti, Tute NASA, Rocce Gioviane, Nubi, Metallo)
+    ========================================================================= */
+    function makePS1Texture(drawFn, w = 64, h = 64, repeatX = 1, repeatY = 1) {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const g = c.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      drawFn(g, w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      if (repeatX > 1 || repeatY > 1) {
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+      }
+      return tex;
+    }
+
+    function makePS1FaceTexture(skinBase, skinShade, hasSunglasses, beard) {
+      return makePS1Texture((g, w, h) => {
+        g.fillStyle = skinBase;
+        g.fillRect(0, 0, w, h);
+
+        for (let y = 0; y < h; y += 2) {
+          for (let x = 0; x < w; x += 2) {
+            const n = Math.random();
+            if (n > 0.68) {
+              g.fillStyle = skinShade;
+              g.fillRect(x, y, 2, 2);
+            } else if (n < 0.16) {
+              g.fillStyle = "rgba(255,235,215,0.16)";
+              g.fillRect(x, y, 2, 2);
+            }
+          }
+        }
+
+        g.fillStyle = "rgba(20, 12, 10, 0.34)";
+        g.fillRect(0, 0, 12, h);
+        g.fillRect(w - 12, 0, 12, h);
+        g.fillRect(14, 34, 10, 8);
+        g.fillRect(40, 34, 10, 8);
+
+        g.fillStyle = "#1c1512";
+        g.fillRect(15, 20, 13, 3);
+        g.fillRect(36, 20, 13, 3);
+
+        if (hasSunglasses) {
+          g.fillStyle = "#090a0d";
+          g.fillRect(12, 23, 17, 9);
+          g.fillRect(35, 23, 17, 9);
+          g.fillRect(29, 25, 6, 3);
+          g.fillRect(6, 25, 6, 2);
+          g.fillRect(52, 25, 6, 2);
+          g.fillStyle = "#3b4654";
+          g.fillRect(14, 24, 5, 2);
+          g.fillRect(37, 24, 5, 2);
+        } else {
+          g.fillStyle = "#e8e4dc";
+          g.fillRect(17, 25, 9, 4);
+          g.fillRect(38, 25, 9, 4);
+          g.fillStyle = "#121010";
+          g.fillRect(20, 25, 4, 4);
+          g.fillRect(41, 25, 4, 4);
+        }
+
+        g.fillStyle = "rgba(30, 16, 12, 0.42)";
+        g.fillRect(30, 26, 4, 15);
+
+        g.fillStyle = "rgba(25, 14, 12, 0.48)";
+        g.fillRect(21, 42, 2, 8);
+        g.fillRect(41, 42, 2, 8);
+        g.fillStyle = "#2b1614";
+        g.fillRect(24, 47, 16, 3);
+
+        if (beard) {
+          g.fillStyle = "rgba(25, 22, 20, 0.42)";
+          g.fillRect(16, 44, 32, 18);
+        }
+      }, 64, 64);
+    }
+
+    function makeNasaSuitTexture(tintHex, stripeHex) {
+      return makePS1Texture((g, w, h) => {
+        g.fillStyle = tintHex;
+        g.fillRect(0, 0, w, h);
+
+        for (let y = 0; y < h; y += 2) {
+          for (let x = 0; x < w; x += 2) {
+            if (Math.random() > 0.62) {
+              g.fillStyle = "rgba(0,0,0,0.14)";
+              g.fillRect(x, y, 2, 2);
+            }
+          }
+        }
+
+        g.fillStyle = "#252930";
+        g.fillRect(0, 48, w, 5);
+        g.fillRect(14, 0, 3, 50);
+        g.fillRect(47, 0, 3, 50);
+
+        g.fillStyle = stripeHex;
+        g.fillRect(18, 12, 28, 3);
+
+        g.fillStyle = "#2a2e35";
+        g.fillRect(23, 24, 18, 16);
+        g.fillStyle = "#c94332";
+        g.fillRect(26, 27, 4, 4);
+        g.fillStyle = "#48d6e8";
+        g.fillRect(33, 27, 5, 4);
+        g.fillStyle = "#8a929e";
+        g.fillRect(26, 34, 12, 3);
+
+        g.fillStyle = "#1c4ea8";
+        g.beginPath();
+        g.arc(42, 18, 5, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "#ffffff";
+        g.fillRect(39, 17, 6, 2);
+      }, 64, 64);
+    }
+
+    const hullWallTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#3f3b36";
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 350; i++) {
+        g.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.09)";
+        g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+      }
+      g.strokeStyle = "#1e1c19";
+      g.lineWidth = 2;
+      g.strokeRect(1, 1, w - 2, h - 2);
+      g.fillStyle = "#c9742e";
+      g.fillRect(0, 50, w, 4);
+    }, 64, 64, 3, 2);
+
+    const metalDeckTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#26282c";
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#16181b";
+      g.lineWidth = 2;
+      g.strokeRect(1, 1, w - 2, h - 2);
+      g.fillStyle = "#383c42";
+      for (let x = 6; x < w; x += 16) {
+        for (let y = 6; y < h; y += 16) {
+          g.fillRect(x, y, 6, 2);
+        }
+      }
+    }, 64, 64, 4, 4);
+
+    // Superficie di Giove: basalto denso striato di polvere ocra, ruggine e venature ambrate
+    const jupiterGroundTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#5c361e";
+      g.fillRect(0, 0, w, h);
+      const tones = ["#6e4124", "#4a2a16", "#85522f", "#3b2111", "#996138"];
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          const n = Math.random();
+          if (n > 0.35) {
+            g.fillStyle = tones[Math.floor(Math.random() * tones.length)];
+            g.fillRect(x, y, 2, 2);
+          }
+        }
+      }
+      // Venature minerali orizzontali
+      g.fillStyle = "rgba(226, 139, 59, 0.22)";
+      g.fillRect(0, 14, w, 3);
+      g.fillRect(0, 44, w, 2);
+    }, 64, 64, 14, 14);
+
+    const jupiterRockTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#4d2d1a";
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 420; i++) {
+        g.fillStyle = Math.random() > 0.5 ? "#693e24" : "#331c0f";
+        g.fillRect(Math.random() * w, Math.random() * h, 3, 2);
+      }
+    }, 64, 64, 2, 2);
+
+    // Cielo / Nubi giganti di Giove all'orizzonte
+    const jupiterSkyTex = makePS1Texture((g, w, h) => {
+      const bands = [
+        "#29140a", "#472312", "#6e391c", "#96532b", "#ba6e38",
+        "#d98c4a", "#a85c2e", "#783f1f", "#c97a3e", "#592c16", "#33180c"
+      ];
+      const bandH = Math.ceil(h / bands.length);
+      bands.forEach((col, i) => {
+        g.fillStyle = col;
+        g.fillRect(0, i * bandH, w, bandH + 1);
+      });
+      // Turbolenze e vortici pixelati
+      for (let i = 0; i < 180; i++) {
+        g.fillStyle = Math.random() > 0.5 ? "rgba(255,210,150,0.12)" : "rgba(30,12,5,0.18)";
+        g.fillRect(Math.random() * w, Math.random() * h, 14 + Math.random() * 24, 3);
+      }
+      // Grande Macchia Rossa lontana
+      g.fillStyle = "#b84425";
+      g.beginPath();
+      g.ellipse(180, 68, 28, 12, 0, 0, Math.PI * 2);
+      g.fill();
+    }, 256, 128, 2, 1);
+
+    function makeScreenTex(lines, color) {
+      return makePS1Texture((g, w, h) => {
+        g.fillStyle = "#080b0e";
+        g.fillRect(0, 0, w, h);
+        g.strokeStyle = color;
+        g.lineWidth = 2;
+        g.strokeRect(3, 3, w - 6, h - 6);
+        g.fillStyle = color;
+        g.font = "bold 11px Courier New";
+        lines.forEach((txt, idx) => {
+          g.fillText(txt, 10, 20 + idx * 16);
+        });
+      }, 128, 64);
+    }
+
+    /* =========================================================================
+       4. SCENA 3D THREE.JS + COLLISIONI SOLIDE + RAMPA DI SBARCO
+    ========================================================================= */
+    const container = document.getElementById("game-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x3b1f10);
+    scene.fog = new THREE.FogExp2(0x4a2714, 0.013);
+
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 260);
+    camera.rotation.order = "YXZ";
+
+    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    const PS1_SCALE = 2.4;
+
+    function handleResize() {
+      const w = Math.max(320, Math.floor(window.innerWidth / PS1_SCALE));
+      const h = Math.max(200, Math.floor(window.innerHeight / PS1_SCALE));
+      renderer.setSize(w, h, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    container.appendChild(renderer.domElement);
+
+    // Illuminazione atmosferica gioviana (calda e avvolgente, ben visibile)
+    const hemiLight = new THREE.HemisphereLight(0xffbe7d, 0x3b2112, 0.85);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xffaa5e, 0.75);
+    sunLight.position.set(35, 55, 25);
+    scene.add(sunLight);
+
+    // Lampo atmosferico lontano tra le nubi alte (solo effetto visivo chill)
+    const cloudLightning = new THREE.PointLight(0xffd296, 0, 140);
+    cloudLightning.position.set(25, 42, 55);
+    scene.add(cloudLightning);
+
+    // Cilindro panoramico delle nubi giganti di Giove attorno all'orizzonte
+    const skyDome = new THREE.Mesh(
+      new THREE.CylinderGeometry(115, 115, 110, 28, 1, true),
+      new THREE.MeshBasicMaterial({ map: jupiterSkyTex, side: THREE.BackSide, fog: false })
+    );
+    skyDome.position.y = 32;
+    scene.add(skyDome);
+
+    // Materiali
+    const hullMat = new THREE.MeshLambertMaterial({ map: hullWallTex, flatShading: true });
+    const deckMat = new THREE.MeshLambertMaterial({ map: metalDeckTex, flatShading: true });
+    const darkMetal = new THREE.MeshLambertMaterial({ color: 0x1e2126, flatShading: true });
+    const amberMetal = new THREE.MeshLambertMaterial({ color: 0xc96b28, flatShading: true });
+    const groundMat = new THREE.MeshLambertMaterial({ map: jupiterGroundTex });
+    const rockMat = new THREE.MeshLambertMaterial({ map: jupiterRockTex, flatShading: true });
+
+    // Collider solidi
+    const SOLID_BOXES = [];
+    const SOLID_CIRCLES = [];
+
+    function registerBoxCollider(x, z, w, d) {
+      SOLID_BOXES.push({
+        minX: x - w * 0.5,
+        maxX: x + w * 0.5,
+        minZ: z - d * 0.5,
+        maxZ: z + d * 0.5
+      });
+    }
+
+    function registerCircleCollider(x, z, r) {
+      SOLID_CIRCLES.push({ x, z, r });
+    }
+
+    function addBox(w, h, d, x, y, z, mat, solid = false) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      scene.add(m);
+      if (solid) registerBoxCollider(x, z, w, d);
+      return m;
+    }
+
+    // =========================================================================
+    // TERRENO DI GIOVE & BORDI PERIMETRALI SOLIDI
+    // =========================================================================
+    const mainGround = new THREE.Mesh(new THREE.PlaneGeometry(76, 76), groundMat);
+    mainGround.rotation.x = -Math.PI / 2;
+    mainGround.position.set(0, 0, 8);
+    scene.add(mainGround);
+
+    // Piattaforma metallica d'atterraggio sotto la navicella
+    addBox(14, 0.14, 14, 0, 0.07, -11, deckMat, false);
+
+    // Bordi rocciosi perimetrali collegati al terreno (impediscono di uscire dal settore)
+    addBox(52, 3.2, 2.4, 0, 1.4, 28, rockMat, true);     // Bordo Sud
+    addBox(2.4, 3.2, 46, -24, 1.4, 6, rockMat, true);    // Bordo Ovest
+    addBox(2.4, 3.2, 46, 24, 1.4, 6, rockMat, true);     // Bordo Est
+    addBox(18, 3.2, 2.4, -15, 1.4, -16, rockMat, true);  // Bordo Nord-Ovest
+    addBox(18, 3.2, 2.4, 15, 1.4, -16, rockMat, true);   // Bordo Nord-Est
+
+    // =========================================================================
+    // NAVICELLA USV-11 "ORIONE" (AIRLOCK ELEVATO Y=1.6 + CARRELLI + RAMPA)
+    // =========================================================================
+    const AIRLOCK_Y = 1.6;
+
+    // Pavimento e soffitto dell'Airlock
+    addBox(6.8, 0.3, 6.0, 0, AIRLOCK_Y - 0.15, -12.5, deckMat, false);
+    addBox(7.2, 0.4, 6.4, 0, AIRLOCK_Y + 3.6, -12.5, hullMat, false);
+
+    // Luce interna Airlock
+    const airlockLight = new THREE.PointLight(0xffe2bd, 1.2, 10);
+    airlockLight.position.set(0, AIRLOCK_Y + 3.0, -12.2);
+    scene.add(airlockLight);
+
+    // Pareti dell'Airlock (solide)
+    addBox(0.4, 3.6, 6.0, -3.4, AIRLOCK_Y + 1.8, -12.5, hullMat, true);  // Sinistra
+    addBox(0.4, 3.6, 6.0, 3.4, AIRLOCK_Y + 1.8, -12.5, hullMat, true);   // Destra
+    addBox(7.2, 3.6, 0.4, 0, AIRLOCK_Y + 1.8, -15.5, hullMat, true);     // Fondo
+    // Parete frontale Airlock con varco centrale (x da -1.45 a +1.45)
+    addBox(2.0, 3.6, 0.4, -2.4, AIRLOCK_Y + 1.8, -9.5, hullMat, true);
+    addBox(2.0, 3.6, 0.4, 2.4, AIRLOCK_Y + 1.8, -9.5, hullMat, true);
+    addBox(3.0, 0.9, 0.4, 0, AIRLOCK_Y + 3.15, -9.5, hullMat, false);
+
+    // 4 Carrelli d'atterraggio massicci collegati dallo scafo (y=1.6) fino a terra (y=0)
+    [[-4.4, -14.8], [4.4, -14.8], [-4.4, -9.6], [4.4, -9.6]].forEach(([lx, lz]) => {
+      // Piedone d'appoggio sul terreno
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 0.25, 8), darkMetal);
+      foot.position.set(lx, 0.12, lz);
+      scene.add(foot);
+      // Pistone verticale principale
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 2.6, 8), amberMetal);
+      strut.position.set(lx, 1.3, lz);
+      scene.add(strut);
+      // Puntone diagonale che collega il carrello allo scafo
+      const brace = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 2.1), darkMetal);
+      brace.position.set(lx * 0.72, 1.5, lz);
+      brace.rotation.z = lx < 0 ? 0.52 : -0.52;
+      scene.add(brace);
+      registerCircleCollider(lx, lz, 0.85);
+    });
+
+    // Console interna dell'Airlock per aprire il portellone
+    addBox(1.1, 1.0, 0.9, 2.2, AIRLOCK_Y + 0.5, -10.4, darkMetal, true);
+    const airlockScr = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.85, 0.45),
+      new THREE.MeshBasicMaterial({ map: makeScreenTex(["PORTELLONE", "EXT: 0.94 BAR", "[E] APRI"], "#57d6e6") })
+    );
+    airlockScr.position.set(2.2, AIRLOCK_Y + 1.25, -10.4);
+    airlockScr.rotation.y = -Math.PI / 4;
+    scene.add(airlockScr);
+
+    // Portellone mobile dell'Airlock (si alza quando viene aperto)
+    const hatchDoor = new THREE.Mesh(new THREE.BoxGeometry(2.9, 2.7, 0.24), amberMetal);
+    hatchDoor.position.set(0, AIRLOCK_Y + 1.35, -9.5);
+    scene.add(hatchDoor);
+    // Collider temporaneo del portellone finché è chiuso
+    const hatchCollider = { minX: -1.5, maxX: 1.5, minZ: -9.8, maxZ: -9.2 };
+    SOLID_BOXES.push(hatchCollider);
+
+    // Rampa di sbarco inclinata (da z = -9.5, y = 1.6 fino a z = -3.5, y = 0.0)
+    const rampLength = Math.hypot(6.0, AIRLOCK_Y);
+    const rampAngle = Math.atan2(AIRLOCK_Y, 6.0);
+    const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.22, rampLength), deckMat);
+    rampMesh.position.set(0, AIRLOCK_Y * 0.5 - 0.1, -6.5);
+    rampMesh.rotation.x = rampAngle;
+    scene.add(rampMesh);
+
+    // Parapetti laterali solidi della rampa (impediscono di cadere dai lati)
+    addBox(0.28, 2.6, 6.2, -1.55, 1.3, -6.5, darkMetal, true);
+    addBox(0.28, 2.6, 6.2, 1.55, 1.3, -6.5, darkMetal, true);
+
+    // Portale luminoso ai piedi della rampa (pilastri a terra + traversa superiore)
+    addBox(0.35, 3.2, 0.35, -1.7, 1.6, -3.5, darkMetal, true);
+    addBox(0.35, 3.2, 0.35, 1.7, 1.6, -3.5, darkMetal, true);
+    addBox(3.75, 0.32, 0.35, 0, 3.1, -3.5, amberMetal, false);
+    const rampLight = new THREE.PointLight(0xffaa55, 1.1, 12);
+    rampLight.position.set(0, 2.8, -3.5);
+    scene.add(rampLight);
+
+    // =========================================================================
+    // STRUTTURE & PUNTI DI INTERESSE SU GIOVE (TUTTI ANCORATI E SOLIDI)
+    // =========================================================================
+    // 1. Console Esterna Carrello d'Atterraggio (accanto al carrello destro)
+    addBox(1.2, 1.05, 1.0, 5.8, 0.52, -8.5, darkMetal, true);
+    const strutScr = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 0.5),
+      new THREE.MeshBasicMaterial({ map: makeScreenTex(["CARRELLO", "ASSETTO: +2°", "[E] TARA"], "#e28b3b") })
+    );
+    strutScr.position.set(5.8, 1.32, -8.0);
+    scene.add(strutScr);
+
+    // 2. Fari di segnalazione perimetrali (Nord e Sud)
+    function createPerimeterBeacon(x, z) {
+      const grp = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 0.35, 8), darkMetal);
+      base.position.y = 0.17;
+      grp.add(base);
+
+      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 2.8, 6), amberMetal);
+      mast.position.y = 1.6;
+      grp.add(mast);
+
+      const bulb = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.28, 0),
+        new THREE.MeshBasicMaterial({ color: 0x553311 })
+      );
+      bulb.position.y = 3.15;
+      grp.add(bulb);
+
+      const light = new THREE.PointLight(0xff9b3d, 0, 16);
+      light.position.y = 3.3;
+      grp.add(light);
+
+      grp.position.set(x, 0, z);
+      scene.add(grp);
+      registerCircleCollider(x, z, 0.85);
+      return { grp, bulb, light, active: false };
+    }
+
+    const beaconNorth = createPerimeterBeacon(-15, 2);
+    const beaconSouth = createPerimeterBeacon(15, 18);
+
+    // 3. Giacimento Cristallino Gioviano (Ovest)
+    const crystalGroup = new THREE.Group();
+    const rockBase = new THREE.Mesh(new THREE.DodecahedronGeometry(1.7, 0), rockMat);
+    rockBase.scale.set(1.4, 0.65, 1.2);
+    rockBase.position.y = 0.5;
+    crystalGroup.add(rockBase);
+
+    const crystalMat = new THREE.MeshBasicMaterial({ color: 0x57d6e6 });
+    [
+      [0, 1.3, 0, 0.28, 1.6, 0.1],
+      [-0.6, 1.0, 0.4, 0.22, 1.2, -0.25],
+      [0.65, 1.1, -0.3, 0.24, 1.35, 0.22],
+      [0.15, 0.9, 0.7, 0.18, 0.95, 0.3]
+    ].forEach(([cx, cy, cz, rad, h, tilt]) => {
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 5), crystalMat);
+      spire.position.set(cx, cy, cz);
+      spire.rotation.z = tilt;
+      crystalGroup.add(spire);
+    });
+    const crystalLight = new THREE.PointLight(0x57d6e6, 1.1, 11);
+    crystalLight.position.set(0, 1.8, 0);
+    crystalGroup.add(crystalLight);
+    crystalGroup.position.set(-14, 0, 17);
+    scene.add(crystalGroup);
+    registerCircleCollider(-14, 17, 1.85);
+
+    // 4. Fessura Geotermica / Gas Denso (Est)
+    const ventGroup = new THREE.Group();
+    const craterRim = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.42, 6, 10), rockMat);
+    craterRim.rotation.x = Math.PI / 2;
+    craterRim.position.y = 0.25;
+    ventGroup.add(craterRim);
+    const ventGlow = new THREE.Mesh(
+      new THREE.CircleGeometry(1.15, 10),
+      new THREE.MeshBasicMaterial({ color: 0xe28b3b })
+    );
+    ventGlow.rotation.x = -Math.PI / 2;
+    ventGlow.position.y = 0.12;
+    ventGroup.add(ventGlow);
+    ventGroup.position.set(16, 0, 4);
+    scene.add(ventGroup);
+    registerCircleCollider(16, 4, 1.55);
+
+    // Particelle di vapore dorato dalla fessura geotermica
+    const gasPuffs = [];
+    const puffMat = new THREE.MeshBasicMaterial({ color: 0xffba66, transparent: true, opacity: 0.45 });
+    for (let i = 0; i < 10; i++) {
+      const p = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), puffMat);
+      p.position.set(16 + (Math.random() - 0.5) * 0.9, 0.3 + i * 0.35, 4 + (Math.random() - 0.5) * 0.9);
+      scene.add(p);
+      gasPuffs.push(p);
+    }
+
+    // 5. Torre Ponte Radio di Superficie (Sud-Est)
+    const towerX = 9.5, towerZ = 21.5;
+    addBox(2.2, 0.3, 2.2, towerX, 0.15, towerZ, darkMetal, true);
+    [[-0.75, -0.75], [0.75, -0.75], [-0.75, 0.75], [0.75, 0.75]].forEach(([ox, oz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 4.4, 6), amberMetal);
+      leg.position.set(towerX + ox, 2.2, towerZ + oz);
+      scene.add(leg);
+    });
+    const dishHead = new THREE.Group();
+    const dishCone = new THREE.Mesh(new THREE.ConeGeometry(1.15, 0.65, 10, 1, true), hullMat);
+    dishCone.rotation.x = Math.PI * 0.72;
+    dishHead.add(dishCone);
+    dishHead.position.set(towerX, 4.6, towerZ);
+    scene.add(dishHead);
+
+    addBox(1.2, 1.0, 0.9, towerX - 2.1, 0.5, towerZ, darkMetal, true);
+    const dishScr = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 0.48),
+      new THREE.MeshBasicMaterial({ map: makeScreenTex(["ORBITA LINK", "SEGNALE: 48%", "[E] ALLINEA"], "#4cd98b") })
+    );
+    dishScr.position.set(towerX - 2.1, 1.28, towerZ - 0.46);
+    dishScr.rotation.y = Math.PI;
+    scene.add(dishScr);
+
+    // 6. Campo Base Portatile (Centro-Ovest: casse, tavolo rilievi, radio FM, faro treppiede)
+    const campX = -5.5, campZ = 10.5;
+    addBox(1.4, 0.85, 1.0, campX, 0.42, campZ, new THREE.MeshLambertMaterial({ color: 0x3b443b }), true);
+    addBox(1.2, 0.9, 0.9, campX - 1.5, 0.45, campZ + 0.3, darkMetal, true);
+    const campScr = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.9, 0.36),
+      new THREE.MeshBasicMaterial({ map: makeScreenTex(["CAMPO ALFA", "SUPPLY / 84"], "#e28b3b") })
+    );
+    campScr.position.set(campX - 1.5, 1.05, campZ - 0.16);
+    campScr.rotation.y = Math.PI;
+    scene.add(campScr);
+
+    // Radio da campo Synthwave 2011 FM
+    addBox(0.5, 0.44, 0.85, campX + 0.2, 1.06, campZ, new THREE.MeshLambertMaterial({ color: 0x3b4d63 }), false);
+    addBox(0.1, 0.2, 0.55, campX + 0.46, 1.08, campZ, new THREE.MeshBasicMaterial({ color: 0x4cd98b }), false);
+
+    // Faro treppiede del campo base (3 gambe ancorate a terra)
+    const tripX = -3.4, tripZ = 11.8;
+    const tripPole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.7, 6), darkMetal);
+    tripPole.position.set(tripX, 1.35, tripZ);
+    scene.add(tripPole);
+    const tripLamp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.24), new THREE.MeshBasicMaterial({ color: 0xfff0cc }));
+    tripLamp.position.set(tripX, 2.75, tripZ);
+    scene.add(tripLamp);
+    const campLight = new THREE.PointLight(0xffe4b5, 1.25, 16);
+    campLight.position.set(tripX, 2.7, tripZ);
+    scene.add(campLight);
+    registerCircleCollider(tripX, tripZ, 0.45);
+
+    // Rocce decorative spigolose stile PS1 con collider solidi
+    [
+      [-10, 6, 1.2], [11, 10, 1.4], [-18, 11, 1.5], [18, 12, 1.3],
+      [-7, 21, 1.4], [3, 22, 1.2], [10, -3, 1.3], [-11, -4, 1.2]
+    ].forEach(([rx, rz, rad]) => {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 0), rockMat);
+      rock.scale.set(1.2, 0.78, 1.1);
+      rock.position.set(rx, rad * 0.45, rz);
+      rock.rotation.y = rx * 0.7;
+      scene.add(rock);
+      registerCircleCollider(rx, rz, rad * 1.05);
+    });
+
+    /* =========================================================================
+       5. I 5 ASTRONAUTI PS1 LOW-POLY CON TUTE NASA (CON COLLIDER SOLIDO)
+    ========================================================================= */
+    function createPS1Astronaut(opts) {
+      const g = new THREE.Group();
+
+      const suitMat = new THREE.MeshLambertMaterial({
+        map: makeNasaSuitTexture(opts.suitTint, opts.stripeColor),
+        flatShading: true
+      });
+      const limbMat = new THREE.MeshLambertMaterial({ color: opts.suitTint, flatShading: true });
+      const bootMat = new THREE.MeshLambertMaterial({ color: 0x1d1f24, flatShading: true });
+      const faceMat = new THREE.MeshLambertMaterial({
+        map: makePS1FaceTexture(opts.skinBase, opts.skinShade, opts.sunglasses, opts.beard),
+        flatShading: true
+      });
+
+      [-0.14, 0.14].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.74, 7), limbMat);
+        leg.position.set(lx, 0.42, 0);
+        g.add(leg);
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.28), bootMat);
+        boot.position.set(lx, 0.07, 0.04);
+        g.add(boot);
+      });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.23, 0.72, 8), suitMat);
+      torso.position.y = 1.13;
+      torso.rotation.y = Math.PI / 2;
+      g.add(torso);
+
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 0.18), limbMat);
+      pack.position.set(0, 1.18, -0.24);
+      g.add(pack);
+
+      [-0.31, 0.31].forEach(ax => {
+        const shoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13, 0), limbMat);
+        shoulder.position.set(ax, 1.4, 0);
+        g.add(shoulder);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.54, 7), limbMat);
+        arm.position.set(ax * 1.04, 1.11, 0.03);
+        arm.rotation.x = -0.12;
+        g.add(arm);
+        const glove = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.13, 0.14), bootMat);
+        glove.position.set(ax * 1.04, 0.81, 0.06);
+        g.add(glove);
+      });
+
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 5, 10), bootMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = 1.49;
+      g.add(collar);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 1.69;
+
+      const headMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.34, 8), faceMat);
+      headMesh.rotation.y = Math.PI / 2;
+      headGroup.add(headMesh);
+
+      const nose = new THREE.Mesh(
+        new THREE.ConeGeometry(0.045, 0.11, 4),
+        new THREE.MeshLambertMaterial({ color: opts.skinBase, flatShading: true })
+      );
+      nose.rotation.x = Math.PI / 2;
+      nose.position.set(0, -0.01, 0.17);
+      headGroup.add(nose);
+
+      const hatMat = new THREE.MeshLambertMaterial({ color: opts.hatColor, flatShading: true });
+      if (opts.headgear === "hat") {
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.15, 7), hatMat);
+        crown.position.y = 0.2;
+        headGroup.add(crown);
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.03, 9), hatMat);
+        brim.position.y = 0.13;
+        headGroup.add(brim);
+      } else if (opts.headgear === "afro") {
+        const hair = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 1), hatMat);
+        hair.position.set(0, 0.12, -0.02);
+        hair.scale.set(1.12, 0.92, 1.08);
+        headGroup.add(hair);
+      } else if (opts.headgear === "beanie") {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.185, 7, 5, 0, Math.PI * 2, 0, Math.PI * 0.6), hatMat);
+        cap.position.y = 0.08;
+        headGroup.add(cap);
+      } else {
+        const hair = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.34), hatMat);
+        hair.position.set(0, 0.16, -0.01);
+        headGroup.add(hair);
+      }
+
+      g.add(headGroup);
+      const baseY = opts.y || 0;
+      g.position.set(opts.x, baseY, opts.z);
+      scene.add(g);
+
+      const col = { x: opts.x, z: opts.z, r: 0.45 };
+      SOLID_CIRCLES.push(col);
+
+      return { group: g, torso, headGroup, id: opts.id, name: opts.name, x: opts.x, y: baseY, z: opts.z, col };
+    }
+
+    const npcDiego = createPS1Astronaut({
+      id: "talk_diego",
+      name: "Diego 'Turbo' Morales",
+      x: -1.7, y: AIRLOCK_Y, z: -11.2,
+      suitTint: "#cfc7ba",
+      stripeColor: "#d45d3a",
+      skinBase: "#9c6d4e",
+      skinShade: "#6e4830",
+      sunglasses: true,
+      beard: false,
+      headgear: "hat",
+      hatColor: "#3b2318"
+    });
+
+    const npcViktor = createPS1Astronaut({
+      id: "talk_viktor",
+      name: "Viktor 'Tank' Kovacs",
+      x: -2.8, y: 0, z: -1.2,
+      suitTint: "#c7c2b8",
+      stripeColor: "#48d6e8",
+      skinBase: "#6b4936",
+      skinShade: "#472f22",
+      sunglasses: false,
+      beard: false,
+      headgear: "afro",
+      hatColor: "#141212"
+    });
+
+    const npcElena = createPS1Astronaut({
+      id: "talk_elena",
+      name: "Elena 'Spark' Rostova",
+      x: 4.5, y: 0, z: -7.2,
+      suitTint: "#d4cec4",
+      stripeColor: "#e28b3b",
+      skinBase: "#b5896b",
+      skinShade: "#855d44",
+      sunglasses: true,
+      beard: false,
+      headgear: "beanie",
+      hatColor: "#263242"
+    });
+
+    const npcSara = createPS1Astronaut({
+      id: "talk_sara",
+      name: "Sara 'Doc' Lin",
+      x: -6.4, y: 0, z: 12.6,
+      suitTint: "#c9c5bc",
+      stripeColor: "#4cd98b",
+      skinBase: "#ad8263",
+      skinShade: "#7d583e",
+      sunglasses: false,
+      beard: false,
+      headgear: "hair",
+      hatColor: "#1a1818"
+    });
+
+    const npcMatteo = createPS1Astronaut({
+      id: "talk_matteo",
+      name: "Matteo 'Rookie' Bellini",
+      x: 6.4, y: 0, z: 19.8,
+      suitTint: "#d2cdc2",
+      stripeColor: "#3b7dd4",
+      skinBase: "#c79b7b",
+      skinShade: "#946c50",
+      sunglasses: true,
+      beard: true,
+      headgear: "beanie",
+      hatColor: "#1e2a38"
+    });
+
+    const allNPCs = [npcDiego, npcViktor, npcElena, npcSara, npcMatteo];
+
+    const marker = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.18, 0),
+      new THREE.MeshBasicMaterial({ color: 0xe28b3b })
+    );
+    scene.add(marker);
+
+    /* =========================================================================
+       6. ALTEZZA PAVIMENTO (AIRLOCK -> RAMPA -> SUPERFICIE) & COLLISIONI
+    ========================================================================= */
+    function getFloorHeight(x, z) {
+      if (z <= -9.5) return AIRLOCK_Y;
+      if (z < -3.5 && Math.abs(x) <= 1.55) {
+        return AIRLOCK_Y * ((-3.5 - z) / 6.0);
+      }
+      return 0;
+    }
+
+    const PLAYER_RADIUS = 0.42;
+
+    function resolvePlayerCollisions(x, z) {
+      let px = x;
+      let pz = z;
+
+      for (let pass = 0; pass < 2; pass++) {
+        for (const box of SOLID_BOXES) {
+          const closestX = Math.max(box.minX, Math.min(px, box.maxX));
+          const closestZ = Math.max(box.minZ, Math.min(pz, box.maxZ));
+          const dx = px - closestX;
+          const dz = pz - closestZ;
+          const distSq = dx * dx + dz * dz;
+
+          if (distSq < PLAYER_RADIUS * PLAYER_RADIUS) {
+            const dist = Math.sqrt(distSq);
+            if (dist > 0.0001) {
+              const overlap = PLAYER_RADIUS - dist;
+              px += (dx / dist) * overlap;
+              pz += (dz / dist) * overlap;
+            } else {
+              px += PLAYER_RADIUS;
+            }
+          }
+        }
+
+        for (const c of SOLID_CIRCLES) {
+          const dx = px - c.x;
+          const dz = pz - c.z;
+          const minDist = PLAYER_RADIUS + c.r;
+          const distSq = dx * dx + dz * dz;
+          if (distSq < minDist * minDist) {
+            const dist = Math.sqrt(distSq) || 0.001;
+            const overlap = minDist - dist;
+            px += (dx / dist) * overlap;
+            pz += (dz / dist) * overlap;
+          }
+        }
+      }
+
+      return { x: px, z: pz };
+    }
+
+    function getZoneName(x, z) {
+      if (z <= -9.5) return "CAMERA DI EQUILIBRIO (AIRLOCK)";
+      if (z < -3.5) return "RAMPA DI SBARCO — USV-11 ORIONE";
+      if (x < -10 && z > 12) return "GIACIMENTO CRISTALLINO OVEST";
+      if (x > 11 && z < 9) return "FESSURA GEOTERMICA EST";
+      if (x > 4 && z > 16) return "TORRE PONTE RADIO SUD-EST";
+      if (x < -2 && z > 7 && z < 15) return "CAMPO BASE PORTATILE ALFA";
+      return "ALTOPIANO GIOVIANO — SETTORE ALFA";
+    }
+
+    /* =========================================================================
+       7. FASI DEL CAPITOLO (~10 MINUTI CHILL, NESSUNA KEI)
+    ========================================================================= */
+    const STEPS = [
+      {
+        id: "talk_diego_airlock",
+        phase: "FASE 1 / 4 — SBARCO SU GIOVE",
+        objective: "Parla con Diego nella Camera di Equilibrio prima di uscire",
+        target: { x: -1.7, z: -11.2, y: AIRLOCK_Y + 2.35 },
+        env: "AIRLOCK — PRESSIONE PARIFICATA"
+      },
+      {
+        id: "open_hatch",
+        phase: "FASE 1 / 4 — SBARCO SU GIOVE",
+        objective: "Apri il portellone esterno dalla console dell'Airlock",
+        target: { x: 2.2, z: -10.4, y: AIRLOCK_Y + 1.85 },
+        env: "PORTELLONE PRONTO ALL'APERTURA"
+      },
+      {
+        id: "talk_viktor_surface",
+        phase: "FASE 1 / 4 — PRIMO PASSO SU GIOVE",
+        objective: "Scendi la rampa e parla con Viktor sul suolo di Giove",
+        target: { x: -2.8, z: -1.2, y: 2.35 },
+        env: "SUPERFICIE — GRAVITÀ COMPENSATA"
+      },
+      {
+        id: "beacon_north",
+        phase: "FASE 2 / 4 — MESSA IN SICUREZZA PERIMETRO",
+        objective: "Attiva il Faro di Segnalazione Nord (ovest della rampa)",
+        target: { x: -15, z: 2, y: 3.55 },
+        env: "DELIMITAZIONE CAMPO ALFA"
+      },
+      {
+        id: "beacon_south",
+        phase: "FASE 2 / 4 — MESSA IN SICUREZZA PERIMETRO",
+        objective: "Attiva il Faro di Segnalazione Sud (verso la cresta est)",
+        target: { x: 15, z: 18, y: 3.55 },
+        env: "DELIMITAZIONE CAMPO ALFA"
+      },
+      {
+        id: "talk_elena_struts",
+        phase: "FASE 2 / 4 — CONTROLLO NAVICELLA",
+        objective: "Raggiungi Elena accanto ai carrelli d'atterraggio della Orione",
+        target: { x: 4.5, z: -7.2, y: 2.35 },
+        env: "ISPEZIONE ASSETTO SCAFO"
+      },
+      {
+        id: "calibrate_struts",
+        phase: "FASE 2 / 4 — CONTROLLO NAVICELLA",
+        objective: "Livella i pistoni idraulici sulla Console Esterna Carrello",
+        target: { x: 5.8, z: -8.5, y: 1.85 },
+        env: "TARATURA IDRAULICA CARRELLI"
+      },
+      {
+        id: "talk_sara_camp",
+        phase: "FASE 3 / 4 — RILIEVI & CAMPIONAMENTO",
+        objective: "Vai al Campo Base e parla con Sara dei rilievi ambientali",
+        target: { x: -6.4, z: 12.6, y: 2.35 },
+        env: "ANALISI ATMOSFERICA GIOVIANA"
+      },
+      {
+        id: "scan_crystals",
+        phase: "FASE 3 / 4 — RILIEVI & CAMPIONAMENTO",
+        objective: "Scansiona il Giacimento Cristallino a sud-ovest del campo",
+        target: { x: -14, z: 17, y: 2.4 },
+        env: "CAMPIONAMENTO MINERALE"
+      },
+      {
+        id: "scan_vent",
+        phase: "FASE 3 / 4 — RILIEVI & CAMPIONAMENTO",
+        objective: "Analizza la Fessura Geotermica sul lato est del settore",
+        target: { x: 16, z: 4, y: 1.6 },
+        env: "SPETTROMETRIA GAS DENSI"
+      },
+      {
+        id: "talk_matteo_relay",
+        phase: "FASE 4 / 4 — PONTE RADIO & CHIUSURA",
+        objective: "Porta i dati a Matteo presso la Torre Radio a sud-est",
+        target: { x: 6.4, z: 19.8, y: 2.35 },
+        env: "PREPARAZIONE LINK ORBITALE"
+      },
+      {
+        id: "align_dish",
+        phase: "FASE 4 / 4 — PONTE RADIO & CHIUSURA",
+        objective: "Allinea l'Antenna Direzionale sul terminale della torre",
+        target: { x: 7.4, z: 21.5, y: 1.85 },
+        env: "TRASMISSIONE TELEMETRIA"
+      },
+      {
+        id: "debrief_camp",
+        phase: "FASE 4 / 4 — CAMPO ALFA OPERATIVO",
+        objective: "Torna da Diego al Campo Base per chiudere il turno",
+        target: { x: -4.2, z: 9.2, y: 2.35 },
+        env: "SETTORE ALFA — TUTTO NOMINALE"
+      }
+    ];
+
+    let currentStepIdx = 0;
+    let hatchOpening = false;
+    let hatchOpenAmount = 0;
+    let dishAligned = false;
+
+    const hudPhase = document.getElementById("hud-phase");
+    const hudObjective = document.getElementById("hud-objective");
+    const hudEnv = document.getElementById("hud-env");
+    const hudRep = document.getElementById("hud-rep");
+    const hudRoom = document.getElementById("hud-room");
+    const toastMsg = document.getElementById("toast-msg");
+    let toastTimer = null;
+
+    // Riquadro in basso a destra: SOLO per identificare/esaminare oggetti
+    function showObjectToast(text) {
+      toastMsg.textContent = text;
+      toastMsg.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastMsg.classList.remove("show"), 3600);
+    }
+
+    function updateStepUI() {
+      const s = STEPS[currentStepIdx];
+      if (!s) return;
+      hudPhase.textContent = s.phase;
+      hudObjective.textContent = s.objective;
+      hudEnv.textContent = s.env;
+      hudRep.textContent = sessionRep;
+      marker.position.set(s.target.x, s.target.y, s.target.z);
+
+      // Quando si arriva all'ultimo step, Diego si sposta al Campo Base per il debriefing
+      if (s.id === "debrief_camp") {
+        npcDiego.x = -4.2;
+        npcDiego.y = 0;
+        npcDiego.z = 9.2;
+        npcDiego.group.position.set(-4.2, 0, 9.2);
+        npcDiego.col.x = -4.2;
+        npcDiego.col.z = 9.2;
+      }
+    }
+
+    function advanceStep() {
+      currentStepIdx++;
+      playTone(540, 0.12, "triangle", 0.05, 760);
+      if (currentStepIdx >= STEPS.length) {
+        finishChapter2();
+      } else {
+        updateStepUI();
+      }
+    }
+
+    /* =========================================================================
+       8. MOTORE DIALOGHI (MACCHINA DA SCRIVERE + 3 OPZIONI DI RISPOSTA)
+    ========================================================================= */
+    const dlgBox = document.getElementById("dialogue-box");
+    const dlgSpeaker = document.getElementById("dlg-speaker");
+    const dlgText = document.getElementById("dlg-text");
+    const dlgChoices = document.getElementById("dlg-choices");
+    const dlgHint = document.getElementById("dlg-hint");
+    const btnDlgNext = document.getElementById("btn-dlg-next");
+
+    let activeDialogue = null;
+    let dlgIndex = 0;
+    let dlgOnComplete = null;
+    let typingTimer = null;
+    let isTyping = false;
+    let fullLineText = "";
+
+    function startDialogue(lines, onComplete) {
+      state = "dialogue";
+      if (document.pointerLockElement) document.exitPointerLock();
+      activeDialogue = lines;
+      dlgIndex = 0;
+      dlgOnComplete = onComplete;
+      dlgBox.classList.add("show");
+      renderDialogueLine();
+    }
+
+    function finishTypingImmediately() {
+      clearInterval(typingTimer);
+      isTyping = false;
+      dlgText.textContent = fullLineText;
+      revealChoicesOrNext();
+    }
+
+    function revealChoicesOrNext() {
+      const line = activeDialogue[dlgIndex];
+      if (line && line.choices) {
+        btnDlgNext.style.display = "none";
+        dlgHint.textContent = "[1-3 / CLICK] SCEGLI RISPOSTA";
+        dlgChoices.style.display = "flex";
+        dlgChoices.innerHTML = "";
+
+        line.choices.forEach((ch, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "dlg-choice" + (idx === 0 ? " selected" : "");
+          btn.type = "button";
+          btn.textContent = ch.label;
+          btn.addEventListener("mouseenter", () => {
+            document.querySelectorAll(".dlg-choice").forEach(el => el.classList.remove("selected"));
+            btn.classList.add("selected");
+          });
+          btn.addEventListener("click", () => pickChoice(idx));
+          dlgChoices.appendChild(btn);
+        });
+      } else {
+        dlgChoices.style.display = "none";
+        btnDlgNext.style.display = "inline-block";
+        dlgHint.textContent = "[SPAZIO / CLICK]";
+      }
+    }
+
+    function pickChoice(idx) {
+      const line = activeDialogue[dlgIndex];
+      if (!line || !line.choices || !line.choices[idx]) return;
+      const ch = line.choices[idx];
+      playTone(460, 0.08, "triangle", 0.04);
+
+      if (ch.rep) {
+        sessionRep += ch.rep;
+        hudRep.textContent = sessionRep;
+      }
+      if (ch.choiceKey) sessionChoices[ch.choiceKey] = ch.choiceVal;
+      if (ch.reply) {
+        activeDialogue.splice(dlgIndex + 1, 0, ch.reply);
+      }
+
+      dlgIndex++;
+      if (dlgIndex < activeDialogue.length) {
+        renderDialogueLine();
+      } else {
+        closeDialogue();
+      }
+    }
+
+    function renderDialogueLine() {
+      clearInterval(typingTimer);
+      const line = activeDialogue[dlgIndex];
+      dlgSpeaker.textContent = line.speaker.endsWith(":") ? line.speaker : line.speaker + ":";
+      fullLineText = line.text;
+      dlgText.textContent = "";
+      dlgChoices.style.display = "none";
+      btnDlgNext.style.display = "none";
+      dlgHint.textContent = "[CLICK / SPAZIO PER COMPLETARE]";
+      isTyping = true;
+
+      let charPos = 0;
+      typingTimer = setInterval(() => {
+        charPos++;
+        dlgText.textContent = fullLineText.slice(0, charPos);
+        if (charPos % 2 === 0) playTypeTick();
+        if (charPos >= fullLineText.length) {
+          finishTypingImmediately();
+        }
+      }, 24);
+    }
+
+    function handleDialogueAdvance() {
+      if (state !== "dialogue") return;
+      if (isTyping) {
+        finishTypingImmediately();
+        return;
+      }
+      const line = activeDialogue[dlgIndex];
+      if (line && line.choices) return;
+      dlgIndex++;
+      if (dlgIndex < activeDialogue.length) {
+        renderDialogueLine();
+      } else {
+        closeDialogue();
+      }
+    }
+
+    function closeDialogue() {
+      clearInterval(typingTimer);
+      isTyping = false;
+      dlgBox.classList.remove("show");
+      const cb = dlgOnComplete;
+      activeDialogue = null;
+      dlgOnComplete = null;
+      state = "playing";
+      if (cb) cb();
+      if (state === "playing") requestLock();
+    }
+
+    btnDlgNext.addEventListener("click", handleDialogueAdvance);
+    dlgText.addEventListener("click", handleDialogueAdvance);
+
+    /* =========================================================================
+       9. INTERAZIONI: ASTRONAUTI (SEMPRE MACCHINA DA SCRIVERE) + OGGETTI (TOAST)
+    ========================================================================= */
+    function getDynamicInteractables() {
+      return [
+        // Astronauti (aprono sempre dialogo macchina da scrivere + 3 scelte)
+        { id: "talk_diego",       x: npcDiego.x,  z: npcDiego.z,  r: 2.5, label: "Parla con Diego" },
+        { id: "talk_viktor",      x: npcViktor.x, z: npcViktor.z, r: 2.5, label: "Parla con Viktor" },
+        { id: "talk_elena",       x: npcElena.x,  z: npcElena.z,  r: 2.5, label: "Parla con Elena" },
+        { id: "talk_sara",        x: npcSara.x,   z: npcSara.z,   r: 2.5, label: "Parla con Sara" },
+        { id: "talk_matteo",      x: npcMatteo.x, z: npcMatteo.z, r: 2.5, label: "Parla con Matteo" },
+
+        // Console e postazioni operative
+        { id: "open_hatch",       x: 2.2,  z: -10.4, r: 2.3, label: "Console Portellone Airlock" },
+        { id: "beacon_north",     x: -15,  z: 2,     r: 2.5, label: "Faro di Segnalazione Nord" },
+        { id: "beacon_south",     x: 15,   z: 18,    r: 2.5, label: "Faro di Segnalazione Sud" },
+        { id: "calibrate_struts", x: 5.8,  z: -8.5,  r: 2.4, label: "Console Esterna Carrello" },
+        { id: "scan_crystals",    x: -14,  z: 17,    r: 2.8, label: "Giacimento Cristallino" },
+        { id: "scan_vent",        x: 16,   z: 4,     r: 2.7, label: "Fessura Geotermica" },
+        { id: "align_dish",       x: 7.4,  z: 21.5,  r: 2.4, label: "Terminale Torre Radio" },
+        { id: "radio",            x: -5.3, z: 10.5,  r: 2.3, label: "Radio da Campo FM" },
+
+        // Oggetti descrittivi (riquadro in basso a destra)
+        { id: "obj_supply",       x: -7.0, z: 10.8,  r: 2.3, label: "Esamina Casse Campo Alfa" },
+        { id: "obj_lander_leg",   x: -4.4, z: -9.6,  r: 2.4, label: "Esamina Carrello d'Atterraggio" },
+        { id: "obj_horizon",      x: 0,    z: 26.2,  r: 3.0, label: "Osserva Orizzonte Gioviano" }
+      ];
+    }
+
+    function getNearbyInteractable() {
+      let best = null;
+      let bestDist = Infinity;
+      for (const it of getDynamicInteractables()) {
+        const d = Math.hypot(playerX - it.x, playerZ - it.z);
+        if (d < it.r && d < bestDist) {
+          bestDist = d;
+          best = it;
+        }
+      }
+      return best;
+    }
+
+    // Chiacchierate libere a macchina da scrivere + 3 scelte con ogni astronauta
+    function openFreeAstronautChat(npcId) {
+      if (npcId === "talk_diego") {
+        startDialogue([
+          {
+            speaker: "Diego 'Turbo' Morales",
+            text: "Atterraggio da manuale su un gigante gassoso, Capo. Non male per una nave progettata nel 2009, vero?",
+            choices: [
+              {
+                label: "Sei stato chirurgico, non abbiamo sentito nemmeno un urto.",
+                rep: 10,
+                reply: { speaker: "Diego 'Turbo' Morales", text: "Merito anche tuo che hai tenuto d'occhio l'assetto in orbita!" }
+              },
+              {
+                label: "Hai dato un'occhiata al cielo arancione qui fuori?",
+                rep: 5,
+                reply: { speaker: "Diego 'Turbo' Morales", text: "Sembra di stare dentro un dipinto a olio gigante. Mai visto niente di simile." }
+              },
+              {
+                label: "Restiamo concentrati finché il campo non è al sicuro.",
+                rep: 5,
+                reply: { speaker: "Diego 'Turbo' Morales", text: "Ricevuto Capo, procedo con le verifiche di routine." }
+              }
+            ]
+          }
+        ], null);
+        return;
+      }
+
+      if (npcId === "talk_viktor") {
+        startDialogue([
+          {
+            speaker: "Viktor 'Tank' Kovacs",
+            text: "Questo terreno sembra roccia lavica mischiata a metallo compresso. Fa strano sentirlo scricchiolare sotto gli scarponi NASA.",
+            choices: [
+              {
+                label: "Almeno abbiamo qualcosa di solido sotto i piedi.",
+                rep: 5,
+                reply: { speaker: "Viktor 'Tank' Kovacs", text: "Già, dopo giorni a fluttuare nei corridoi è una sensazione fantastica." }
+              },
+              {
+                label: "Hai notato qualcosa di strano nei dintorni?",
+                rep: 5,
+                reply: { speaker: "Viktor 'Tank' Kovacs", text: "Solo quei cristalli azzurri laggiù a ovest e qualche sbuffo caldo a est. Posto tranquillo." }
+              },
+              {
+                label: "Ottima guardia ai piedi della rampa, Viktor.",
+                rep: 10,
+                reply: { speaker: "Viktor 'Tank' Kovacs", text: "Sempre vigile, Capo. Nessuno entra o esce senza che io lo sappia." }
+              }
+            ]
+          }
+        ], null);
+        return;
+      }
+
+      if (npcId === "talk_elena") {
+        startDialogue([
+          {
+            speaker: "Elena 'Spark' Rostova",
+            text: "I propulsori si stanno raffreddando bene nonostante l'aria densa di Giove. Vuoi dare un'occhiata alla telemetria?",
+            choices: [
+              {
+                label: "Hai fatto un miracolo a tenere insieme tutto durante la discesa.",
+                rep: 10,
+                reply: { speaker: "Elena 'Spark' Rostova", text: "Diciamo che ho dovuto urlare un paio di volte contro le valvole, ma ha funzionato." }
+              },
+              {
+                label: "Quanto carburante ci resta per risalire in orbita?",
+                rep: 5,
+                reply: { speaker: "Elena 'Spark' Rostova", text: "Abbastanza per tornare alla stazione orbitale con un margine del 22%." }
+              },
+              {
+                label: "Perfetto, continua così Elena.",
+                rep: 5,
+                reply: { speaker: "Elena 'Spark' Rostova", text: "Ricevuto Capo, resto vicino ai carrelli a controllare la pressione." }
+              }
+            ]
+          }
+        ], null);
+        return;
+      }
+
+      if (npcId === "talk_sara") {
+        startDialogue([
+          {
+            speaker: "Sara 'Doc' Lin",
+            text: "I dati che stiamo raccogliendo qui riscriveranno metà dei libri di planetologia della NASA. È incredibile essere qui.",
+            choices: [
+              {
+                label: "C'è qualche rischio per le nostre tute?",
+                rep: 5,
+                reply: { speaker: "Sara 'Doc' Lin", text: "Negativo, la schermatura regge alla grande. Possiamo lavorare con calma." }
+              },
+              {
+                label: "Hai messo tu la radio sul tavolo del campo?",
+                rep: 5,
+                reply: { speaker: "Sara 'Doc' Lin", text: "Sì, trasmette sulla frequenza locale delle tute. Accendila pure quando vuoi!" }
+              },
+              {
+                label: "Continua con le analisi, Sara. Ottimo lavoro.",
+                rep: 10,
+                reply: { speaker: "Sara 'Doc' Lin", text: "Grazie Capo, sto registrando ogni singolo spettro." }
+              }
+            ]
+          }
+        ], null);
+        return;
+      }
+
+      if (npcId === "talk_matteo") {
+        startDialogue([
+          {
+            speaker: "Matteo 'Rookie' Bellini",
+            text: "Ho appena scattato tre foto con la fotocamera da polso per farle vedere a mio fratello quando torniamo a casa. Non ci crederà mai!",
+            choices: [
+              {
+                label: "Fanne una anche davanti alla Orione prima di ripartire.",
+                rep: 10,
+                reply: { speaker: "Matteo 'Rookie' Bellini", text: "Contaci Capo! Sarà la foto migliore della missione." }
+              },
+              {
+                label: "Come regge il segnale verso l'orbita?",
+                rep: 5,
+                reply: { speaker: "Matteo 'Rookie' Bellini", text: "Pulito e costante, le tempeste alte non disturbano la banda Ka." }
+              },
+              {
+                label: "Bravo Matteo, tieni d'occhio la torre radio.",
+                rep: 5,
+                reply: { speaker: "Matteo 'Rookie' Bellini", text: "Subito Capo, resto qui alla postazione." }
+              }
+            ]
+          }
+        ], null);
+      }
+    }
+
+    function handleInteract(it) {
+      const stepId = STEPS[currentStepIdx]?.id;
+
+      // 1. OGGETTI DESCRITTIVI -> RIQUADRO VERDE IN BASSO A DESTRA
+      if (it.id === "radio") {
+        toggleRadio();
+        return;
+      }
+      if (it.id === "obj_supply") {
+        showObjectToast("Casse Campo Alfa [SUPPLY / 84]: Razioni, batterie ausiliarie e kit campioni.");
+        return;
+      }
+      if (it.id === "obj_lander_leg") {
+        showObjectToast("Carrello d'atterraggio USV-11: piedone idraulico ancorato al basalto gioviano.");
+        return;
+      }
+      if (it.id === "obj_horizon") {
+        showObjectToast("Orizzonte di Giove: fasce nuvolose ambrate e lampi silenziosi ad alta quota.");
+        return;
+      }
+
+      // 2. FASE 1: DIEGO NELL'AIRLOCK -> APRI PORTELLONE -> VIKTOR AI PIEDI DELLA RAMPA
+      if (it.id === "talk_diego") {
+        if (stepId === "talk_diego_airlock") {
+          startDialogue([
+            {
+              speaker: "Diego 'Turbo' Morales",
+              text: "Siamo fermi e stabili su Giove, Capo. I sensori esterni dicono che il terreno regge il peso della Orione. Pronto a mettere i piedi fuori?",
+              choices: [
+                {
+                  label: "Apriamo quel portellone, voglio vedere Giove dal vivo.",
+                  rep: 15,
+                  choiceKey: "cap2_first_step",
+                  choiceVal: "entusiasta",
+                  reply: { speaker: "Diego 'Turbo' Morales", text: "Così si parla! Attiva la console del portellone qui a destra e scendi la rampa." }
+                },
+                {
+                  label: "Controlla un'ultima volta la tenuta delle tute NASA.",
+                  rep: 10,
+                  choiceKey: "cap2_first_step",
+                  choiceVal: "prudente",
+                  reply: { speaker: "Diego 'Turbo' Morales", text: "Tutte verdi al 100%. Premi il comando sulla console qui accanto per aprire il portellone." }
+                },
+                {
+                  label: "Speriamo solo che non ci sia vento forte fuori.",
+                  rep: 10,
+                  choiceKey: "cap2_first_step",
+                  choiceVal: "ironico",
+                  reply: { speaker: "Diego 'Turbo' Morales", text: "Ahah, qui nell'altopiano è calma piatta! Apri il portellone dalla console a destra." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else if (stepId === "debrief_camp") {
+          startDialogue([
+            {
+              speaker: "Diego 'Turbo' Morales",
+              text: "Ottimo lavoro oggi, Capo. Fari attivi, campioni al sicuro e ponte radio agganciato. Tutta la squadra ha dato il massimo.",
+              choices: [
+                {
+                  label: "È solo l'inizio. Prepariamoci per la prossima zona.",
+                  rep: 25,
+                  reply: { speaker: "Diego 'Turbo' Morales", text: "Ricevuto Capo. Riposiamoci un attimo al Campo Alfa prima di proseguire." }
+                },
+                {
+                  label: "Fiero di questo equipaggio. Chiudiamo il turno.",
+                  rep: 20,
+                  reply: { speaker: "Diego 'Turbo' Morales", text: "Ci voleva proprio una giornata così liscia su Giove. Ottimo lavoro a tutti!" }
+                },
+                {
+                  label: "Teniamo comunque gli occhi aperti stanotte.",
+                  rep: 20,
+                  reply: { speaker: "Diego 'Turbo' Morales", text: "Sempre, Capo. I sensori perimetrali vegliano sul campo." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          openFreeAstronautChat("talk_diego");
+        }
+        return;
+      }
+
+      if (it.id === "open_hatch") {
+        if (stepId === "open_hatch") {
+          hatchOpening = true;
+          playAirlockSound();
+          // Rimuovi il collider del portellone così puoi scendere la rampa
+          const idx = SOLID_BOXES.indexOf(hatchCollider);
+          if (idx !== -1) SOLID_BOXES.splice(idx, 1);
+
+          startDialogue([
+            {
+              speaker: "Sistema Airlock — USV-11",
+              text: "[DEPRESSURIZZAZIONE COMPLETATA] Portellone esterno sbloccato. Rampa di sbarco estesa sul Settore Alfa.",
+              choices: [
+                {
+                  label: "Scendi lungo la rampa e raggiungi Viktor.",
+                  rep: 10,
+                  reply: { speaker: "Interfono — Viktor", text: "Ti aspetto qui ai piedi della rampa, Capo! Devi vedere questo panorama." }
+                },
+                {
+                  label: "Fai un respiro profondo prima di uscire.",
+                  rep: 10,
+                  reply: { speaker: "Interfono — Viktor", text: "Vieni pure giù dalla rampa, il suolo è solido come il cemento!" }
+                },
+                {
+                  label: "Avanza con passo deciso fuori dalla nave.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Viktor", text: "Eccoti finalmente! Ti aspetto qui in fondo alla rampa." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showObjectToast("Console Airlock: portellone esterno aperto e bloccato in sicurezza.");
+        }
+        return;
+      }
+
+      if (it.id === "talk_viktor") {
+        if (stepId === "talk_viktor_surface") {
+          startDialogue([
+            {
+              speaker: "Viktor 'Tank' Kovacs",
+              text: "Benvenuto su Giove, Capo! Guarda quelle nubi arancioni sopra di noi. Per prima cosa dobbiamo delimitare il campo accendendo i due fari perimetrali.",
+              choices: [
+                {
+                  label: "Parto subito dal faro Nord a ovest della rampa.",
+                  rep: 15,
+                  reply: { speaker: "Viktor 'Tank' Kovacs", text: "Perfetto! Lo vedi laggiù a sinistra con il segnalatore indicato." }
+                },
+                {
+                  label: "Ci sono tracce o movimenti nella zona?",
+                  rep: 10,
+                  reply: { speaker: "Viktor 'Tank' Kovacs", text: "Nulla di nulla, solo roccia, polvere ambrata e silenzio. Vai pure ad accendere il faro Nord." }
+                },
+                {
+                  label: "Questa tuta pesa, ma la vista ripaga tutto.",
+                  rep: 10,
+                  reply: { speaker: "Viktor 'Tank' Kovacs", text: "Ahah, ci farai l'abitudine! Inizia dal faro perimetrale Nord qui a ovest." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          openFreeAstronautChat("talk_viktor");
+        }
+        return;
+      }
+
+      // 3. FASE 2: FARI PERIMETRALI + CARRELLI CON ELENA
+      if (it.id === "beacon_north") {
+        if (stepId === "beacon_north") {
+          beaconNorth.active = true;
+          beaconNorth.bulb.material.color.setHex(0xffaa3b);
+          beaconNorth.light.intensity = 1.6;
+          playTone(520, 0.16, "triangle", 0.05, 820);
+          startDialogue([
+            {
+              speaker: "Faro Perimetrale Nord [01]",
+              text: "[SEGNALATORE ATTIVO] Frequenza di emergenza e perimetro ovest online.",
+              choices: [
+                {
+                  label: "Ottimo, ora vado ad attivare il faro Sud.",
+                  rep: 10,
+                  reply: { speaker: "Sistema di Bordo", text: "Faro Nord registrato. Prossimo obiettivo: Faro Sud verso la cresta est." }
+                },
+                {
+                  label: "Verifica potenza del fascio luminoso.",
+                  rep: 15,
+                  reply: { speaker: "Sistema di Bordo", text: "Visibilità garantita anche in caso di foschia densa. Procedi verso il faro Sud." }
+                },
+                {
+                  label: "Passa al prossimo segnalatore.",
+                  rep: 10,
+                  reply: { speaker: "Sistema di Bordo", text: "Faro Sud localizzato sul lato opposto del settore." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showObjectToast("Faro Perimetrale Nord: segnale ambrato attivo e funzionante.");
+        }
+        return;
+      }
+
+      if (it.id === "beacon_south") {
+        if (stepId === "beacon_south") {
+          beaconSouth.active = true;
+          beaconSouth.bulb.material.color.setHex(0xffaa3b);
+          beaconSouth.light.intensity = 1.6;
+          playTone(520, 0.16, "triangle", 0.05, 820);
+          startDialogue([
+            {
+              speaker: "Faro Perimetrale Sud [02]",
+              text: "[PERIMETRO CHIUSO] Entrambi i fari del Settore Alfa sono sincronizzati.",
+              choices: [
+                {
+                  label: "Vado da Elena a controllare i carrelli della Orione.",
+                  rep: 10,
+                  reply: { speaker: "Interfono — Elena", text: "Ehi Capo, sono sul lato est della navicella vicino al carrello destro!" }
+                },
+                {
+                  label: "Conferma chiusura griglia perimetrale al campo.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Elena", text: "Griglia ricevuta! Quando hai un attimo passa qui accanto ai carrelli." }
+                },
+                {
+                  label: "Ottimo, torniamo verso la navicella.",
+                  rep: 10,
+                  reply: { speaker: "Interfono — Elena", text: "Ti aspetto accanto al carrello destro della Orione, Capo." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showObjectToast("Faro Perimetrale Sud: segnale ambrato attivo e sincronizzato.");
+        }
+        return;
+      }
+
+      if (it.id === "talk_elena") {
+        if (stepId === "talk_elena_struts") {
+          startDialogue([
+            {
+              speaker: "Elena 'Spark' Rostova",
+              text: "Il terreno ha ceduto di un paio di centimetri sotto il carrello destro durante lo spegnimento dei motori. Mi dai una mano a livellarlo sulla console?",
+              choices: [
+                {
+                  label: "Subito, non voglio ritrovare la nave inclinata.",
+                  rep: 15,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "Esatto! Usa la console idraulica qui accanto per pareggiare la pressione." }
+                },
+                {
+                  label: "È un problema serio per il decollo futuro?",
+                  rep: 10,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "Niente di grave, basta compensare i pistoni dalla console qui dietro." }
+                },
+                {
+                  label: "Ci penso io alla console mentre tu controlli i giunti.",
+                  rep: 15,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "Affare fatto, Capo! Attiva la taratura sulla console qui accanto." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          openFreeAstronautChat("talk_elena");
+        }
+        return;
+      }
+
+      if (it.id === "calibrate_struts") {
+        if (stepId === "calibrate_struts") {
+          playTone(340, 0.22, "square", 0.05, 580);
+          startDialogue([
+            {
+              speaker: "Console Idraulica Carrelli",
+              text: "[ASSETTO LIVELATO: 0.0°] Pressione su tutti e quattro i piedoni bilanciata.",
+              choices: [
+                {
+                  label: "Perfetto. Vado al Campo Base a sentire Sara.",
+                  rep: 10,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "Grazie Capo! Sara ha già montato la postazione al Campo Base qui davanti." }
+                },
+                {
+                  label: "Blocca le valvole idrauliche in posizione.",
+                  rep: 15,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "Valvole bloccate! Ora puoi raggiungere Sara al Campo Base." }
+                },
+                {
+                  label: "Un pensiero in meno. Passo ai rilievi.",
+                  rep: 10,
+                  reply: { speaker: "Elena 'Spark' Rostova", text: "Buona esplorazione! Sara ti aspetta al Campo Base." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showObjectToast("Console Carrelli: assetto della USV-11 livellato a 0.0 gradi.");
+        }
+        return;
+      }
+
+      // 4. FASE 3: SARA + SCANSIONE CRISTALLI + FESSURA GEOTERMICA
+      if (it.id === "talk_sara") {
+        if (stepId === "talk_sara_camp") {
+          startDialogue([
+            {
+              speaker: "Sara 'Doc' Lin",
+              text: "Ehi Capo! Gli scanner portatili hanno individuato due formazioni pazzesche: un ammasso cristallino a sud-ovest e una fessura geotermica a est. Riesci a scansionarli?",
+              choices: [
+                {
+                  label: "Vado subito a scansionare quei cristalli azzurri.",
+                  rep: 15,
+                  choiceKey: "cap2_science",
+                  choiceVal: "entusiasta",
+                  reply: { speaker: "Sara 'Doc' Lin", text: "Fantastico! Li vedi brillare proprio dietro il campo verso sud-ovest." }
+                },
+                {
+                  label: "Sono stabili o emettono radiazioni strane?",
+                  rep: 10,
+                  choiceKey: "cap2_science",
+                  choiceVal: "cauto",
+                  reply: { speaker: "Sara 'Doc' Lin", text: "Completamente innocui, solo idrogeno metallico cristallizzato. Inizia pure dal giacimento a sud-ovest." }
+                },
+                {
+                  label: "Consideralo fatto, ti porto i dati completi.",
+                  rep: 15,
+                  choiceKey: "cap2_science",
+                  choiceVal: "metodico",
+                  reply: { speaker: "Sara 'Doc' Lin", text: "Grazie mille! Prima i cristalli a sud-ovest, poi la fessura a est." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          openFreeAstronautChat("talk_sara");
+        }
+        return;
+      }
+
+      if (it.id === "scan_crystals") {
+        if (stepId === "scan_crystals") {
+          playTone(660, 0.2, "sine", 0.05, 980);
+          startDialogue([
+            {
+              speaker: "Scanner Geologico Portatile",
+              text: "[CAMPIONE ACQUISITO] Cristalli di silicato e idrogeno compresso. Conduttività altissima, zero tossicità.",
+              choices: [
+                {
+                  label: "Invia i dati a Sara e vai verso la fessura a est.",
+                  rep: 15,
+                  reply: { speaker: "Sistema di Bordo", text: "Spettro cristallino salvato. Prossimo rilievo: Fessura Geotermica Est." }
+                },
+                {
+                  label: "Preleva un piccolo frammento per il laboratorio.",
+                  rep: 15,
+                  reply: { speaker: "Sistema di Bordo", text: "Frammento sigillato nel contenitore. Dirigiti ora verso la fessura a est." }
+                },
+                {
+                  label: "Scansione completata, passiamo al prossimo punto.",
+                  rep: 10,
+                  reply: { speaker: "Sistema di Bordo", text: "Rilievo registrato. La fessura geotermica si trova sul lato est." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showObjectToast("Giacimento Cristallino: guglie di idrogeno compresso con bagliore ciano.");
+        }
+        return;
+      }
+
+      if (it.id === "scan_vent") {
+        if (stepId === "scan_vent") {
+          playTone(440, 0.22, "triangle", 0.05, 720);
+          startDialogue([
+            {
+              speaker: "Spettrometro Atmosferico",
+              text: "[ANALISI GAS COMPLETATA] Elio, metano e vapore caldo dal nucleo gioviano. Nessuna anomalia ostile rilevata.",
+              choices: [
+                {
+                  label: "Ottimo, porto tutti i rilievi a Matteo alla Torre Radio.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Matteo", text: "Ti aspetto qui alla Torre Radio a sud-est, Capo! Ho già puntato l'antenna." }
+                },
+                {
+                  label: "Registra la temperatura del getto geotermico.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Matteo", text: "Dati ricevuti anche qui! Vieni alla Torre Radio a sud-est per trasmetterli." }
+                },
+                {
+                  label: "Rilievi finiti. Raggiungo la Torre Radio.",
+                  rep: 10,
+                  reply: { speaker: "Interfono — Matteo", text: "Perfetto, sono proprio accanto al traliccio della radio a sud-est." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showObjectToast("Fessura Geotermica: sfiato naturale di gas caldi provenienti dagli strati profondi.");
+        }
+        return;
+      }
+
+      // 5. FASE 4: MATTEO + ALLINEAMENTO ANTENNA + DEBRIEFING DIEGO
+      if (it.id === "talk_matteo") {
+        if (stepId === "talk_matteo_relay") {
+          startDialogue([
+            {
+              speaker: "Matteo 'Rookie' Bellini",
+              text: "Ehi Capo! Ho collegato i tuoi dati scientifici al trasmettitore. Manca solo da rifinire l'angolo della parabola sul terminale qui accanto.",
+              choices: [
+                {
+                  label: "Ci penso io ad allineare l'antenna verso l'orbita.",
+                  rep: 15,
+                  reply: { speaker: "Matteo 'Rookie' Bellini", text: "Grande! Usa il terminale ai piedi della torre e agganciamo il satellite." }
+                },
+                {
+                  label: "Ottimo lavoro con il montaggio della torre, Matteo.",
+                  rep: 15,
+                  reply: { speaker: "Matteo 'Rookie' Bellini", text: "Grazie Capo! Attiva pure l'allineamento automatico sul terminale." }
+                },
+                {
+                  label: "Vediamo se riusciamo a portare il segnale al 100%.",
+                  rep: 10,
+                  reply: { speaker: "Matteo 'Rookie' Bellini", text: "Premi il comando sul terminale qui dietro e partiamo con la trasmissione." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          openFreeAstronautChat("talk_matteo");
+        }
+        return;
+      }
+
+      if (it.id === "align_dish") {
+        if (stepId === "align_dish") {
+          dishAligned = true;
+          playTone(620, 0.25, "triangle", 0.05, 960);
+          startDialogue([
+            {
+              speaker: "Ponte Radio Orbitale",
+              text: "[SEGNALE: 100% — AGGANCIATO] Telemetria del Campo Alfa inviata al ripetitore in orbita su Giove.",
+              choices: [
+                {
+                  label: "Torno al Campo Base da Diego per chiudere la giornata.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Diego", text: "Ottimo lavoro squadra! Ti aspetto al Campo Base per fare il punto della situazione." }
+                },
+                {
+                  label: "Conferma ricezione pacchetto dati.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Diego", text: "Tutto confermato! Raggiungimi al Campo Base qui al centro del settore." }
+                },
+                {
+                  label: "Missione compiuta qui alla torre.",
+                  rep: 10,
+                  reply: { speaker: "Interfono — Diego", text: "Ci vediamo al Campo Base, Capo!" }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showObjectToast("Terminale Torre Radio: antenna parabolica allineata al 100% con l'orbita.");
+        }
+      }
+    }
+
+    /* =========================================================================
+       10. CONTROLLI, STATO E FINE CAPITOLO
+    ========================================================================= */
+    const introOverlay = document.getElementById("intro-overlay");
+    const pauseOverlay = document.getElementById("pause-overlay");
+    const endOverlay = document.getElementById("end-overlay");
+    const crosshair = document.getElementById("crosshair");
+    const interactPrompt = document.getElementById("interact-prompt");
+
+    let state = "intro";
+    let playerX = 0;
+    let playerZ = -13.2; // Inizia dentro l'Airlock della Orione
+    let yaw = Math.PI;   // Guarda verso il portellone e Diego
+    let pitch = 0;
+    let bobTime = 0;
+    let stepSoundTimer = 0;
+    let startTime = 0;
+    let lightningTimer = 4.0;
+    const keys = {};
+
+    function requestLock() {
+      try { renderer.domElement.requestPointerLock(); } catch (_) {}
+    }
+
+    document.getElementById("btn-start").addEventListener("click", () => {
+      introOverlay.classList.add("hidden");
+      startTime = performance.now();
+      state = "playing";
+      updateStepUI();
+      requestLock();
+      showObjectToast("USV-11 Orione — Settore Sbarco Alfa, Giove.");
+    });
+
+    document.getElementById("btn-resume").addEventListener("click", () => {
+      pauseOverlay.classList.add("hidden");
+      state = "playing";
+      requestLock();
+    });
+
+    document.addEventListener("pointerlockchange", () => {
+      const locked = document.pointerLockElement === renderer.domElement;
+      if (state === "playing" && !locked) {
+        state = "paused";
+        pauseOverlay.classList.remove("hidden");
+      } else if (state === "paused" && locked) {
+        state = "playing";
+        pauseOverlay.classList.add("hidden");
+      }
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (state !== "playing" || document.pointerLockElement !== renderer.domElement) return;
+      yaw -= e.movementX * 0.0022;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch - e.movementY * 0.0022));
+    });
+
+    window.addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+
+      if (state === "dialogue") {
+        if (e.code === "Digit1" || e.code === "Numpad1") { if (!isTyping) pickChoice(0); return; }
+        if (e.code === "Digit2" || e.code === "Numpad2") { if (!isTyping) pickChoice(1); return; }
+        if (e.code === "Digit3" || e.code === "Numpad3") { if (!isTyping) pickChoice(2); return; }
+        if (e.code === "Space" || e.code === "Enter" || e.code === "KeyE") {
+          e.preventDefault();
+          handleDialogueAdvance();
+          return;
+        }
+      }
+
+      if (state === "playing" && e.code === "KeyE") {
+        const it = getNearbyInteractable();
+        if (it) handleInteract(it);
+      }
+    });
+
+    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+    window.addEventListener("mousedown", () => {
+      if (state === "playing") {
+        if (document.pointerLockElement !== renderer.domElement) {
+          requestLock();
+        } else {
+          const it = getNearbyInteractable();
+          if (it) handleInteract(it);
+        }
+      }
+    });
+
+    function finishChapter2() {
+      state = "ended";
+      if (document.pointerLockElement) document.exitPointerLock();
+      if (radioOn) toggleRadio();
+
+      const save = loadSave();
+      save.chapter = Math.max(save.chapter, 3);
+      if (!save.completedChapters.includes(2)) save.completedChapters.push(2);
+      save.reputation = sessionRep;
+      save.choices = { ...save.choices, ...sessionChoices };
+      save.crew = { ...crewState };
+      writeSave(save);
+
+      const elapsedMin = Math.max(1, Math.round((performance.now() - startTime) / 60000));
+      document.getElementById("end-stats").innerHTML = `
+        <div class="stat-box"><small>Reputazione</small><strong>${sessionRep} REP</strong></div>
+        <div class="stat-box"><small>Durata turno</small><strong>~${elapsedMin} min</strong></div>
+        <div class="stat-box"><small>Sbloccato</small><strong style="color:#4cd98b;">Capitolo 3</strong></div>
+      `;
+      endOverlay.classList.remove("hidden");
+    }
+
+    /* =========================================================================
+       11. LOOP PRINCIPALE
+    ========================================================================= */
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const t = now * 0.001;
+
+      // Apertura fluida del portellone dell'Airlock
+      if (hatchOpening && hatchOpenAmount < 1) {
+        hatchOpenAmount = Math.min(1, hatchOpenAmount + dt * 0.7);
+        hatchDoor.position.y = AIRLOCK_Y + 1.35 + hatchOpenAmount * 2.55;
+      }
+
+      // Rotazione lenta delle nubi giganti di Giove all'orizzonte
+      skyDome.rotation.y += dt * 0.006;
+
+      // Lampi lontani tra le nubi alte di Giove
+      lightningTimer -= dt;
+      if (lightningTimer <= 0) {
+        cloudLightning.intensity = 2.2;
+        lightningTimer = 5.5 + Math.random() * 6.0;
+      } else if (cloudLightning.intensity > 0) {
+        cloudLightning.intensity = Math.max(0, cloudLightning.intensity - dt * 6.5);
+      }
+
+      // Animazione fari perimetrali, vapore geotermico, parabola e marker
+      if (beaconNorth.active) beaconNorth.bulb.rotation.y += dt * 3.0;
+      if (beaconSouth.active) beaconSouth.bulb.rotation.y += dt * 3.0;
+      if (dishAligned) dishHead.rotation.y = Math.sin(t * 0.5) * 0.15;
+
+      for (let i = 0; i < gasPuffs.length; i++) {
+        const p = gasPuffs[i];
+        p.position.y += dt * 0.75;
+        p.rotation.y += dt * 1.1;
+        if (p.position.y > 3.8) {
+          p.position.y = 0.25;
+        }
+      }
+
+      marker.rotation.y += dt * 2.4;
+      marker.position.y = (STEPS[currentStepIdx]?.target.y || 2) + Math.sin(t * 3.2) * 0.12;
+
+      // Gli astronauti si voltano verso il giocatore quando si avvicina
+      for (let i = 0; i < allNPCs.length; i++) {
+        const npc = allNPCs[i];
+        npc.torso.scale.y = 1 + Math.sin(t * 2.2 + i) * 0.02;
+        const d = Math.hypot(playerX - npc.x, playerZ - npc.z);
+        if (d < 7.5) {
+          npc.group.lookAt(playerX, npc.y, playerZ);
+        }
+      }
+
+      if (state === "playing") {
+        let forward = 0, strafe = 0;
+        if (keys["KeyW"] || keys["ArrowUp"]) forward += 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) forward -= 1;
+        if (keys["KeyA"] || keys["ArrowLeft"]) strafe -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) strafe += 1;
+
+        const moving = forward !== 0 || strafe !== 0;
+        if (moving) {
+          const len = Math.hypot(forward, strafe);
+          forward /= len;
+          strafe /= len;
+          const speed = 4.5;
+          const vx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * speed;
+          const vz = (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * speed;
+
+          const resolved = resolvePlayerCollisions(playerX + vx * dt, playerZ + vz * dt);
+          playerX = resolved.x;
+          playerZ = resolved.z;
+
+          bobTime += dt * 8.2;
+          stepSoundTimer += dt;
+          if (stepSoundTimer > 0.5) {
+            stepSoundTimer = 0;
+            playFootstep(playerZ < -3.5);
+          }
+        }
+
+        const floorY = getFloorHeight(playerX, playerZ);
+        camera.position.set(
+          playerX,
+          floorY + 1.72 + (moving ? Math.sin(bobTime) * 0.05 : 0),
+          playerZ
+        );
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
+
+        hudRoom.textContent = "ZONA: " + getZoneName(playerX, playerZ);
+
+        const near = getNearbyInteractable();
+        if (near) {
+          interactPrompt.textContent = `[E] ${near.label}`;
+          interactPrompt.classList.add("show");
+          crosshair.classList.add("active");
+        } else {
+          interactPrompt.classList.remove("show");
+          crosshair.classList.remove("active");
+        }
+      } else if (state === "intro") {
+        // Inquadratura iniziale panoramica sul Settore Alfa di Giove e la USV-11 Orione
+        camera.position.set(Math.sin(t * 0.22) * 6.5, 4.2, 14.5);
+        camera.lookAt(0, 1.8, -8.5);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    updateStepUI();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
