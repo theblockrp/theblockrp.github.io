@@ -16,30 +16,35 @@
       --text: #eae4d8;
       --muted: #989184;
       --amber: #e28b3b;
+      --gold: #d9a74a;
       --cyan: #57d6e6;
       --green: #4cd98b;
-      --violet: #b678ff;
-      --danger: #e85348;
+      --danger: #ff5947;
       --panel: rgba(8, 8, 10, 0.9);
     }
 
     html, body {
       width: 100%;
       height: 100%;
-      background: #120905;
+      background: #0c0709;
       color: var(--text);
       font-family: "Courier New", Courier, monospace;
       overflow: hidden;
     }
 
-    #game-canvas {
+    #game-container {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
       z-index: 0;
+      background: #10090d;
+    }
+
+    #game-container canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
       image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
 
     /* FILTRO RETRO PS1 / CRT */
@@ -53,12 +58,12 @@
           to bottom,
           rgba(0, 0, 0, 0) 0px,
           rgba(0, 0, 0, 0) 2px,
-          rgba(0, 0, 0, 0.17) 3px
+          rgba(0, 0, 0, 0.2) 3px
         ),
         radial-gradient(
           circle at center,
-          rgba(0, 0, 0, 0) 56%,
-          rgba(0, 0, 0, 0.68) 100%
+          rgba(0, 0, 0, 0) 50%,
+          rgba(0, 0, 0, 0.78) 100%
         );
       transition: opacity 0.2s;
     }
@@ -67,22 +72,22 @@
       opacity: 0;
     }
 
-    /* DISTURBO INTERFERENZA KEIS */
-    #keis-glitch {
+    /* EFFETTO TENSIONE / PROSSIMITÀ KEIS */
+    #chase-vignette {
       position: fixed;
       inset: 0;
       z-index: 5;
       pointer-events: none;
       opacity: 0;
       background:
+        radial-gradient(circle at center, rgba(217, 167, 74, 0) 42%, rgba(168, 42, 28, 0.55) 100%),
         repeating-linear-gradient(
           0deg,
-          rgba(182, 120, 255, 0.11) 0px,
-          rgba(226, 139, 59, 0.08) 2px,
-          transparent 3px,
-          transparent 7px
-        ),
-        radial-gradient(circle at center, transparent 45%, rgba(160, 45, 45, 0.35) 100%);
+          rgba(217, 167, 74, 0.08) 0px,
+          rgba(255, 255, 255, 0.04) 1px,
+          transparent 2px,
+          transparent 4px
+        );
       transition: opacity 0.18s;
     }
 
@@ -132,13 +137,13 @@
       border-top: 2px solid var(--amber);
       padding: 8px 18px;
       text-align: center;
-      max-width: 570px;
-      transition: border-color 0.25s;
+      max-width: 560px;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .obj-box.alert {
+    .obj-box.danger {
       border-top-color: var(--danger);
-      box-shadow: 0 0 22px rgba(232, 83, 72, 0.25);
+      box-shadow: 0 0 22px rgba(255, 89, 71, 0.28);
     }
 
     .obj-phase {
@@ -149,7 +154,7 @@
       text-transform: uppercase;
     }
 
-    .obj-box.alert .obj-phase {
+    .obj-box.danger .obj-phase {
       color: var(--danger);
     }
 
@@ -168,7 +173,7 @@
 
     .hud-right {
       text-align: right;
-      color: rgba(234, 228, 216, 0.88);
+      color: rgba(234, 228, 216, 0.85);
       line-height: 1.55;
     }
 
@@ -178,46 +183,27 @@
     }
 
     .stamina-wrap {
-      margin-top: 6px;
+      margin-top: 5px;
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-size: 10px;
-      color: var(--muted);
+      color: var(--gold);
     }
 
     .stamina-bar {
       width: 96px;
-      height: 7px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      height: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       overflow: hidden;
     }
 
     #stamina-fill {
       width: 100%;
       height: 100%;
-      background: var(--cyan);
-      transition: width 0.08s linear, background 0.2s;
-    }
-
-    /* BANNER INSEGUIMENTO */
-    #chase-banner {
-      position: fixed;
-      top: 94px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 12;
-      background: rgba(36, 8, 8, 0.92);
-      border: 1px solid var(--danger);
-      color: #ffd6d2;
-      padding: 7px 18px;
-      font-size: 12px;
-      letter-spacing: 2.5px;
-      text-transform: uppercase;
-      font-weight: bold;
-      display: none;
-      box-shadow: 0 0 24px rgba(232, 83, 72, 0.45);
+      background: var(--gold);
+      transition: width 0.08s linear, background 0.15s;
     }
 
     .hud-bottom {
@@ -228,24 +214,23 @@
     }
 
     .controls-mini {
-      margin-left: 168px; /* spazio per il radar stile GTA in basso a sinistra */
       font-size: 11px;
-      letter-spacing: 1.4px;
+      letter-spacing: 1.5px;
       color: rgba(234, 228, 216, 0.72);
-      background: rgba(0, 0, 0, 0.62);
+      background: rgba(0, 0, 0, 0.66);
       padding: 6px 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
-    /* RIQUADRO IN BASSO A DESTRA: ESAME OGGETTI / AVVISI */
+    /* RIQUADRO IN BASSO A DESTRA: SOLO PER ESAMINARE OGGETTI / AVVISI */
     #toast-msg {
-      background: rgba(8, 10, 14, 0.92);
+      background: rgba(8, 10, 14, 0.94);
       border-left: 3px solid var(--green);
       padding: 9px 14px;
       font-size: 12px;
       letter-spacing: 1px;
       color: #fff;
-      max-width: 460px;
+      max-width: 470px;
       opacity: 0;
       transform: translateY(6px);
       transition: opacity 0.25s, transform 0.25s;
@@ -256,18 +241,39 @@
       transform: translateY(0);
     }
 
-    /* PROMPT INTERAZIONE CONTESTUALE */
-    #interact-prompt {
+    /* MIRINO CENTRALE */
+    .crosshair-wrap {
       position: fixed;
+      top: 50%;
       left: 50%;
-      bottom: 84px;
-      transform: translateX(-50%);
-      z-index: 11;
+      transform: translate(-50%, -50%);
+      z-index: 10;
       pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .crosshair {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 0 4px #000;
+      transition: transform 0.12s, background 0.12s;
+    }
+
+    .crosshair.active {
+      transform: scale(1.8);
+      background: var(--amber);
+    }
+
+    #interact-prompt {
       background: rgba(8, 9, 12, 0.9);
       border: 1px solid var(--amber);
       color: #fff;
-      padding: 6px 14px;
+      padding: 6px 12px;
       font-size: 12px;
       letter-spacing: 2px;
       text-transform: uppercase;
@@ -280,12 +286,12 @@
       opacity: 1;
     }
 
-    /* DIALOGO MACCHINA DA SCRIVERE + 3 SCELTE (SULLA DESTRA) */
+    /* DIALOGO MACCHINA DA SCRIVERE + 3 OPZIONI (SULLA DESTRA) */
     #dialogue-box {
       position: fixed;
-      right: 4.5vw;
-      bottom: 13vh;
-      width: min(490px, 48vw);
+      right: 5vw;
+      bottom: 14vh;
+      width: min(480px, 46vw);
       z-index: 20;
       background: rgba(6, 6, 8, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -298,42 +304,19 @@
       display: block;
     }
 
-    .dlg-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-
-    #dlg-portrait {
-      width: 44px;
-      height: 44px;
-      border: 1px solid var(--amber);
-      background: #141210;
-      image-rendering: pixelated;
-      flex-shrink: 0;
-    }
-
     #dlg-speaker {
       font-size: 14px;
       letter-spacing: 1.2px;
       color: var(--amber);
       font-weight: bold;
-    }
-
-    #dlg-role {
-      font-size: 10px;
-      letter-spacing: 1.8px;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin-top: 2px;
+      margin-bottom: 8px;
     }
 
     #dlg-text {
       font-size: 14px;
       line-height: 1.52;
       color: #f2ede4;
-      min-height: 48px;
+      min-height: 46px;
       margin-bottom: 14px;
       cursor: pointer;
     }
@@ -346,7 +329,7 @@
 
     .dlg-choice {
       width: 100%;
-      background: rgba(12, 12, 15, 0.92);
+      background: rgba(12, 12, 15, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #e6e0d5;
       font-family: inherit;
@@ -360,7 +343,7 @@
     .dlg-choice:hover,
     .dlg-choice.selected {
       border-color: var(--amber);
-      background: rgba(226, 139, 59, 0.16);
+      background: rgba(226, 139, 59, 0.18);
       color: #ffffff;
     }
 
@@ -397,7 +380,7 @@
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: rgba(8, 6, 5, 0.88);
+      background: rgba(8, 6, 7, 0.9);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
@@ -411,12 +394,12 @@
 
     .panel {
       width: 100%;
-      max-width: 680px;
-      background: #0c0a09;
+      max-width: 675px;
+      background: #0c0a0b;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      border-left: 4px solid var(--amber);
+      border-left: 4px solid var(--gold);
       padding: 30px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.92);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.94);
     }
 
     .panel-tag {
@@ -468,7 +451,7 @@
 
     .stat-box strong {
       font-size: 15px;
-      color: var(--amber);
+      color: var(--gold);
     }
 
     .btn-row {
@@ -510,7 +493,7 @@
       border-color: #f0a456;
     }
 
-    @media (max-width: 820px) {
+    @media (max-width: 780px) {
       #dialogue-box {
         left: 16px;
         right: 16px;
@@ -524,30 +507,30 @@
   </style>
 </head>
 <body>
-  <canvas id="game-canvas"></canvas>
+  <div id="game-container"></div>
   <div class="vhs-overlay"></div>
-  <div id="keis-glitch"></div>
+  <div id="chase-vignette"></div>
 
   <!-- HUD -->
   <div class="hud-layer">
     <div class="hud-top">
       <div>
-        <div class="ship-tag">AVAMPOSTO ALFA // SETTORE 01 (GIOVE)</div>
-        <div class="room-tag" id="hud-room">ZONA: PIAZZALE AVAMPOSTO ALFA</div>
+        <div class="ship-tag">AVAMPOSTO ALFA // NOTTE TEMPESTOSA (GIOVE)</div>
+        <div class="room-tag" id="hud-room">ZONA: MODULO ABITATIVO CASA ALFA</div>
         <div class="carry-tag" id="hud-carry">IN MANO: NESSUN OGGETTO</div>
       </div>
 
       <div class="obj-box" id="obj-box">
-        <div class="obj-phase" id="hud-phase">FASE 1 / 4 — CONTROLLI DEL PERIMETRO</div>
-        <div id="hud-objective">Parla con Faresin fuori dal Modulo Casa Alfa</div>
-        <div id="hud-dist">DISTANZA OBIETTIVO: 8m</div>
+        <div class="obj-phase" id="hud-phase">FASE 1 / 4 — ALLARME PERIMETRALE</div>
+        <div id="hud-objective">Parla con Faresin fuori da Casa Alfa per fare il punto</div>
+        <div id="hud-dist">DISTANZA OBIETTIVO: 4m</div>
       </div>
 
       <div class="hud-right">
-        <div>STATO: <span id="hud-env" style="color:#4cd98b;">CALMA APPARENTE</span></div>
-        <div>REP: <span id="hud-rep">0</span> • RADIO: <span id="hud-radio">OFF</span></div>
+        <div>STATO: <span id="hud-env" style="color:#e28b3b;">ALLERTA GIALLA — NOTTE</span></div>
+        <div>REP: <span id="hud-rep">0</span> • INTEGRITÀ TUTA: <span id="hud-suit" style="color:#4cd98b;">100%</span></div>
         <div class="stamina-wrap">
-          <span>FIATO [SHIFT]</span>
+          <span>CORSA [SHIFT]</span>
           <div class="stamina-bar"><div id="stamina-fill"></div></div>
         </div>
       </div>
@@ -555,24 +538,21 @@
 
     <div class="hud-bottom">
       <div class="controls-mini">
-        WASD: Muovi • SHIFT: Scatta • MOUSE: Torcia • E / CLICK: Interagisci • 1-3: Risposte • ESC: Pausa
+        WASD: Cammina • SHIFT: Corri • MOUSE: Guarda • E / CLICK: Interagisci • 1-3: Risposte • ESC: Pausa
       </div>
       <div id="toast-msg"></div>
     </div>
   </div>
 
-  <div id="chase-banner">⚠ CONTATTO KEIS VICINO — CORRI VERSO IL RIPARO ILLUMINATO!</div>
-  <div id="interact-prompt">[E] INTERAGISCI</div>
+  <!-- MIRINO -->
+  <div class="crosshair-wrap">
+    <div class="crosshair" id="crosshair"></div>
+    <div id="interact-prompt">[E] INTERAGISCI</div>
+  </div>
 
   <!-- DIALOGO MACCHINA DA SCRIVERE + 3 SCELTE -->
   <div id="dialogue-box">
-    <div class="dlg-header">
-      <canvas id="dlg-portrait" width="64" height="64"></canvas>
-      <div>
-        <div id="dlg-speaker">Faresin:</div>
-        <div id="dlg-role">Comandante Spedizione</div>
-      </div>
-    </div>
+    <div id="dlg-speaker">Faresin:</div>
     <div id="dlg-text"></div>
     <div id="dlg-choices"></div>
     <div class="dlg-footer">
@@ -584,16 +564,17 @@
   <!-- INTRO -->
   <div class="screen-overlay" id="intro-overlay">
     <div class="panel">
-      <div class="panel-tag">CAPITOLO 04 // DINTORNI DELL'AVAMPOSTO ALFA, GIOVE</div>
+      <div class="panel-tag">CAPITOLO 04 // AVAMPOSTO ALFA, GIOVE — NOTTE</div>
       <h1 class="panel-title">Qualcosa si muove fuori</h1>
       <p class="panel-desc">
-        Il sole basso filtra tra le bande ambrate di Giove mentre la squadra svolge i controlli mattutini fuori dal campo.
-        Dopo il segnale captato ieri sera sulle creste, <strong>Faresin</strong>, <strong>Salvini</strong>, <strong>Oalgo</strong> e <strong>Dedja</strong> vogliono mettere in sicurezza i fari e i sensori esterni — ma tra le rocce iniziano a comparire le prime <strong>Keis</strong>.
+        Le nubi sopra l'Avamposto Alfa si sono caricate di elettricità e i sensori perimetrali continuano a scattare nel buio.
+        Oltre il cono dei fari fluttuano silenziose le <strong>Keis</strong>: enormi chiavi d'oro antico dal volto umano scolpito.
+        Coordina <strong>Faresin</strong>, <strong>Oalgo</strong>, <strong>Salvini</strong> e <strong>Dedja</strong>, recupera i dati del laboratorio e preparati a correre al riparo quando si avvicineranno.
       </p>
       <div class="btn-row">
         <a href="index.html" class="btn">← Menu</a>
         <a href="capitolo3.html" class="btn">Capitolo 3</a>
-        <button class="btn btn-primary" id="btn-start" type="button">Esci al perimetro ▸</button>
+        <button class="btn btn-primary" id="btn-start" type="button">Esci nel buio ▸</button>
       </div>
     </div>
   </div>
@@ -601,10 +582,10 @@
   <!-- PAUSA -->
   <div class="screen-overlay hidden" id="pause-overlay">
     <div class="panel" style="max-width:440px; text-align:center;">
-      <div class="panel-tag">OPERAZIONI IN PAUSA</div>
-      <h2 class="panel-title" style="font-size:1.7rem;">Pausa sul Perimetro</h2>
+      <div class="panel-tag">ALLERTA IN PAUSA</div>
+      <h2 class="panel-title" style="font-size:1.7rem;">Pausa su Giove</h2>
       <p class="panel-desc" style="margin-bottom:18px;">
-        Premi <strong>Riprendi</strong> per continuare la pattuglia intorno all'Avamposto Alfa.
+        Clicca su <strong>Riprendi</strong> per tornare alla visuale in prima persona.
       </p>
       <div class="btn-row" style="justify-content:center;">
         <button class="btn btn-primary" id="btn-resume" type="button">Riprendi</button>
@@ -615,12 +596,13 @@
 
   <!-- FINE CAPITOLO -->
   <div class="screen-overlay hidden" id="end-overlay">
-    <div class="panel" style="border-left-color:#b678ff;">
+    <div class="panel" style="border-left-color:#4cd98b;">
       <div class="panel-tag">CAPITOLO 4 COMPLETATO // SALVATAGGIO AGGIORNATO</div>
-      <h2 class="panel-title" style="color:#4cd98b;">Sotto assedio silenzioso</h2>
+      <h2 class="panel-title" style="color:#4cd98b;">Barricati sulla Orione</h2>
       <p class="panel-desc">
-        Tutta la squadra è rientrata al sicuro dentro il perimetro illuminato di <strong>Casa Alfa</strong>.
-        Ora non ci sono più dubbi: le <strong>Keis</strong> — quelle enormi chiavi d'ottone dal volto scolpito che fluttuano in silenzio fuori dai coni di luce — stanno accerchiando l'avamposto.
+        Tutti e cinque siete rientrati sulla <strong>USV-11 "Orione"</strong> prima che le Keis circondassero la rampa.
+        I portelloni blindati stanno reggendo agli urti metallici dall'esterno e i dati dello spettrometro di Dedja sono al sicuro.
+        Ora non resta che capire cosa vogliono — e come ripartire vivi da Giove.
       </p>
       <div class="stats-row" id="end-stats"></div>
       <div class="btn-row">
@@ -629,6 +611,8 @@
       </div>
     </div>
   </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <script>
     /* =========================================================================
@@ -679,12 +663,9 @@
     };
 
     /* =========================================================================
-       2. AUDIO PROCEDURALE (CHILL FM + PASSI + RINTONCO METALLICO KEIS)
+       2. AUDIO PROCEDURALE (TENSIONE, METALLO KEIS, ALLARME E BATTITO)
     ========================================================================= */
     let audioCtx = null;
-    let radioOn = false;
-    let radioInterval = null;
-    let radioStep = 0;
 
     function ensureAudio() {
       if (!options.sfx) return null;
@@ -714,581 +695,1213 @@
     }
 
     function playTypeTick() {
-      playTone(580 + Math.random() * 140, 0.025, "square", 0.015);
+      playTone(540 + Math.random() * 140, 0.025, "square", 0.015);
     }
 
-    function playFootstep(sprinting) {
+    function playFootstep(isMetal, sprinting) {
       const ctx = ensureAudio();
       if (!ctx) return;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime((sprinting ? 105 : 76) + Math.random() * 20, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(32, ctx.currentTime + 0.07);
-      gain.gain.setValueAtTime(sprinting ? 0.042 : 0.026, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.07);
+      osc.type = isMetal ? "triangle" : "sine";
+      osc.frequency.setValueAtTime((isMetal ? 155 : 82) + Math.random() * 25, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(32, ctx.currentTime + 0.075);
+      gain.gain.setValueAtTime(sprinting ? 0.048 : 0.032, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.075);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ctx.currentTime + 0.07);
+      osc.stop(ctx.currentTime + 0.075);
     }
 
     function playKeisChime() {
-      // Tintinnio metallico di chiave d'ottone + sub-basso inquietante
-      playTone(74, 1.1, "sine", 0.065, 48);
-      playTone(1320, 0.35, "triangle", 0.03, 980);
-      setTimeout(() => playTone(1680, 0.45, "sine", 0.024, 1180), 140);
+      playTone(110, 1.2, "sawtooth", 0.055, 74);
+      setTimeout(() => playTone(330, 0.7, "sine", 0.035, 220), 160);
+      setTimeout(() => playTone(660, 0.45, "triangle", 0.02, 440), 320);
     }
 
-    const CHILL_NOTES = [220.0, 261.63, 329.63, 392.0, 329.63, 293.66, 246.94, 349.23];
-    function toggleRadio() {
-      radioOn = !radioOn;
-      const rEl = document.getElementById("hud-radio");
-      rEl.textContent = radioOn ? "ON" : "OFF";
-      rEl.style.color = radioOn ? "#4cd98b" : "#eae4d8";
-      if (radioOn) {
-        ensureAudio();
-        showObjectToast("Radio Avamposto: accesa (Jupiter Lounge 2011 FM).");
-        radioInterval = setInterval(() => {
-          if (!radioOn) return;
-          const note = CHILL_NOTES[radioStep % CHILL_NOTES.length];
-          playTone(note, 0.48, "sine", 0.022);
-          if (radioStep % 4 === 0) playTone(note / 2, 0.72, "triangle", 0.016);
-          radioStep++;
-        }, 560);
-      } else {
-        clearInterval(radioInterval);
-        showObjectToast("Radio Avamposto: spenta.");
-      }
+    function playChasePulse() {
+      playTone(68, 0.22, "sine", 0.06, 42);
+      setTimeout(() => playTone(76, 0.18, "sine", 0.045, 46), 190);
     }
 
     /* =========================================================================
-       3. SPRITE PIXEL-ART 2D: COMPAGNI & LE KEIS (CHIAVE D'OTTONE CON VOLTO)
+       3. TEXTURE PIXEL-ART PS1 (EQUIPAGGIO + VOLTO SCULTOREO DELLE "KEIS")
     ========================================================================= */
-    const PORTRAITS = {};
-    const CHAR_META = {
-      faresin: { name: "Faresin", role: "Comandante Spedizione", suit: "#cfc7ba", stripe: "#d45d3a", skin: "#e0b398", hair: "#2b1d15" },
-      salvini: { name: "Salvini", role: "Comunicazioni & Radio", suit: "#c7c2b8", stripe: "#48d6e8", skin: "#dfb092", hair: "#57504a" },
-      oalgo:   { name: "Oalgo",   role: "Ingegnere Propulsione", suit: "#dedad2", stripe: "#e28b3b", skin: "#b88263", hair: "#b88263" },
-      dedja:   { name: "Dedja",   role: "Analisi & Sensori",     suit: "#d2cdc2", stripe: "#3b7dd4", skin: "#d9ae90", hair: "#1a1412" },
-      sistema: { name: "Terminale Campo Alfa", role: "Telemetria & Sensori", suit: "#252930", stripe: "#57d6e6", skin: "#57d6e6", hair: "#12151a" }
-    };
-
-    function buildPortraitCanvas(who) {
+    function makePS1Texture(drawFn, w = 64, h = 64, repeatX = 1, repeatY = 1) {
       const c = document.createElement("canvas");
-      c.width = 64;
-      c.height = 64;
+      c.width = w;
+      c.height = h;
       const g = c.getContext("2d");
       g.imageSmoothingEnabled = false;
-
-      if (who === "sistema") {
-        g.fillStyle = "#080c10";
-        g.fillRect(0, 0, 64, 64);
-        g.strokeStyle = "#57d6e6";
-        g.lineWidth = 2;
-        g.strokeRect(4, 4, 56, 56);
-        g.fillStyle = "#57d6e6";
-        g.fillRect(12, 16, 40, 4);
-        g.fillRect(12, 26, 28, 4);
-        g.fillStyle = "#e28b3b";
-        g.fillRect(12, 38, 34, 4);
-        g.fillStyle = "#4cd98b";
-        g.fillRect(12, 48, 22, 4);
-        return c;
+      drawFn(g, w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      if (repeatX > 1 || repeatY > 1) {
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
       }
-
-      if (who === "faresin") {
-        g.fillStyle = "#e0b398";
-        g.fillRect(0, 0, 64, 64);
-        g.fillStyle = "#c99579";
-        g.fillRect(0, 0, 10, 64);
-        g.fillRect(54, 0, 10, 64);
-        g.fillStyle = "#2b1d15";
-        g.fillRect(0, 0, 64, 14);
-        g.fillRect(0, 14, 14, 24);
-        g.fillRect(50, 14, 14, 24);
-        g.fillStyle = "#e0b398";
-        g.fillRect(27, 10, 10, 10);
-        g.fillStyle = "#2d1f16";
-        g.fillRect(15, 22, 12, 3);
-        g.fillRect(37, 22, 12, 3);
-        g.fillStyle = "#f2eee8";
-        g.fillRect(17, 27, 9, 4);
-        g.fillRect(38, 27, 9, 4);
-        g.fillStyle = "#2b1b12";
-        g.fillRect(20, 27, 4, 4);
-        g.fillRect(41, 27, 4, 4);
-        g.fillStyle = "#c18a6d";
-        g.fillRect(30, 29, 4, 13);
-        g.fillStyle = "#b06d62";
-        g.fillRect(24, 48, 16, 3);
-      } else if (who === "dedja") {
-        g.fillStyle = "#d9ae90";
-        g.fillRect(0, 0, 64, 64);
-        g.fillStyle = "#1a1412";
-        g.fillRect(0, 0, 64, 13);
-        g.fillRect(0, 13, 16, 18);
-        g.fillRect(48, 13, 16, 18);
-        g.fillRect(12, 11, 14, 8);
-        g.fillRect(38, 11, 14, 8);
-        g.fillStyle = "#d9ae90";
-        g.fillRect(26, 9, 12, 12);
-        g.fillStyle = "#1c1512";
-        g.fillRect(15, 22, 12, 3);
-        g.fillRect(37, 21, 12, 3);
-        g.fillStyle = "#f2eee8";
-        g.fillRect(17, 27, 9, 4);
-        g.fillRect(38, 27, 9, 4);
-        g.fillStyle = "#19120f";
-        g.fillRect(20, 27, 4, 4);
-        g.fillRect(41, 27, 4, 4);
-        g.fillStyle = "#b58365";
-        g.fillRect(30, 29, 4, 12);
-        g.fillStyle = "#a35e54";
-        g.fillRect(23, 47, 18, 3);
-      } else if (who === "oalgo") {
-        g.fillStyle = "#b88263";
-        g.fillRect(0, 0, 64, 64);
-        g.fillStyle = "#cfa082";
-        g.fillRect(20, 6, 24, 14);
-        g.fillStyle = "#36231a";
-        g.fillRect(17, 24, 11, 2);
-        g.fillRect(36, 24, 11, 2);
-        g.fillStyle = "#ebe6dc";
-        g.fillRect(19, 28, 8, 3);
-        g.fillRect(37, 28, 8, 3);
-        g.fillStyle = "#17110e";
-        g.fillRect(22, 28, 3, 3);
-        g.fillRect(39, 28, 3, 3);
-        g.fillStyle = "#8f5d42";
-        g.fillRect(29, 30, 6, 11);
-        g.fillStyle = "#9e544b";
-        g.fillRect(20, 47, 24, 7);
-      } else {
-        g.fillStyle = "#dfb092";
-        g.fillRect(0, 0, 64, 64);
-        g.fillStyle = "#4a433d";
-        g.fillRect(0, 0, 64, 12);
-        g.fillStyle = "#9e9a94";
-        g.fillRect(0, 8, 8, 12);
-        g.fillRect(56, 8, 8, 12);
-        g.fillStyle = "#38302b";
-        g.fillRect(14, 20, 13, 3);
-        g.fillRect(37, 20, 13, 3);
-        g.fillStyle = "#f2eee8";
-        g.fillRect(16, 25, 10, 4);
-        g.fillRect(38, 25, 10, 4);
-        g.fillStyle = "#261c16";
-        g.fillRect(19, 25, 4, 4);
-        g.fillRect(41, 25, 4, 4);
-        g.fillStyle = "#be8a6c";
-        g.fillRect(29, 27, 6, 12);
-        g.fillStyle = "#524a44";
-        g.fillRect(10, 39, 44, 25);
-        g.fillStyle = "#8c3b36";
-        g.fillRect(20, 45, 24, 9);
-        g.fillStyle = "#f7f5f0";
-        g.fillRect(22, 46, 20, 5);
-      }
-
-      // Caricamento opzionale foto reale se presente nella repository
-      const files = {
-        faresin: ["faresin.png", "faresin.jpg", "img/faresin.png"],
-        salvini: ["salvini.png", "salvini.jpg", "img/salvini.png"],
-        oalgo:   ["oalgo.jpg", "oalgo.png", "img/oalgo.jpg"],
-        dedja:   ["dedja.jpg", "dedja.png", "img/dedja.jpg"]
-      }[who];
-      if (files) {
-        let i = 0;
-        const tryImg = () => {
-          if (i >= files.length) return;
-          const im = new Image();
-          im.onload = () => {
-            const side = Math.min(im.width, im.height);
-            g.drawImage(im, (im.width - side) * 0.5, Math.max(0, (im.height - side) * 0.2), side, side, 0, 0, 64, 64);
-          };
-          im.onerror = () => { i++; tryImg(); };
-          im.src = files[i];
-        };
-        tryImg();
-      }
-
-      return c;
+      return tex;
     }
 
-    ["faresin", "salvini", "oalgo", "dedja", "sistema"].forEach(k => {
-      PORTRAITS[k] = buildPortraitCanvas(k);
+    function tryLoadExternalFace(material, candidatePaths) {
+      let idx = 0;
+      function attempt() {
+        if (idx >= candidatePaths.length) return;
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          c.width = 64;
+          c.height = 64;
+          const g = c.getContext("2d");
+          g.imageSmoothingEnabled = false;
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) * 0.5;
+          const sy = Math.max(0, (img.height - side) * 0.22);
+          g.drawImage(img, sx, sy, side, side, 0, 0, 64, 64);
+          const tex = new THREE.CanvasTexture(c);
+          tex.magFilter = THREE.NearestFilter;
+          tex.minFilter = THREE.NearestFilter;
+          material.map = tex;
+          material.needsUpdate = true;
+        };
+        img.onerror = () => {
+          idx++;
+          attempt();
+        };
+        img.src = candidatePaths[idx];
+      }
+      attempt();
+    }
+
+    // TEXTURE DEL VOLTO NELL'ANELLO DELLE "KEIS" (Oro antico, palpebre pesanti, naso largo, labbra piene)
+    function makeKeisFaceTexture() {
+      return makePS1Texture((g, w, h) => {
+        // Base bronzo/oro anticato
+        g.fillStyle = "#b58534";
+        g.fillRect(0, 0, w, h);
+
+        // Ombreggiatura circolare interna al bordo dell'anello della chiave
+        g.strokeStyle = "#5c3e10";
+        g.lineWidth = 6;
+        g.beginPath();
+        g.arc(w * 0.5, h * 0.5, w * 0.46, 0, Math.PI * 2);
+        g.stroke();
+
+        g.strokeStyle = "#deb662";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(w * 0.5, h * 0.5, w * 0.42, 0, Math.PI * 2);
+        g.stroke();
+
+        // Patina e grana metallica PS1
+        for (let y = 0; y < h; y += 2) {
+          for (let x = 0; x < w; x += 2) {
+            const n = Math.random();
+            if (n > 0.65) {
+              g.fillStyle = "rgba(62, 40, 8, 0.22)";
+              g.fillRect(x, y, 2, 2);
+            } else if (n < 0.18) {
+              g.fillStyle = "rgba(245, 212, 130, 0.16)";
+              g.fillRect(x, y, 2, 2);
+            }
+          }
+        }
+
+        // Ombre laterali delle guance e mascella scolpita
+        g.fillStyle = "rgba(74, 48, 12, 0.38)";
+        g.fillRect(6, 16, 12, 56);
+        g.fillRect(w - 18, 16, 12, 56);
+        g.fillRect(22, 82, 52, 12);
+
+        // Arcate sopraccigliari pesanti e seriose
+        g.fillStyle = "#6e4a14";
+        g.fillRect(18, 22, 24, 5);
+        g.fillRect(54, 22, 24, 5);
+        g.fillStyle = "#dcb35d";
+        g.fillRect(20, 20, 20, 2);
+        g.fillRect(56, 20, 20, 2);
+
+        // Occhi socchiusi e pesanti con palpebre scolpite
+        g.fillStyle = "#4d320b";
+        g.fillRect(18, 27, 24, 10);
+        g.fillRect(54, 27, 24, 10);
+
+        // Sclera dorata scura + iride centrale fissa
+        g.fillStyle = "#9c732c";
+        g.fillRect(21, 30, 18, 5);
+        g.fillRect(57, 30, 18, 5);
+
+        g.fillStyle = "#1f1405";
+        g.fillRect(27, 29, 7, 6);
+        g.fillRect(63, 29, 7, 6);
+
+        // Palpebra superiore spessa e borse sotto gli occhi
+        g.fillStyle = "#c99b44";
+        g.fillRect(19, 27, 22, 3);
+        g.fillRect(55, 27, 22, 3);
+        g.fillStyle = "#63410f";
+        g.fillRect(20, 36, 20, 2);
+        g.fillRect(56, 36, 20, 2);
+
+        // Naso largo con dorso luminoso e narici marcate
+        g.fillStyle = "#825818";
+        g.fillRect(41, 26, 14, 22);
+        g.fillStyle = "#e8c474";
+        g.fillRect(45, 27, 6, 17);
+        g.fillStyle = "#b88835";
+        g.fillRect(36, 41, 24, 7);
+        g.fillStyle = "#3b2507";
+        g.fillRect(38, 45, 6, 4);
+        g.fillRect(52, 45, 6, 4);
+
+        // Solchi naso-labiali e filtro allungato
+        g.fillStyle = "rgba(64, 41, 9, 0.45)";
+        g.fillRect(31, 47, 3, 18);
+        g.fillRect(62, 47, 3, 18);
+        g.fillStyle = "#cca049";
+        g.fillRect(43, 49, 10, 10);
+
+        // Bocca larga, solenne, labbra molto carnose e chiuse
+        g.fillStyle = "#5c3b0e";
+        g.fillRect(24, 59, 48, 18);
+        // Labbro superiore
+        g.fillStyle = "#9e7026";
+        g.fillRect(26, 60, 44, 6);
+        g.fillStyle = "#cfa34c";
+        g.fillRect(34, 59, 28, 2);
+        // Linea centrale serrata della bocca
+        g.fillStyle = "#261704";
+        g.fillRect(24, 66, 48, 3);
+        // Labbro inferiore voluminoso con riflesso oro
+        g.fillStyle = "#ba8a37";
+        g.fillRect(28, 69, 40, 7);
+        g.fillStyle = "#e3bc6b";
+        g.fillRect(34, 70, 28, 3);
+        // Ombra sotto il labbro inferiore / mento
+        g.fillStyle = "#4d310a";
+        g.fillRect(34, 77, 28, 4);
+      }, 96, 96);
+    }
+
+    function makeCharacterFaceTexture(who) {
+      return makePS1Texture((g, w, h) => {
+        if (who === "faresin") {
+          g.fillStyle = "#e0b398";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#c99579";
+          g.fillRect(0, 0, 10, h);
+          g.fillRect(w - 10, 0, 10, h);
+          g.fillRect(10, 52, 44, 12);
+          g.fillStyle = "#2b1d15";
+          g.fillRect(0, 0, w, 14);
+          g.fillRect(0, 14, 14, 24);
+          g.fillRect(50, 14, 14, 24);
+          g.fillStyle = "#3c291d";
+          g.fillRect(10, 6, 18, 12);
+          g.fillRect(36, 6, 18, 12);
+          g.fillStyle = "#e0b398";
+          g.fillRect(27, 10, 10, 10);
+          g.fillStyle = "#2d1f16";
+          g.fillRect(15, 22, 12, 3);
+          g.fillRect(37, 22, 12, 3);
+          g.fillStyle = "#f2eee8";
+          g.fillRect(17, 27, 9, 4);
+          g.fillRect(38, 27, 9, 4);
+          g.fillStyle = "#2b1b12";
+          g.fillRect(20, 27, 4, 4);
+          g.fillRect(41, 27, 4, 4);
+          g.fillStyle = "#c18a6d";
+          g.fillRect(30, 29, 4, 13);
+          g.fillRect(28, 40, 8, 3);
+          g.fillStyle = "#b06d62";
+          g.fillRect(24, 48, 16, 3);
+        } else if (who === "dedja") {
+          g.fillStyle = "#d9ae90";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#be8f71";
+          g.fillRect(0, 0, 10, h);
+          g.fillRect(w - 10, 0, 10, h);
+          g.fillStyle = "#1a1412";
+          g.fillRect(0, 0, w, 13);
+          g.fillRect(0, 13, 16, 18);
+          g.fillRect(48, 13, 16, 18);
+          g.fillRect(12, 11, 14, 8);
+          g.fillRect(38, 11, 14, 8);
+          g.fillStyle = "#d9ae90";
+          g.fillRect(26, 9, 12, 12);
+          g.fillStyle = "#1c1512";
+          g.fillRect(15, 22, 12, 3);
+          g.fillRect(37, 21, 12, 3);
+          g.fillStyle = "#f2eee8";
+          g.fillRect(17, 27, 9, 4);
+          g.fillRect(38, 27, 9, 4);
+          g.fillStyle = "#19120f";
+          g.fillRect(20, 27, 4, 4);
+          g.fillRect(41, 27, 4, 4);
+          g.fillStyle = "#b58365";
+          g.fillRect(30, 29, 4, 12);
+          g.fillRect(28, 39, 8, 3);
+          g.fillStyle = "#a35e54";
+          g.fillRect(23, 47, 18, 3);
+        } else if (who === "oalgo") {
+          g.fillStyle = "#b88263";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#cfa082";
+          g.fillRect(20, 6, 24, 14);
+          g.fillStyle = "#966448";
+          g.fillRect(0, 0, 9, h);
+          g.fillRect(w - 9, 0, 9, h);
+          g.fillStyle = "#36231a";
+          g.fillRect(17, 24, 11, 2);
+          g.fillRect(36, 24, 11, 2);
+          g.fillStyle = "#ebe6dc";
+          g.fillRect(19, 28, 8, 3);
+          g.fillRect(37, 28, 8, 3);
+          g.fillStyle = "#17110e";
+          g.fillRect(22, 28, 3, 3);
+          g.fillRect(39, 28, 3, 3);
+          g.fillStyle = "#8f5d42";
+          g.fillRect(29, 30, 6, 11);
+          g.fillRect(25, 39, 14, 4);
+          g.fillStyle = "#9e544b";
+          g.fillRect(20, 47, 24, 7);
+        } else {
+          g.fillStyle = "#dfb092";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#4a433d";
+          g.fillRect(0, 0, w, 12);
+          g.fillStyle = "#9e9a94";
+          g.fillRect(0, 8, 8, 12);
+          g.fillRect(w - 8, 8, 8, 12);
+          g.fillStyle = "#38302b";
+          g.fillRect(14, 20, 13, 3);
+          g.fillRect(37, 20, 13, 3);
+          g.fillStyle = "#f2eee8";
+          g.fillRect(16, 25, 10, 4);
+          g.fillRect(38, 25, 10, 4);
+          g.fillStyle = "#261c16";
+          g.fillRect(19, 25, 4, 4);
+          g.fillRect(41, 25, 4, 4);
+          g.fillStyle = "#be8a6c";
+          g.fillRect(29, 27, 6, 12);
+          g.fillStyle = "#524a44";
+          g.fillRect(10, 39, 44, 25);
+          g.fillStyle = "#8c3b36";
+          g.fillRect(20, 45, 24, 9);
+          g.fillStyle = "#f7f5f0";
+          g.fillRect(22, 46, 20, 5);
+        }
+      }, 64, 64);
+    }
+
+    function makeNasaSuitTexture(tintHex, stripeHex) {
+      return makePS1Texture((g, w, h) => {
+        g.fillStyle = tintHex;
+        g.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 2) {
+          for (let x = 0; x < w; x += 2) {
+            if (Math.random() > 0.62) {
+              g.fillStyle = "rgba(0,0,0,0.14)";
+              g.fillRect(x, y, 2, 2);
+            }
+          }
+        }
+        g.fillStyle = "#252930";
+        g.fillRect(0, 48, w, 5);
+        g.fillRect(14, 0, 3, 50);
+        g.fillRect(47, 0, 3, 50);
+        g.fillStyle = stripeHex;
+        g.fillRect(18, 12, 28, 3);
+        g.fillStyle = "#2a2e35";
+        g.fillRect(23, 24, 18, 16);
+        g.fillStyle = "#c94332";
+        g.fillRect(26, 27, 4, 4);
+        g.fillStyle = "#48d6e8";
+        g.fillRect(33, 27, 5, 4);
+        g.fillStyle = "#1c4ea8";
+        g.beginPath();
+        g.arc(42, 18, 5, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "#ffffff";
+        g.fillRect(39, 17, 6, 2);
+      }, 64, 64);
+    }
+
+    const hullWallTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#3f3b36";
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#1e1c19";
+      g.lineWidth = 2;
+      g.strokeRect(1, 1, w - 2, h - 2);
+      g.fillStyle = "#c9742e";
+      g.fillRect(0, 50, w, 4);
+    }, 64, 64, 3, 2);
+
+    const metalDeckTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#26282c";
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#16181b";
+      g.lineWidth = 2;
+      g.strokeRect(1, 1, w - 2, h - 2);
+    }, 64, 64, 4, 4);
+
+    const habCanvasTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#d9cfc1";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#d46a28";
+      g.fillRect(0, 26, w, 6);
+      g.fillStyle = "#22252a";
+      g.fillRect(0, 32, w, 2);
+    }, 64, 64, 3, 2);
+
+    const jupiterGroundTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#4a2a16";
+      g.fillRect(0, 0, w, h);
+      const tones = ["#5c361e", "#3b2111", "#6e4124", "#2b160a"];
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          if (Math.random() > 0.35) {
+            g.fillStyle = tones[Math.floor(Math.random() * tones.length)];
+            g.fillRect(x, y, 2, 2);
+          }
+        }
+      }
+    }, 64, 64, 96, 96);
+
+    const jupiterRockTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#3d2213";
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 360; i++) {
+        g.fillStyle = Math.random() > 0.5 ? "#57321d" : "#26140a";
+        g.fillRect(Math.random() * w, Math.random() * h, 3, 2);
+      }
+    }, 64, 64, 2, 2);
+
+    const nightSkyTex = makePS1Texture((g, w, h) => {
+      const bands = [
+        "#12080a", "#1f0e12", "#331719", "#4a221c", "#633020",
+        "#472019", "#2b1214", "#180a0e"
+      ];
+      const bandH = Math.ceil(h / bands.length);
+      bands.forEach((col, i) => {
+        g.fillStyle = col;
+        g.fillRect(0, i * bandH, w, bandH + 1);
+      });
+      for (let i = 0; i < 160; i++) {
+        g.fillStyle = Math.random() > 0.5 ? "rgba(226,139,59,0.08)" : "rgba(10,5,10,0.24)";
+        g.fillRect(Math.random() * w, Math.random() * h, 18 + Math.random() * 28, 3);
+      }
+    }, 256, 128, 2, 1);
+
+    function makeScreenTex(lines, color) {
+      return makePS1Texture((g, w, h) => {
+        g.fillStyle = "#080b0e";
+        g.fillRect(0, 0, w, h);
+        g.strokeStyle = color;
+        g.lineWidth = 2;
+        g.strokeRect(3, 3, w - 6, h - 6);
+        g.fillStyle = color;
+        g.font = "bold 11px Courier New";
+        lines.forEach((txt, idx) => {
+          g.fillText(txt, 10, 20 + idx * 16);
+        });
+      }, 128, 64);
+    }
+
+    /* =========================================================================
+       4. SCENA 3D THREE.JS — AVAMPOSTO NOTTURNO & LUCI/OMBRE DURE
+    ========================================================================= */
+    const container = document.getElementById("game-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1b0e10);
+    scene.fog = new THREE.FogExp2(0x1d0f12, 0.0085);
+
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 420);
+    camera.rotation.order = "YXZ";
+
+    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    const PS1_SCALE = 2.4;
+
+    function handleResize() {
+      const w = Math.max(320, Math.floor(window.innerWidth / PS1_SCALE));
+      const h = Math.max(200, Math.floor(window.innerHeight / PS1_SCALE));
+      renderer.setSize(w, h, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    container.appendChild(renderer.domElement);
+
+    // Luci notturne ad alto contrasto (ombre dure tra i fari del campo e il buio esterno)
+    const hemiLight = new THREE.HemisphereLight(0x8a5248, 0x140b09, 0.44);
+    scene.add(hemiLight);
+
+    const rimDirLight = new THREE.DirectionalLight(0xd97d48, 0.42);
+    rimDirLight.position.set(-45, 65, -35);
+    scene.add(rimDirLight);
+
+    const cloudLightning = new THREE.PointLight(0xd8a8ff, 0, 280);
+    cloudLightning.position.set(50, 75, 110);
+    scene.add(cloudLightning);
+
+    const skyDome = new THREE.Mesh(
+      new THREE.CylinderGeometry(310, 310, 220, 32, 1, true),
+      new THREE.MeshBasicMaterial({ map: nightSkyTex, side: THREE.BackSide, fog: false })
+    );
+    skyDome.position.y = 65;
+    scene.add(skyDome);
+
+    const hullMat = new THREE.MeshLambertMaterial({ map: hullWallTex, flatShading: true });
+    const deckMat = new THREE.MeshLambertMaterial({ map: metalDeckTex, flatShading: true });
+    const darkMetal = new THREE.MeshLambertMaterial({ color: 0x181a1f, flatShading: true });
+    const amberMetal = new THREE.MeshLambertMaterial({ color: 0xc96b28, flatShading: true });
+    const habMat = new THREE.MeshLambertMaterial({ map: habCanvasTex, flatShading: true });
+    const groundMat = new THREE.MeshLambertMaterial({ map: jupiterGroundTex });
+    const rockMat = new THREE.MeshLambertMaterial({ map: jupiterRockTex, flatShading: true });
+
+    const SOLID_BOXES = [];
+    const SOLID_CIRCLES = [];
+
+    function registerBoxCollider(x, z, w, d) {
+      SOLID_BOXES.push({
+        minX: x - w * 0.5,
+        maxX: x + w * 0.5,
+        minZ: z - d * 0.5,
+        maxZ: z + d * 0.5
+      });
+    }
+
+    function registerCircleCollider(x, z, r) {
+      SOLID_CIRCLES.push({ x, z, r });
+    }
+
+    function addBox(w, h, d, x, y, z, mat, solid = false) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      scene.add(m);
+      if (solid) registerBoxCollider(x, z, w, d);
+      return m;
+    }
+
+    const mainGround = new THREE.Mesh(new THREE.PlaneGeometry(720, 720), groundMat);
+    mainGround.rotation.x = -Math.PI / 2;
+    mainGround.position.set(0, 0, 20);
+    scene.add(mainGround);
+
+    for (let i = 0; i < 40; i++) {
+      const ang = (i / 40) * Math.PI * 2;
+      const dist = 165 + (i % 4) * 18;
+      const mx = Math.cos(ang) * dist;
+      const mz = Math.sin(ang) * dist + 20;
+      const w = 26 + (i % 5) * 9;
+      const h = 12 + (i % 6) * 6;
+      const d = 20 + (i % 3) * 8;
+      const mesa = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), rockMat);
+      mesa.scale.set(w, h, d);
+      mesa.position.set(mx, h * 0.35, mz);
+      mesa.rotation.y = ang + i * 0.4;
+      scene.add(mesa);
+    }
+
+    /* =========================================================================
+       5. STRUTTURE DELL'AVAMPOSTO ALFA (COERENTI CON CAPITOLO 3)
+    ========================================================================= */
+    // A. USV-11 "ORIONE" A NORD (x = 0, z = -17.2)
+    const AIRLOCK_Y = 1.6;
+    addBox(16, 0.12, 24, 0, 0.06, -15, deckMat, false);
+    addBox(7.2, 4.0, 15.5, 0, AIRLOCK_Y + 1.8, -17.2, hullMat, true);
+
+    const noseCone = new THREE.Mesh(new THREE.ConeGeometry(4.2, 7.5, 6), hullMat);
+    noseCone.rotation.x = -Math.PI / 2;
+    noseCone.rotation.z = Math.PI / 6;
+    noseCone.position.set(0, AIRLOCK_Y + 1.6, -28.4);
+    scene.add(noseCone);
+    registerBoxCollider(0, -27.5, 5.4, 5.4);
+
+    const cockpitGlass = new THREE.Mesh(
+      new THREE.BoxGeometry(4.4, 1.1, 1.4),
+      new THREE.MeshBasicMaterial({ color: 0x57d6e6 })
+    );
+    cockpitGlass.position.set(0, AIRLOCK_Y + 2.7, -25.2);
+    cockpitGlass.rotation.x = 0.25;
+    scene.add(cockpitGlass);
+
+    [-1, 1].forEach(side => {
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.35, 11.5), hullMat);
+      wing.position.set(side * 6.2, AIRLOCK_Y + 0.5, -16.5);
+      wing.rotation.y = side * -0.22;
+      scene.add(wing);
+      registerBoxCollider(side * 5.8, -16.5, 4.6, 9.5);
+
+      const wingTip = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.2, 3.8), amberMetal);
+      wingTip.position.set(side * 8.9, AIRLOCK_Y + 1.4, -13.2);
+      scene.add(wingTip);
+
+      const thruster = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.05, 1.6, 8), darkMetal);
+      thruster.rotation.x = Math.PI / 2;
+      thruster.position.set(side * 2.55, AIRLOCK_Y + 1.4, -8.8);
+      scene.add(thruster);
     });
 
-    // SPRITE DEDICATO DELLE KEIS (Chiave d'ottone anticato con volto scolpito nella testa tonda)
-    function buildKeisSprite() {
-      const c = document.createElement("canvas");
-      c.width = 72;
-      c.height = 128;
-      const g = c.getContext("2d");
-      g.imageSmoothingEnabled = false;
+    const dorsalFin = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.4, 6.2), amberMetal);
+    dorsalFin.position.set(0, AIRLOCK_Y + 5.2, -13.5);
+    scene.add(dorsalFin);
 
-      // 1. Anello superiore con foro
-      g.fillStyle = "#8a621c";
-      g.beginPath();
-      g.arc(36, 13, 12, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = "#c99732";
-      g.beginPath();
-      g.arc(36, 13, 9, 0, Math.PI * 2);
-      g.fill();
-      // Foro trasparente
-      g.globalCompositeOperation = "destination-out";
-      g.beginPath();
-      g.arc(36, 12, 4.5, 0, Math.PI * 2);
-      g.fill();
-      g.globalCompositeOperation = "source-over";
+    [[-4.8, -22.5], [4.8, -22.5], [-4.8, -10.5], [4.8, -10.5]].forEach(([lx, lz]) => {
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 0.25, 8), darkMetal);
+      foot.position.set(lx, 0.12, lz);
+      scene.add(foot);
+      const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 2.6, 8), amberMetal);
+      strut.position.set(lx, 1.3, lz);
+      scene.add(strut);
+      registerCircleCollider(lx, lz, 0.9);
+    });
 
-      // 2. Testa circolare della chiave (Bow) in bronzo/oro anticato
-      const grad = g.createRadialGradient(32, 36, 4, 36, 42, 26);
-      grad.addColorStop(0, "#e3b34c");
-      grad.addColorStop(0.65, "#a67521");
-      grad.addColorStop(1, "#5c3e0e");
-      g.fillStyle = grad;
-      g.beginPath();
-      g.arc(36, 42, 24, 0, Math.PI * 2);
-      g.fill();
+    const rampLength = Math.hypot(6.0, AIRLOCK_Y);
+    const rampAngle = Math.atan2(AIRLOCK_Y, 6.0);
+    const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.22, rampLength), deckMat);
+    rampMesh.position.set(0, AIRLOCK_Y * 0.5 - 0.1, -6.5);
+    rampMesh.rotation.x = rampAngle;
+    scene.add(rampMesh);
+    addBox(0.28, 2.6, 6.2, -1.55, 1.3, -6.5, darkMetal, true);
+    addBox(0.28, 2.6, 6.2, 1.55, 1.3, -6.5, darkMetal, true);
 
-      // Bordo in rilievo della testa della chiave
-      g.strokeStyle = "#472f09";
-      g.lineWidth = 2;
-      g.beginPath();
-      g.arc(36, 42, 23, 0, Math.PI * 2);
-      g.stroke();
-      g.strokeStyle = "#edd074";
-      g.lineWidth = 1;
-      g.beginPath();
-      g.arc(36, 42, 20.5, 0, Math.PI * 2);
-      g.stroke();
+    const shipFlood = new THREE.PointLight(0xffaa55, 1.8, 24);
+    shipFlood.position.set(0, 3.4, -3.5);
+    scene.add(shipFlood);
 
-      // 3. Volto scolpito in rilievo al centro della testa della chiave
-      // Arcate sopraccigliari e palpebre pesanti
-      g.fillStyle = "#593b0d";
-      g.fillRect(23, 31, 10, 3);
-      g.fillRect(39, 31, 10, 3);
-      g.fillStyle = "#e8be5d";
-      g.fillRect(24, 33, 8, 3);
-      g.fillRect(40, 33, 8, 3);
-      g.fillStyle = "#2b1b05";
-      g.fillRect(26, 34, 4, 2);
-      g.fillRect(42, 34, 4, 2);
+    // B. CASA ALFA (Ovest: x = -18, z = 14) — RIFUGIO SICURO
+    const habX = -18, habZ = 14;
+    addBox(8.6, 0.2, 10.6, habX, 0.1, habZ, deckMat, false);
+    const habBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.4, 3.6, 8.6, 10, 1, false, 0, Math.PI),
+      habMat
+    );
+    habBody.rotation.z = Math.PI / 2;
+    habBody.rotation.y = Math.PI / 2;
+    habBody.position.set(habX, 0.2, habZ);
+    scene.add(habBody);
+    registerBoxCollider(habX, habZ, 6.8, 8.8);
 
-      // Naso largo scolpito con riflesso dorato sul dorso
-      g.fillStyle = "#6e4a12";
-      g.fillRect(32, 32, 8, 11);
-      g.fillStyle = "#f5d77f";
-      g.fillRect(35, 33, 3, 9);
-      g.fillStyle = "#4d3209";
-      g.fillRect(30, 41, 12, 3);
+    addBox(2.2, 2.3, 2.4, habX + 4.1, 1.15, habZ, hullMat, true);
+    const habDoorGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.3, 1.8),
+      new THREE.MeshBasicMaterial({ color: 0xffb566 })
+    );
+    habDoorGlow.rotation.y = Math.PI / 2;
+    habDoorGlow.position.set(habX + 5.22, 1.1, habZ);
+    scene.add(habDoorGlow);
 
-      // Labbra carnose scolpite in bronzo
-      g.fillStyle = "#59390b";
-      g.fillRect(25, 48, 22, 7);
-      g.fillStyle = "#d9a541";
-      g.fillRect(26, 49, 20, 2);
-      g.fillRect(27, 52, 18, 2);
-      g.fillStyle = "#2e1c04";
-      g.fillRect(26, 51, 20, 1);
+    const habLight = new THREE.PointLight(0xffb566, 1.85, 22);
+    habLight.position.set(habX + 6.0, 2.8, habZ);
+    scene.add(habLight);
 
-      // 4. Stelo scanalato della chiave (Shaft)
-      g.fillStyle = "#94681c";
-      g.fillRect(27, 65, 18, 52);
-      g.fillStyle = "#d19f38";
-      g.fillRect(30, 65, 4, 52);
-      g.fillRect(38, 65, 4, 52);
-      g.fillStyle = "#54380a";
-      g.fillRect(35, 65, 2, 54);
+    // Console difesa sonica sul vestibolo di Casa Alfa
+    addBox(1.1, 1.0, 0.9, habX + 5.6, 0.5, habZ - 2.3, darkMetal, true);
 
-      // Punta sagomata in basso
-      g.fillStyle = "#8a6019";
-      g.beginPath();
-      g.moveTo(27, 117);
-      g.lineTo(36, 126);
-      g.lineTo(45, 117);
-      g.closePath();
-      g.fill();
+    // C. GENERATORE & PANNELLI SOLARI (Nord-Est: x = 22, z = 4)
+    const genX = 22, genZ = 4;
+    addBox(4.4, 0.2, 4.4, genX, 0.1, genZ, deckMat, false);
+    addBox(2.4, 1.8, 2.0, genX, 1.0, genZ, amberMetal, true);
+    const genCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.55, 0.55, 2.2, 8),
+      new THREE.MeshBasicMaterial({ color: 0x57d6e6 })
+    );
+    genCore.position.set(genX, 1.2, genZ + 1.05);
+    scene.add(genCore);
+    const genLight = new THREE.PointLight(0x57d6e6, 1.7, 22);
+    genLight.position.set(genX, 2.3, genZ + 1.4);
+    scene.add(genLight);
 
-      // 5. Denti seghettati laterali (Bitting)
-      g.fillStyle = "#b88628";
-      // Denti a sinistra
-      g.fillRect(23, 76, 4, 6);
-      g.fillRect(24, 88, 3, 8);
-      g.fillRect(23, 102, 4, 7);
-      // Denti seghettati a destra (come nell'immagine)
-      g.beginPath();
-      g.moveTo(45, 74); g.lineTo(51, 79); g.lineTo(45, 84);
-      g.moveTo(45, 86); g.lineTo(52, 92); g.lineTo(45, 98);
-      g.moveTo(45, 100); g.lineTo(50, 106); g.lineTo(45, 112);
-      g.fill();
+    [[-3.6, -1.2], [3.6, -1.2]].forEach(([ox, oz]) => {
+      const panel = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 0.1, 1.8),
+        new THREE.MeshLambertMaterial({ color: 0x1b365d })
+      );
+      panel.position.set(genX + ox, 1.35, genZ + oz);
+      panel.rotation.x = 0.45;
+      scene.add(panel);
+      registerBoxCollider(genX + ox, genZ + oz, 2.5, 1.6);
+    });
 
-      // Opzionale: se l'utente salva l'immagine della Keis come keis.png nella cartella
-      const extKeis = new Image();
-      extKeis.onload = () => {
-        g.clearRect(0, 0, 72, 128);
-        g.drawImage(extKeis, 0, 0, 72, 128);
-      };
-      extKeis.src = "keis.png";
+    addBox(1.1, 1.0, 0.9, genX - 2.3, 0.5, genZ + 1.5, darkMetal, true);
 
-      return c;
-    }
+    // D. ANGOLO CHILL & RADIO CENTRALE (x = 0, z = 18)
+    const chillX = 0, chillZ = 18;
+    addBox(5.6, 0.12, 4.6, chillX, 0.06, chillZ, deckMat, false);
+    addBox(1.5, 0.65, 1.0, chillX, 0.33, chillZ, darkMetal, true);
+    const tripLamp = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.3, 0.24), new THREE.MeshBasicMaterial({ color: 0xfff0cc }));
+    tripLamp.position.set(chillX - 2.4, 3.05, chillZ - 1.6);
+    scene.add(tripLamp);
+    const tripPole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.0, 6), darkMetal);
+    tripPole.position.set(chillX - 2.4, 1.5, chillZ - 1.6);
+    scene.add(tripPole);
+    const campLight = new THREE.PointLight(0xffe4b5, 1.75, 24);
+    campLight.position.set(chillX - 2.4, 3.0, chillZ - 1.6);
+    scene.add(campLight);
+    registerCircleCollider(chillX - 2.4, chillZ - 1.6, 0.45);
 
-    const KEIS_SPRITE = buildKeisSprite();
+    // E. FARO PERIMETRALE NORD-OVEST (x = -28, z = 10)
+    const beaconX = -28, beaconZ = 10;
+    const beaconBase = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 0.35, 8), darkMetal);
+    beaconBase.position.set(beaconX, 0.17, beaconZ);
+    scene.add(beaconBase);
+    const beaconMast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 3.2, 6), amberMetal);
+    beaconMast.position.set(beaconX, 1.75, beaconZ);
+    scene.add(beaconMast);
+    const beaconBulb = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.32, 0),
+      new THREE.MeshBasicMaterial({ color: 0xff5947 })
+    );
+    beaconBulb.position.set(beaconX, 3.55, beaconZ);
+    scene.add(beaconBulb);
+    const beaconLight = new THREE.PointLight(0xff9b3d, 1.2, 18);
+    beaconLight.position.set(beaconX, 3.7, beaconZ);
+    scene.add(beaconLight);
+    registerCircleCollider(beaconX, beaconZ, 0.85);
+
+    // F. LABORATORIO DI DEDJA (Sud-Ovest: x = -22, z = 42)
+    const labX = -22, labZ = 42;
+    addBox(5.2, 0.16, 4.8, labX, 0.08, labZ, deckMat, false);
+    addBox(2.4, 0.9, 1.2, labX, 0.45, labZ, darkMetal, true);
+    const dataCoreMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.22, 0.22, 0.65, 8),
+      new THREE.MeshBasicMaterial({ color: 0x57d6e6 })
+    );
+    dataCoreMesh.position.set(labX + 0.6, 1.25, labZ);
+    scene.add(dataCoreMesh);
+    const labLight = new THREE.PointLight(0x57d6e6, 1.4, 18);
+    labLight.position.set(labX, 2.4, labZ);
+    scene.add(labLight);
+
+    // G. TRIVELLA OVEST (x = -38, z = 24)
+    const drillX = -38, drillZ = 24;
+    addBox(3.4, 0.25, 3.4, drillX, 0.12, drillZ, darkMetal, true);
+    [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]].forEach(([dx, dz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 4.4, 6), amberMetal);
+      leg.position.set(drillX + dx, 2.2, drillZ + dz);
+      scene.add(leg);
+    });
+    addBox(1.1, 1.0, 0.9, drillX + 2.3, 0.5, drillZ, darkMetal, true);
+
+    // H. TORRE RADAR SUD-EST (x = 24, z = 48)
+    const radarX = 24, radarZ = 48;
+    addBox(2.8, 0.3, 2.8, radarX, 0.15, radarZ, darkMetal, true);
+    [[-1.0, -1.0], [1.0, -1.0], [-1.0, 1.0], [1.0, 1.0]].forEach(([ox, oz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 5.8, 6), amberMetal);
+      leg.position.set(radarX + ox, 2.9, radarZ + oz);
+      scene.add(leg);
+    });
+    const radarDish = new THREE.Group();
+    const dishMesh = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.85, 10, 1, true), hullMat);
+    dishMesh.rotation.x = Math.PI * 0.72;
+    radarDish.add(dishMesh);
+    radarDish.position.set(radarX, 6.0, radarZ);
+    scene.add(radarDish);
+    addBox(1.2, 1.05, 0.95, radarX - 2.4, 0.52, radarZ, darkMetal, true);
+    const radarLight = new THREE.PointLight(0xe28b3b, 1.4, 18);
+    radarLight.position.set(radarX, 3.2, radarZ);
+    scene.add(radarLight);
+
+    // Rocce sparse nella pianura
+    [
+      [-10, 4, 1.2], [11, -3, 1.4], [-28, 2, 1.5], [14, 28, 1.5],
+      [-8, 34, 1.4], [32, 24, 1.8], [-34, 48, 2.1], [6, 56, 1.9],
+      [-48, 12, 2.2], [46, 14, 2.0], [38, 58, 2.3], [-42, -10, 1.9]
+    ].forEach(([rx, rz, rad]) => {
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 0), rockMat);
+      rock.scale.set(1.25, 0.75, 1.15);
+      rock.position.set(rx, rad * 0.42, rz);
+      rock.rotation.y = rx * 0.7;
+      scene.add(rock);
+      registerCircleCollider(rx, rz, rad * 1.05);
+    });
 
     /* =========================================================================
-       4. MONDO 2D TOP-DOWN: AVAMPOSTO ALFA & DINTORNI SU GIOVE
+       6. MODELLO 3D DELLE "KEIS" (CHIAVI D'ORO ANTICO CON VOLTO SCOLPITO)
     ========================================================================= */
-    const canvas = document.getElementById("game-canvas");
-    const ctx = canvas.getContext("2d");
+    const keisFaceTex = makeKeisFaceTexture();
+    const goldBodyMat = new THREE.MeshLambertMaterial({ color: 0xb88632, flatShading: true });
+    const goldDarkMat = new THREE.MeshLambertMaterial({ color: 0x6e4b12, flatShading: true });
+    const goldBrightMat = new THREE.MeshLambertMaterial({ color: 0xdcb35c, flatShading: true });
+    const keisMedallionMats = [
+      goldBodyMat, // bordo cilindrico
+      new THREE.MeshLambertMaterial({ map: keisFaceTex, flatShading: true }), // faccia frontale
+      new THREE.MeshLambertMaterial({ map: keisFaceTex, flatShading: true })  // faccia posteriore
+    ];
 
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      ctx.imageSmoothingEnabled = false;
+    function createKeisEntity(x, y, z, scale = 1.0) {
+      const root = new THREE.Group();
+
+      // 1. Anello superiore della chiave (bow loop)
+      const topLoop = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.14, 6, 12), goldBodyMat);
+      topLoop.position.set(0, 2.75, 0);
+      root.add(topLoop);
+
+      // 2. Testa circolare scolpita con il volto umano
+      const headDisc = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.32, 1.32, 0.34, 14),
+        keisMedallionMats
+      );
+      headDisc.rotation.x = Math.PI / 2;
+      headDisc.rotation.y = Math.PI / 2;
+      headDisc.position.set(0, 1.35, 0);
+      root.add(headDisc);
+
+      // Cornice circolare in rilievo
+      const bezel = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.11, 6, 16), goldBrightMat);
+      bezel.position.set(0, 1.35, 0);
+      root.add(bezel);
+
+      // Dettagli 3D scolpiti sul volto (arcate sopraccigliari, dorso naso e labbra sporgenti)
+      [-0.36, 0.36].forEach(bx => {
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.1, 0.12), goldDarkMat);
+        brow.position.set(bx, 1.72, 0.18);
+        root.add(brow);
+      });
+      const noseBridge = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 0.18), goldBrightMat);
+      noseBridge.position.set(0, 1.44, 0.2);
+      root.add(noseBridge);
+      const lipsRelief = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.24, 0.16), goldBodyMat);
+      lipsRelief.position.set(0, 1.02, 0.19);
+      root.add(lipsRelief);
+
+      // 3. Stelo verticale della chiave con 3 nervature scanalate
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.92, 2.15, 0.24), goldBodyMat);
+      shaft.position.set(0, -0.85, 0);
+      root.add(shaft);
+
+      [-0.26, 0, 0.26].forEach(rx => {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.0, 0.3), goldDarkMat);
+        rib.position.set(rx, -0.82, 0);
+        root.add(rib);
+      });
+
+      // Punta inferiore affusolata
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.58, 4), goldBodyMat);
+      tip.rotation.x = Math.PI;
+      tip.rotation.y = Math.PI / 4;
+      tip.position.set(0, -2.2, 0);
+      root.add(tip);
+
+      // 4. Denti seghettati sul lato destro (mappa della chiave)
+      [
+        [-0.22, 0.36, 0.32],
+        [-0.68, 0.44, 0.36],
+        [-1.18, 0.34, 0.28],
+        [-1.62, 0.42, 0.34]
+      ].forEach(([ty, tw, th]) => {
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(tw, th, 0.22), goldBrightMat);
+        tooth.position.set(0.46 + tw * 0.45, ty, 0);
+        root.add(tooth);
+      });
+
+      // Tacca sul lato sinistro
+      const leftNotch = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.65, 0.22), goldDarkMat);
+      leftNotch.position.set(-0.52, -1.25, 0);
+      root.add(leftNotch);
+
+      // Luce spettrale dorata attorno alla Keis
+      const aura = new THREE.PointLight(0xffb84d, 1.5, 16);
+      aura.position.set(0, 1.2, 0.8);
+      root.add(aura);
+
+      root.scale.setScalar(scale);
+      root.position.set(x, y, z);
+      root.visible = false;
+      scene.add(root);
+
+      return { group: root, aura, active: false, baseY: y, phase: Math.random() * 6.28 };
     }
-    resizeCanvas();
-    window.addEventListener("resize", resizeCanvas);
 
-    // Coordinate in pixel mondo (1 metro = 28 pixel)
-    const SCALE = 28;
-    const WORLD_RADIUS = 2350;
-
-    // Ostacoli solidi (rettangoli e cerchi)
-    const WALLS = [
-      // Scafo USV-11 "Orione" parcheggiata a Nord (y = -760)
-      { x: -135, y: -960, w: 270, h: 360, label: "USV-11 ORIONE" },
-      // Modulo abitativo "Casa Alfa" a Ovest (x = -620, y = 140)
-      { x: -790, y: 10, w: 270, h: 260, label: "CASA ALFA" },
-      // Generatore Termoelettrico a Nord-Est (x = 580, y = -280)
-      { x: 510, y: -350, w: 140, h: 120, label: "GENERATORE" },
-      // Laboratorio Spettrometria di Dedja a Sud-Ovest (x = -560, y = 780)
-      { x: -660, y: 710, w: 190, h: 130, label: "LABORATORIO" },
-      // Torre Radar Sud-Est (x = 680, y = 860)
-      { x: 630, y: 810, w: 110, h: 110, label: "TORRE RADAR" },
-      // Tavolino Angolo Chill al centro piazzale
-      { x: -35, y: 215, w: 70, h: 46, label: "TAVOLO CAMPO" }
+    // 4 entità Keis pronte per avvistamenti a distanza e inseguimenti
+    const keisPool = [
+      createKeisEntity(-48, 2.8, -14, 0.92),
+      createKeisEntity(44, 2.8, -12, 0.92),
+      createKeisEntity(46, 2.8, 18, 0.95),
+      createKeisEntity(38, 2.9, 64, 0.95)
     ];
 
-    const ROCKS = [
-      { x: -340, y: -220, r: 44 },
-      { x: 310, y: -440, r: 52 },
-      { x: 880, y: -80, r: 62 },
-      { x: 960, y: 240, r: 58 },
-      { x: 420, y: 460, r: 48 },
-      { x: 160, y: 740, r: 56 },
-      { x: -210, y: 620, r: 46 },
-      { x: -860, y: 480, r: 64 },
-      { x: -980, y: -120, r: 58 },
-      { x: -460, y: -560, r: 50 },
-      { x: 520, y: 1120, r: 68 },
-      { x: -340, y: 1160, r: 64 },
-      { x: 1140, y: 660, r: 74 },
-      { x: -1160, y: 840, r: 72 }
-    ];
+    /* =========================================================================
+       7. I 4 COMPAGNI IN TUTA NASA: FARESIN, SALVINI, OALGO, DEDJA
+    ========================================================================= */
+    function createPS1Astronaut(opts) {
+      const g = new THREE.Group();
 
-    const CRATERS = [
-      { x: -820, y: 520, r: 125 }, // Cratere Cristallino Ovest
-      { x: 320, y: 160, r: 105 },
-      { x: -180, y: 940, r: 115 },
-      { x: 820, y: 460, r: 130 }
-    ];
+      const suitMat = new THREE.MeshLambertMaterial({
+        map: makeNasaSuitTexture(opts.suitTint, opts.stripeColor),
+        flatShading: true
+      });
+      const limbMat = new THREE.MeshLambertMaterial({ color: opts.suitTint, flatShading: true });
+      const bootMat = new THREE.MeshLambertMaterial({ color: 0x1d1f24, flatShading: true });
+      const skinMat = new THREE.MeshLambertMaterial({ color: opts.skinHex, flatShading: true });
+      const hairMat = new THREE.MeshLambertMaterial({ color: opts.hairHex, flatShading: true });
 
-    // Zone sicure illuminate (dove le Keis si fermano e si ritirano!)
-    const SHELTERS = [
-      { id: "shelter_hab",  name: "INGRESSO CASA ALFA",      x: -460, y: 140, r: 155, active: true },
-      { id: "shelter_lab",  name: "PERIMETRO LABORATORIO",   x: -540, y: 640, r: 165, active: true },
-      { id: "shelter_ship", name: "RAMPA USV-11 ORIONE",     x: 0,    y: -510, r: 175, active: true },
-      { id: "shelter_camp", name: "PIAZZALE FARO CENTRALE",  x: 0,    y: 230, r: 150, active: true }
-    ];
+      const faceMat = new THREE.MeshLambertMaterial({
+        map: makeCharacterFaceTexture(opts.who),
+        flatShading: true
+      });
+      tryLoadExternalFace(faceMat, opts.photoFiles);
 
-    // Punti d'interesse / oggetti raccoglibili o attivabili
-    const WORLD_OBJECTS = {
-      battery_cells: { x: 540, y: -200, visible: true, color: "#4cd98b", label: "Celle Batteria" },
-      east_beacon:   { x: 860, y: 80,   active: false, color: "#e28b3b", label: "Faro Perimetrale Est" },
-      west_crystal:  { x: -820, y: 520, scanned: false, color: "#57d6e6", label: "Cratere Cristallino" },
-      meteo_probe:   { x: -120, y: 1040, visible: true, color: "#e28b3b", label: "Sonda Meteo Sud" },
-      radar_relay:   { x: 760, y: 780,  visible: true, color: "#57d6e6", label: "Relè Ausiliario" },
-      ship_grid:     { x: 165, y: -560, active: false, color: "#e28b3b", label: "Quadro Fari Orione" },
-      radar_console: { x: 600, y: 860,  active: false, color: "#b678ff", label: "Terminale Torre Radar" }
-    };
+      [-0.14, 0.14].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.74, 7), limbMat);
+        leg.position.set(lx, 0.42, 0);
+        g.add(leg);
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.28), bootMat);
+        boot.position.set(lx, 0.07, 0.04);
+        g.add(boot);
+      });
 
-    // Personaggi della squadra
-    const CREW = {
-      faresin: { who: "faresin", name: "Faresin", x: -435, y: 125, angle: 0.4 },
-      salvini: { who: "salvini", name: "Salvini", x: 55,   y: 205, angle: 2.4 },
-      oalgo:   { who: "oalgo",   name: "Oalgo",   x: 470,  y: -250, angle: 1.8 },
-      dedja:   { who: "dedja",   name: "Dedja",   x: -515, y: 675, angle: -0.6 }
-    };
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.23, 0.72, 8), suitMat);
+      torso.position.y = 1.13;
+      torso.rotation.y = Math.PI / 2;
+      g.add(torso);
 
-    // Entità Keis attive sulla mappa (osservatrici a distanza + inseguitrici nelle fasi d'azione)
-    let keisEntities = [];
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 0.18), limbMat);
+      pack.position.set(0, 1.18, -0.24);
+      g.add(pack);
 
-    function spawnObserverKeis(list) {
-      keisEntities = list.map(k => ({
-        x: k.x,
-        y: k.y,
-        homeX: k.x,
-        homeY: k.y,
-        mode: k.mode || "observe", // "observe" | "chase" | "retreat"
-        speed: k.speed || 225,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 0.92
-      }));
+      [-0.31, 0.31].forEach(ax => {
+        const shoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13, 0), limbMat);
+        shoulder.position.set(ax, 1.4, 0);
+        g.add(shoulder);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.54, 7), limbMat);
+        arm.position.set(ax * 1.04, 1.11, 0.03);
+        arm.rotation.x = -0.12;
+        g.add(arm);
+        const glove = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.13, 0.14), bootMat);
+        glove.position.set(ax * 1.04, 0.81, 0.06);
+        g.add(glove);
+      });
+
+      const collar = new THREE.Mesh(
+        new THREE.TorusGeometry(0.18, 0.04, 5, 10),
+        opts.who === "oalgo" ? new THREE.MeshLambertMaterial({ color: 0x2052a8 }) : bootMat
+      );
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = 1.49;
+      g.add(collar);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 1.71;
+
+      const topMat = opts.who === "oalgo" ? skinMat : hairMat;
+      const backMat = opts.who === "oalgo" ? skinMat : hairMat;
+      const headMats = [skinMat, skinMat, topMat, skinMat, faceMat, backMat];
+
+      const headW = opts.who === "oalgo" ? 0.28 : 0.31;
+      const headH = opts.who === "oalgo" ? 0.38 : 0.35;
+      const headD = opts.who === "oalgo" ? 0.28 : 0.31;
+      const headMesh = new THREE.Mesh(new THREE.BoxGeometry(headW, headH, headD), headMats);
+      headGroup.add(headMesh);
+
+      if (opts.who === "oalgo") {
+        const thickNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.22, 8), skinMat);
+        thickNeck.position.y = -0.16;
+        headGroup.add(thickNeck);
+        const coneTop = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.155, 0.26, 8), skinMat);
+        coneTop.position.y = 0.29;
+        headGroup.add(coneTop);
+      } else if (opts.who === "faresin") {
+        const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.1, 0.34), hairMat);
+        hairTop.position.set(0, 0.18, -0.01);
+        headGroup.add(hairTop);
+        [-0.16, 0.16].forEach(sx => {
+          const curtain = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.28, 0.26), hairMat);
+          curtain.position.set(sx, 0.04, 0.01);
+          headGroup.add(curtain);
+        });
+      } else if (opts.who === "dedja") {
+        [-0.12, 0.12].forEach(sx => {
+          const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12, 0), hairMat);
+          puff.scale.set(1.1, 0.85, 1.2);
+          puff.position.set(sx, 0.19, 0.04);
+          headGroup.add(puff);
+        });
+        const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.24, 0.22), hairMat);
+        backHair.position.set(0, 0.08, -0.08);
+        headGroup.add(backHair);
+      } else if (opts.who === "salvini") {
+        const shortHair = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.09, 0.33), hairMat);
+        shortHair.position.set(0, 0.19, -0.01);
+        headGroup.add(shortHair);
+      }
+
+      g.add(headGroup);
+      const baseY = opts.y || 0;
+      g.position.set(opts.x, baseY, opts.z);
+      scene.add(g);
+
+      const col = { x: opts.x, z: opts.z, r: 0.45 };
+      SOLID_CIRCLES.push(col);
+
+      return { group: g, torso, headGroup, id: opts.id, name: opts.name, x: opts.x, y: baseY, z: opts.z, col };
+    }
+
+    const npcFaresin = createPS1Astronaut({
+      who: "faresin",
+      id: "talk_faresin",
+      name: "Faresin",
+      x: -11.4, y: 0, z: 12.6,
+      suitTint: "#cfc7ba",
+      stripeColor: "#d45d3a",
+      skinHex: 0xe0b398,
+      hairHex: 0x2b1d15,
+      photoFiles: ["faresin.png", "faresin.jpg", "img/faresin.png", "img/faresin.jpg"]
+    });
+
+    const npcSalvini = createPS1Astronaut({
+      who: "salvini",
+      id: "talk_salvini",
+      name: "Salvini",
+      x: 1.8, y: 0, z: 17.2,
+      suitTint: "#c7c2b8",
+      stripeColor: "#48d6e8",
+      skinHex: 0xdfb092,
+      hairHex: 0x57504a,
+      photoFiles: ["salvini.png", "salvini.jpg", "img/salvini.png", "img/salvini.jpg"]
+    });
+
+    const npcOalgo = createPS1Astronaut({
+      who: "oalgo",
+      id: "talk_oalgo",
+      name: "Oalgo",
+      x: 18.8, y: 0, z: 6.2,
+      suitTint: "#dedad2",
+      stripeColor: "#e28b3b",
+      skinHex: 0xb88263,
+      hairHex: 0xb88263,
+      photoFiles: ["oalgo.jpg", "oalgo.png", "img/oalgo.jpg", "img/oalgo.png"]
+    });
+
+    const npcDedja = createPS1Astronaut({
+      who: "dedja",
+      id: "talk_dedja",
+      name: "Dedja",
+      x: -20.2, y: 0, z: 40.4,
+      suitTint: "#d2cdc2",
+      stripeColor: "#3b7dd4",
+      skinHex: 0xd9ae90,
+      hairHex: 0x1a1412,
+      photoFiles: ["dedja.jpg", "dedja.png", "img/dedja.jpg", "img/dedja.png"]
+    });
+
+    const allNPCs = [npcFaresin, npcSalvini, npcOalgo, npcDedja];
+
+    const marker = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.24, 0),
+      new THREE.MeshBasicMaterial({ color: 0xe28b3b })
+    );
+    scene.add(marker);
+
+    /* =========================================================================
+       8. COLLISIONI, PAVIMENTO E ZONE
+    ========================================================================= */
+    function getFloorHeight(x, z) {
+      if (z < -3.5 && z >= -9.5 && Math.abs(x) <= 1.55) {
+        return AIRLOCK_Y * ((-3.5 - z) / 6.0);
+      }
+      return 0;
+    }
+
+    const PLAYER_RADIUS = 0.42;
+    let boundaryWarnCooldown = 0;
+
+    function resolvePlayerCollisions(x, z) {
+      let px = x;
+      let pz = z;
+
+      for (let pass = 0; pass < 2; pass++) {
+        for (const box of SOLID_BOXES) {
+          const closestX = Math.max(box.minX, Math.min(px, box.maxX));
+          const closestZ = Math.max(box.minZ, Math.min(pz, box.maxZ));
+          const dx = px - closestX;
+          const dz = pz - closestZ;
+          const distSq = dx * dx + dz * dz;
+
+          if (distSq < PLAYER_RADIUS * PLAYER_RADIUS) {
+            const dist = Math.sqrt(distSq);
+            if (dist > 0.0001) {
+              const overlap = PLAYER_RADIUS - dist;
+              px += (dx / dist) * overlap;
+              pz += (dz / dist) * overlap;
+            } else {
+              px += PLAYER_RADIUS;
+            }
+          }
+        }
+
+        for (const c of SOLID_CIRCLES) {
+          const dx = px - c.x;
+          const dz = pz - c.z;
+          const minDist = PLAYER_RADIUS + c.r;
+          const distSq = dx * dx + dz * dz;
+          if (distSq < minDist * minDist) {
+            const dist = Math.sqrt(distSq) || 0.001;
+            const overlap = minDist - dist;
+            px += (dx / dist) * overlap;
+            pz += (dz / dist) * overlap;
+          }
+        }
+      }
+
+      const centerZ = 20;
+      const distFromCenter = Math.hypot(px, pz - centerZ);
+      const maxRadius = 115;
+      if (distFromCenter > maxRadius) {
+        const scale = maxRadius / distFromCenter;
+        px *= scale;
+        pz = centerZ + (pz - centerZ) * scale;
+        if (boundaryWarnCooldown <= 0) {
+          boundaryWarnCooldown = 5.0;
+          showObjectToast("Avviso tuta: non allontanarti oltre il perimetro luminoso!");
+        }
+      }
+
+      return { x: px, z: pz };
+    }
+
+    function getZoneName(x, z) {
+      if (z < -3.5 && Math.abs(x) <= 8.5) return "RAMPA DI IMBARCO — USV-11 ORIONE";
+      if (Math.hypot(x + 18, z - 14) < 9) return "MODULO ABITATIVO CASA ALFA (RIFUGIO)";
+      if (Math.hypot(x - 22, z - 4) < 9) return "CENTRALE GENERATORE TERMOELETTRICO";
+      if (Math.hypot(x, z - 18) < 7) return "POSTAZIONE RADIO CENTRALE";
+      if (Math.hypot(x + 22, z - 42) < 9) return "LABORATORIO SPETTROMETRIA DEDJA";
+      if (Math.hypot(x + 38, z - 24) < 9) return "POSTAZIONE TRIVELLA OVEST";
+      if (Math.hypot(x - 24, z - 48) < 10) return "TORRE RADAR SUD-EST";
+      return "PIANURA NOTTURNA — AVAMPOSTO ALFA";
     }
 
     /* =========================================================================
-       5. FASI DEL CAPITOLO (~10 MINUTI CHILL -> TENSIONE -> INSEGUIMENTI)
+       9. FASI DEL CAPITOLO (~10 MINUTI, AVVISTAMENTI KEIS + 2 BREVI INSEGUIMENTI)
     ========================================================================= */
     const STEPS = [
       {
-        id: "talk_faresin_start",
-        phase: "FASE 1 / 4 — CONTROLLI DEL PERIMETRO",
-        objective: "Parla con Faresin fuori dal Modulo Casa Alfa",
-        target: () => ({ x: CREW.faresin.x, y: CREW.faresin.y }),
-        env: "CALMA APPARENTE",
-        alert: false
+        id: "talk_faresin_alert",
+        phase: "FASE 1 / 4 — ALLARME PERIMETRALE",
+        objective: "Parla con Faresin fuori da Casa Alfa per fare il punto",
+        target: { x: -11.4, z: 12.6, y: 2.4 },
+        env: "ALLERTA GIALLA — NOTTE"
       },
       {
-        id: "get_battery",
-        phase: "FASE 1 / 4 — CONTROLLI DEL PERIMETRO",
-        objective: "Raccogli le Celle Batteria al Generatore Nord-Est (parla con Oalgo se vuoi)",
-        target: () => ({ x: WORLD_OBJECTS.battery_cells.x, y: WORLD_OBJECTS.battery_cells.y }),
-        env: "RIFORNIMENTO FARI",
-        alert: false
-      },
-      {
-        id: "activate_east_beacon",
-        phase: "FASE 1 / 4 — CONTROLLI DEL PERIMETRO",
-        objective: "Installa le Celle al Faro Perimetrale Est ai margini del campo",
-        target: () => ({ x: WORLD_OBJECTS.east_beacon.x, y: WORLD_OBJECTS.east_beacon.y }),
-        env: "BORDO EST DEL CAMPO",
-        alert: false
+        id: "inspect_beacon_nw",
+        phase: "FASE 1 / 4 — ALLARME PERIMETRALE",
+        objective: "Controlla il Faro Nord-Ovest dove è scattato il sensore",
+        target: { x: -28, z: 10, y: 3.9 },
+        env: "ISPEZIONE PERIMETRO OVEST"
       },
       {
         id: "talk_salvini_radio",
-        phase: "FASE 1 / 4 — PRIME APPARIZIONI A DISTANZA",
-        objective: "Raggiungi Salvini al Piazzale Centrale e riferisci l'avvistamento",
-        target: () => ({ x: CREW.salvini.x, y: CREW.salvini.y }),
-        env: "PRUDENZA — SEGNALE STRANO",
-        alert: false
+        phase: "FASE 1 / 4 — ALLARME PERIMETRALE",
+        objective: "Riferisci l'avvistamento a Salvini alla Radio Centrale",
+        target: { x: 1.8, z: 17.2, y: 2.4 },
+        env: "CONTATTO VISIVO CONFERMATO"
       },
       {
-        id: "talk_dedja_brief",
-        phase: "FASE 2 / 4 — RILIEVI INTORNO AL CAMPO",
-        objective: "Vai da Dedja al Laboratorio Sud-Ovest per prendere lo Scanner",
-        target: () => ({ x: CREW.dedja.x, y: CREW.dedja.y }),
-        env: "TRIANGOLAZIONE TRACCE",
-        alert: false
+        id: "boost_generator",
+        phase: "FASE 2 / 4 — POTENZIAMENTO FARI",
+        objective: "Vai al Generatore a nord-est e sovralimenta i fari perimetrali",
+        target: { x: 19.7, z: 5.5, y: 1.9 },
+        env: "SOVRALIMENTAZIONE RETE"
       },
       {
-        id: "scan_west_crater",
-        phase: "FASE 2 / 4 — RILIEVI INTORNO AL CAMPO",
-        objective: "Scansiona il Cratere Cristallino a Ovest del campo",
-        target: () => ({ x: WORLD_OBJECTS.west_crystal.x, y: WORLD_OBJECTS.west_crystal.y }),
-        env: "PRESENZA RILEVATA A OVEST",
-        alert: false
+        id: "talk_oalgo_chase1",
+        phase: "FASE 2 / 4 — POTENZIAMENTO FARI",
+        objective: "Avvisa Oalgo accanto al Generatore prima che cali la nebbia",
+        target: { x: 18.8, z: 6.2, y: 2.4 },
+        env: "MOVIMENTO RILEVATO A EST"
       },
       {
-        id: "get_meteo_probe",
-        phase: "FASE 2 / 4 — RILIEVI INTORNO AL CAMPO",
-        objective: "Recupera la Sonda Meteo presso la Cresta Sud",
-        target: () => ({ x: WORLD_OBJECTS.meteo_probe.x, y: WORLD_OBJECTS.meteo_probe.y }),
-        env: "ZONA ESPOSTA A SUD",
-        alert: false
+        id: "chase1_shelter",
+        phase: "PERICOLO — INSEGUIMENTO IN CORSO",
+        objective: "CORRI AL RIPARO! Raggiungi l'ingresso di Casa Alfa (usa SHIFT)",
+        target: { x: -12.6, z: 14.0, y: 2.2 },
+        env: "ALLERTA ROSSA — KEIS IN AVVICINAMENTO",
+        isChase: true
       },
       {
-        id: "escape_to_lab",
-        phase: "FASE 2 / 4 — PRIMO CONTATTO RAVVICINATO!",
-        objective: "SCAPPA! Mettiti al riparo dentro il perimetro illuminato del Laboratorio!",
-        target: () => ({ x: -540, y: 640 }),
-        env: "ALLERTA — KEIS IN INSEGUIMENTO",
-        alert: true
+        id: "talk_faresin_shelter",
+        phase: "FASE 3 / 4 — RECUPERO DATI & DIFESE",
+        objective: "Parla con Faresin davanti a Casa Alfa dopo aver attivato l'impulso",
+        target: { x: -11.4, z: 12.6, y: 2.4 },
+        env: "PERIMETRO TEMPORANEAMENTE LIBERO"
       },
       {
-        id: "talk_dedja_after_chase",
-        phase: "FASE 2 / 4 — ANALISI DEL COMPORTAMENTO",
-        objective: "Parla con Dedja al riparo del Laboratorio",
-        target: () => ({ x: CREW.dedja.x, y: CREW.dedja.y }),
-        env: "LUCE = BARRIERA EFFICACE",
-        alert: false
+        id: "tune_drill_emitter",
+        phase: "FASE 3 / 4 — RECUPERO DATI & DIFESE",
+        objective: "Attiva l'Emettitore Sonico sulla Trivella Ovest per disturbare le Keis",
+        target: { x: -35.7, z: 24, y: 1.9 },
+        env: "DISTURBO FREQUENZA GRAVITAZIONALE"
       },
       {
-        id: "talk_oalgo_ship",
-        phase: "FASE 3 / 4 — GRIGLIA DIFENSIVA",
-        objective: "Raggiungi Oalgo vicino alla rampa della USV-11 Orione",
-        target: () => ({ x: CREW.oalgo.x, y: CREW.oalgo.y }),
-        env: "PREPARAZIONE DISSUASORI",
-        alert: false
+        id: "talk_dedja_lab",
+        phase: "FASE 3 / 4 — RECUPERO DATI & DIFESE",
+        objective: "Raggiungi Dedja al Laboratorio a sud-ovest per evacuare i dati",
+        target: { x: -20.2, z: 40.4, y: 2.4 },
+        env: "EVACUAZIONE DATI LABORATORIO"
       },
       {
-        id: "get_radar_relay",
-        phase: "FASE 3 / 4 — GRIGLIA DIFENSIVA",
-        objective: "Recupera il Relè Ausiliario a sud-est vicino alla Torre Radar",
-        target: () => ({ x: WORLD_OBJECTS.radar_relay.x, y: WORLD_OBJECTS.radar_relay.y }),
-        env: "ZONA EST SORVEGLIATA",
-        alert: false
+        id: "pickup_core",
+        phase: "FASE 3 / 4 — RECUPERO DATI & DIFESE",
+        objective: "Preleva il Nucleo Dati Criptato dal banco dello Spettrometro",
+        target: { x: -22, z: 42, y: 1.8 },
+        env: "TRASPORTO NUCLEO CRIPTATO"
       },
       {
-        id: "escape_to_ship",
-        phase: "FASE 3 / 4 — INSEGUIMENTO TRA LE ROCCE!",
-        objective: "CORRI! Porta il Relè al riparo sotto i fari della USV-11 Orione!",
-        target: () => ({ x: 0, y: -510 }),
-        env: "ALLERTA — DUE KEIS ALLE SPALLE",
-        alert: true
+        id: "talk_salvini_radar",
+        phase: "FASE 4 / 4 — TRASMISSIONE & RITIRATA",
+        objective: "Porta il Nucleo Dati a Salvini alla Torre Radar a sud-est",
+        target: { x: 21.6, z: 46.2, y: 2.4 },
+        env: "PREPARAZIONE TRASMISSIONE ORBITALE"
       },
       {
-        id: "activate_ship_grid",
-        phase: "FASE 3 / 4 — GRIGLIA DIFENSIVA",
-        objective: "Consegna il Relè a Oalgo e attiva la Griglia Fari della Orione",
-        target: () => ({ x: WORLD_OBJECTS.ship_grid.x, y: WORLD_OBJECTS.ship_grid.y }),
-        env: "ATTIVAZIONE PERIMETRO LUCE",
-        alert: false
+        id: "send_telemetry",
+        phase: "FASE 4 / 4 — TRASMISSIONE & RITIRATA",
+        objective: "Avvia la trasmissione d'emergenza sul Terminale della Torre Radar",
+        target: { x: 21.6, z: 48, y: 1.9 },
+        env: "UPLINK ORBITALE IN CORSO"
       },
       {
-        id: "talk_salvini_tower",
-        phase: "FASE 4 / 4 — RIENTRO AL RIFUGIO",
-        objective: "Raggiungi Salvini alla Torre Radar Sud-Est per l'allerta orbitale",
-        target: () => ({ x: CREW.salvini.x, y: CREW.salvini.y }),
-        env: "CREPUSCOLO GIOVIANO",
-        alert: false
+        id: "chase2_orione",
+        phase: "PERICOLO — RITIRATA ALLA NAVICELLA",
+        objective: "CORRI ALLA RAMPA DELLA USV-11 ORIONE! Non fermarti!",
+        target: { x: 0, z: -6.8, y: 2.4 },
+        env: "ALLERTA ROSSA — ACCERCHIAMENTO KEIS",
+        isChase: true
       },
       {
-        id: "final_escape_hab",
-        phase: "FASE 4 / 4 — CORSA VERSO CASA ALFA!",
-        objective: "SCAPPA CON SALVINI! Raggiungi l'ingresso sicuro di Casa Alfa!",
-        target: () => ({ x: -460, y: 140 }),
-        env: "ALLERTA MASSIMA — ACCERCHIAMENTO",
-        alert: true
-      },
-      {
-        id: "debrief_faresin_end",
-        phase: "FASE 4 / 4 — AL RIPARO",
-        objective: "Parla con Faresin davanti a Casa Alfa per chiudere il turno",
-        target: () => ({ x: CREW.faresin.x, y: CREW.faresin.y }),
-        env: "SQUADRA AL SICURO",
-        alert: false
+        id: "talk_faresin_orione",
+        phase: "FASE 4 / 4 — PORTA BLINDATA CHIUSA",
+        objective: "Parla con Faresin sulla rampa della Orione per chiudere l'airlock",
+        target: { x: 0, z: -8.2, y: 3.1 },
+        env: "EQUIPAGGIO AL SICURO A BORDO"
       }
     ];
 
     let currentStepIdx = 0;
     let carriedItem = null;
+    let suitIntegrity = 100;
+    let stamina = 100;
     let chaseActive = false;
-    let chaseTimer = 0;
+    let chaseMode = 0; // 1 = vers Casa Alfa, 2 = verso Orione
+    let chasePulseTimer = 0;
+    let keisSightingTimer = 0;
 
+    const objBox = document.getElementById("obj-box");
     const hudPhase = document.getElementById("hud-phase");
     const hudObjective = document.getElementById("hud-objective");
     const hudDist = document.getElementById("hud-dist");
     const hudEnv = document.getElementById("hud-env");
     const hudRep = document.getElementById("hud-rep");
+    const hudSuit = document.getElementById("hud-suit");
     const hudRoom = document.getElementById("hud-room");
     const hudCarry = document.getElementById("hud-carry");
-    const objBox = document.getElementById("obj-box");
-    const chaseBanner = document.getElementById("chase-banner");
-    const keisGlitch = document.getElementById("keis-glitch");
+    const staminaFill = document.getElementById("stamina-fill");
+    const chaseVignette = document.getElementById("chase-vignette");
     const toastMsg = document.getElementById("toast-msg");
     let toastTimer = null;
 
@@ -1302,11 +1915,58 @@
       }
     }
 
+    function updateSuitHUD() {
+      hudSuit.textContent = suitIntegrity + "%";
+      hudSuit.style.color = suitIntegrity > 60 ? "#4cd98b" : suitIntegrity > 30 ? "#e28b3b" : "#ff5947";
+    }
+
     function showObjectToast(text) {
       toastMsg.textContent = text;
       toastMsg.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastMsg.classList.remove("show"), 3900);
+      toastTimer = setTimeout(() => toastMsg.classList.remove("show"), 4000);
+    }
+
+    function stopAllKeis() {
+      chaseActive = false;
+      chaseMode = 0;
+      chaseVignette.style.opacity = "0";
+      objBox.classList.remove("danger");
+      keisPool.forEach(k => {
+        k.active = false;
+        k.group.visible = false;
+      });
+    }
+
+    function startChase(mode) {
+      chaseActive = true;
+      chaseMode = mode;
+      objBox.classList.add("danger");
+      playKeisChime();
+
+      if (mode === 1) {
+        // 2 Keis appaiono a est del Generatore mentre scappi verso Casa Alfa (-12.6, 14)
+        keisPool[0].group.position.set(36, 2.7, -8);
+        keisPool[0].active = true;
+        keisPool[0].group.visible = true;
+
+        keisPool[1].group.position.set(34, 2.7, 22);
+        keisPool[1].active = true;
+        keisPool[1].group.visible = true;
+      } else if (mode === 2) {
+        // 3 Keis appaiono attorno alla Torre Radar (24, 48) mentre corri verso la Orione (0, -6.8)
+        keisPool[0].group.position.set(42, 2.8, 56);
+        keisPool[0].active = true;
+        keisPool[0].group.visible = true;
+
+        keisPool[1].group.position.set(4, 2.8, 62);
+        keisPool[1].active = true;
+        keisPool[1].group.visible = true;
+
+        keisPool[2].group.position.set(38, 2.8, 28);
+        keisPool[2].active = true;
+        keisPool[2].group.visible = true;
+      }
     }
 
     function updateStepUI() {
@@ -1315,31 +1975,46 @@
       hudPhase.textContent = s.phase;
       hudObjective.textContent = s.objective;
       hudEnv.textContent = s.env;
-      hudEnv.style.color = s.alert ? "#e85348" : (currentStepIdx >= 3 ? "#e28b3b" : "#4cd98b");
+      hudEnv.style.color = s.isChase ? "#ff5947" : "#e28b3b";
       hudRep.textContent = sessionRep;
-      objBox.classList.toggle("alert", !!s.alert);
-      chaseBanner.style.display = s.alert ? "block" : "none";
+      marker.position.set(s.target.x, s.target.y, s.target.z);
 
-      // Posizionamento dinamico dell'equipaggio e delle Keis in base alla fase
-      if (s.id === "talk_oalgo_ship") {
-        CREW.oalgo.x = 120;
-        CREW.oalgo.y = -530;
-        CREW.oalgo.angle = 1.5;
-        spawnObserverKeis([
-          { x: 1050, y: 740, mode: "observe" },
-          { x: -1020, y: 380, mode: "observe" }
-        ]);
+      // Spostamenti realistici dell'equipaggio durante le fasi
+      if (s.id === "talk_faresin_shelter") {
+        // Dopo il primo inseguimento, Oalgo si ripara vicino a Casa Alfa
+        npcOalgo.x = -11.4;
+        npcOalgo.z = 16.2;
+        npcOalgo.group.position.set(-11.4, 0, 16.2);
+        npcOalgo.col.x = -11.4;
+        npcOalgo.col.z = 16.2;
       }
 
-      if (s.id === "talk_salvini_tower") {
-        CREW.salvini.x = 575;
-        CREW.salvini.y = 845;
-        CREW.salvini.angle = -2.2;
-        spawnObserverKeis([
-          { x: 980, y: 960, mode: "observe" },
-          { x: 180, y: 1120, mode: "observe" },
-          { x: -940, y: 920, mode: "observe" }
-        ]);
+      if (s.id === "talk_salvini_radar") {
+        // Salvini raggiunge la Torre Radar a sud-est per preparare l'uplink
+        npcSalvini.x = 21.6;
+        npcSalvini.z = 46.2;
+        npcSalvini.group.position.set(21.6, 0, 46.2);
+        npcSalvini.col.x = 21.6;
+        npcSalvini.col.z = 46.2;
+      }
+
+      if (s.id === "chase2_orione") {
+        // Tutti i compagni si stanno già ritirando sulla rampa della USV-11 Orione
+        npcFaresin.x = -0.8; npcFaresin.y = 1.25; npcFaresin.z = -8.2;
+        npcFaresin.group.position.set(-0.8, 1.25, -8.2);
+        npcFaresin.col.x = -0.8; npcFaresin.col.z = -8.2;
+
+        npcOalgo.x = 0.8; npcOalgo.y = 1.25; npcOalgo.z = -8.4;
+        npcOalgo.group.position.set(0.8, 1.25, -8.4);
+        npcOalgo.col.x = 0.8; npcOalgo.col.z = -8.4;
+
+        npcDedja.x = -0.7; npcDedja.y = 0.9; npcDedja.z = -6.8;
+        npcDedja.group.position.set(-0.7, 0.9, -6.8);
+        npcDedja.col.x = -0.7; npcDedja.col.z = -6.8;
+
+        npcSalvini.x = 0.7; npcSalvini.y = 0.9; npcSalvini.z = -6.8;
+        npcSalvini.group.position.set(0.7, 0.9, -6.8);
+        npcSalvini.col.x = 0.7; npcSalvini.col.z = -6.8;
       }
     }
 
@@ -1354,13 +2029,10 @@
     }
 
     /* =========================================================================
-       6. MOTORE DIALOGHI (MACCHINA DA SCRIVERE + RITRATTO + 3 OPZIONI)
+       10. MOTORE DIALOGHI (MACCHINA DA SCRIVERE + 3 OPZIONI DI RISPOSTA)
     ========================================================================= */
     const dlgBox = document.getElementById("dialogue-box");
-    const dlgPortrait = document.getElementById("dlg-portrait");
-    const dlgPortraitCtx = dlgPortrait.getContext("2d");
     const dlgSpeaker = document.getElementById("dlg-speaker");
-    const dlgRole = document.getElementById("dlg-role");
     const dlgText = document.getElementById("dlg-text");
     const dlgChoices = document.getElementById("dlg-choices");
     const dlgHint = document.getElementById("dlg-hint");
@@ -1375,6 +2047,7 @@
 
     function startDialogue(lines, onComplete) {
       state = "dialogue";
+      if (document.pointerLockElement) document.exitPointerLock();
       activeDialogue = lines;
       dlgIndex = 0;
       dlgOnComplete = onComplete;
@@ -1442,15 +2115,7 @@
     function renderDialogueLine() {
       clearInterval(typingTimer);
       const line = activeDialogue[dlgIndex];
-      const who = line.who || "sistema";
-      const meta = CHAR_META[who] || CHAR_META.sistema;
-
-      dlgPortraitCtx.imageSmoothingEnabled = false;
-      dlgPortraitCtx.clearRect(0, 0, 64, 64);
-      dlgPortraitCtx.drawImage(PORTRAITS[who] || PORTRAITS.sistema, 0, 0, 64, 64);
-
       dlgSpeaker.textContent = line.speaker.endsWith(":") ? line.speaker : line.speaker + ":";
-      dlgRole.textContent = meta.role;
       fullLineText = line.text;
       dlgText.textContent = "";
       dlgChoices.style.display = "none";
@@ -1466,7 +2131,7 @@
         if (charPos >= fullLineText.length) {
           finishTypingImmediately();
         }
-      }, 22);
+      }, 24);
     }
 
     function handleDialogueAdvance() {
@@ -1494,651 +2159,586 @@
       dlgOnComplete = null;
       state = "playing";
       if (cb) cb();
+      if (state === "playing") requestLock();
     }
 
     btnDlgNext.addEventListener("click", handleDialogueAdvance);
     dlgText.addEventListener("click", handleDialogueAdvance);
 
     /* =========================================================================
-       7. INTERAZIONI: COMPAGNI, OGGETTI E INNESCHI INSEGUIMENTO
+       11. INTERAZIONI: EQUIPAGGIO (STILE GTA TESO) + STRUMENTI DEL CAMPO
     ========================================================================= */
-    function getInteractables() {
-      const list = [
-        { id: "talk_faresin", x: CREW.faresin.x, y: CREW.faresin.y, r: 72, label: "Parla con Faresin" },
-        { id: "talk_salvini", x: CREW.salvini.x, y: CREW.salvini.y, r: 72, label: "Parla con Salvini" },
-        { id: "talk_oalgo",   x: CREW.oalgo.x,   y: CREW.oalgo.y,   r: 72, label: "Parla con Oalgo" },
-        { id: "talk_dedja",   x: CREW.dedja.x,   y: CREW.dedja.y,   r: 72, label: "Parla con Dedja" },
-        { id: "radio",        x: -10,            y: 235,           r: 68, label: "Radio Avamposto FM" },
-        { id: "obj_hab",      x: -460,           y: 140,           r: 76, label: "Esamina Ingresso Casa Alfa" },
-        { id: "obj_gen",      x: 580,            y: -280,          r: 95, label: "Esamina Generatore Termico" }
+    function getDynamicInteractables() {
+      return [
+        { id: "talk_faresin",       x: npcFaresin.x, z: npcFaresin.z, r: 2.8, label: "Parla con Faresin" },
+        { id: "talk_salvini",       x: npcSalvini.x, z: npcSalvini.z, r: 2.8, label: "Parla con Salvini" },
+        { id: "talk_oalgo",         x: npcOalgo.x,   z: npcOalgo.z,   r: 2.8, label: "Parla con Oalgo" },
+        { id: "talk_dedja",         x: npcDedja.x,   z: npcDedja.z,   r: 2.8, label: "Parla con Dedja" },
+
+        { id: "inspect_beacon_nw",  x: beaconX,      z: beaconZ,      r: 2.8, label: "Ispeziona Faro Nord-Ovest" },
+        { id: "boost_generator",    x: genX - 2.3,   z: genZ + 1.5,   r: 2.6, label: "Console Generatore Termico" },
+        { id: "hab_pulse",          x: habX + 5.6,   z: habZ - 2.3,   r: 2.8, label: "Console Impulso Difensivo Casa Alfa" },
+        { id: "tune_drill_emitter", x: drillX + 2.3, z: drillZ,       r: 2.7, label: "Emettitore Sonico Trivella" },
+        { id: "pickup_core",        x: labX,         z: labZ,         r: 2.7, label: "Spettrometro & Nucleo Dati" },
+        { id: "send_telemetry",     x: radarX - 2.4, z: radarZ,       r: 2.7, label: "Terminale Uplink Torre Radar" },
+
+        { id: "obj_ship_hull",      x: 0,            z: -8.6,         r: 2.8, label: "Portellone USV-11 Orione" }
       ];
-
-      if (WORLD_OBJECTS.battery_cells.visible) {
-        list.push({ id: "get_battery", x: WORLD_OBJECTS.battery_cells.x, y: WORLD_OBJECTS.battery_cells.y, r: 68, label: "Raccogli Celle Batteria" });
-      }
-      list.push({ id: "activate_east_beacon", x: WORLD_OBJECTS.east_beacon.x, y: WORLD_OBJECTS.east_beacon.y, r: 76, label: "Faro Perimetrale Est" });
-      list.push({ id: "scan_west_crater", x: WORLD_OBJECTS.west_crystal.x, y: WORLD_OBJECTS.west_crystal.y, r: 92, label: "Scansiona Cratere Cristallino" });
-      if (WORLD_OBJECTS.meteo_probe.visible) {
-        list.push({ id: "get_meteo_probe", x: WORLD_OBJECTS.meteo_probe.x, y: WORLD_OBJECTS.meteo_probe.y, r: 74, label: "Recupera Sonda Meteo" });
-      }
-      if (WORLD_OBJECTS.radar_relay.visible) {
-        list.push({ id: "get_radar_relay", x: WORLD_OBJECTS.radar_relay.x, y: WORLD_OBJECTS.radar_relay.y, r: 74, label: "Recupera Relè Ausiliario" });
-      }
-      list.push({ id: "activate_ship_grid", x: WORLD_OBJECTS.ship_grid.x, y: WORLD_OBJECTS.ship_grid.y, r: 78, label: "Quadro Fari USV-11 Orione" });
-
-      return list;
     }
 
     function getNearbyInteractable() {
       let best = null;
-      let bestD = Infinity;
-      for (const it of getInteractables()) {
-        const d = Math.hypot(player.x - it.x, player.y - it.y);
-        if (d < it.r && d < bestD) {
-          bestD = d;
+      let bestDist = Infinity;
+      for (const it of getDynamicInteractables()) {
+        const d = Math.hypot(playerX - it.x, playerZ - it.z);
+        if (d < it.r && d < bestDist) {
+          bestDist = d;
           best = it;
         }
       }
       return best;
     }
 
-    function openFreeChat(who) {
-      if (who === "faresin") {
-        startDialogue([{
-          who: "faresin",
-          speaker: "Faresin",
-          text: "Teniamo sempre un occhio sui coni di luce. Finché restiamo vicini ai fari dell'avamposto e alla Orione abbiamo pieno controllo.",
-          choices: [
-            { label: "Con questa squadra non ho dubbi.", rep: 10, reply: { who: "faresin", speaker: "Faresin", text: "Bella risposta. Continuiamo a muoverci con testa." } },
-            { label: "Hai mai visto qualcosa di simile alle Keis nei rapporti NASA?", rep: 5, reply: { who: "faresin", speaker: "Faresin", text: "Zero assoluto. Chiavi d'ottone gigantesche con un volto scolpito... sembra roba fuori dal mondo." } },
-            { label: "Procedo con gli obiettivi del turno.", rep: 5, reply: { who: "faresin", speaker: "Faresin", text: "Ricevuto, resto in ascolto sulla radio." } }
-          ]
-        }], null);
-      } else if (who === "salvini") {
-        startDialogue([{
-          who: "salvini",
-          speaker: "Salvini",
-          text: "Quando quei cosi si avvicinano, la radio inizia a fare un tintinnio come un mazzo di chiavi sbattuto su un tavolo di ferro.",
-          choices: [
-            { label: "Almeno ci fa da allarme naturale.", rep: 10, reply: { who: "salvini", speaker: "Salvini", text: "Già, meglio di qualsiasi sensore radar!" } },
-            { label: "Tieni accesa la musica quando la situazione è calma.", rep: 5, reply: { who: "salvini", speaker: "Salvini", text: "Sempre! Un po' di chill aiuta a non farsi venire la paranoia." } },
-            { label: "Resta pronto a trasmettere in orbita.", rep: 5, reply: { who: "salvini", speaker: "Salvini", text: "Dito sul pulsante, capo." } }
-          ]
-        }], null);
-      } else if (who === "oalgo") {
-        startDialogue([{
-          who: "oalgo",
-          speaker: "Oalgo",
-          text: "Ho controllato tre volte i portelloni della Orione: chiusi ermeticamente. Qui non entra nessuno senza codice.",
-          choices: [
-            { label: "Ottimo lavoro con la sicurezza della nave.", rep: 10, reply: { who: "oalgo", speaker: "Oalgo", text: "Bella, se serve un passaggio veloce dentro la rampa è sempre pronta." } },
-            { label: "Secondo te perché hanno la forma di chiavi antiche?", rep: 5, reply: { who: "oalgo", speaker: "Oalgo", text: "Non ne ho idea, ma non ho nessuna intenzione di scoprire quale serratura aprano." } },
-            { label: "Continua a tenere d'occhio i generatori.", rep: 5, reply: { who: "oalgo", speaker: "Oalgo", text: "Subito, tensione stabile al 100%." } }
-          ]
-        }], null);
-      } else if (who === "dedja") {
-        startDialogue([{
-          who: "dedja",
-          speaker: "Dedja",
-          text: "Ogni volta che una Keis si ferma a guardarci, lo spettrometro registra un picco magnetico identico al metallo dei nostri portelloni.",
-          choices: [
-            { label: "Quindi studiano le nostre attrezzature?", rep: 10, reply: { who: "dedja", speaker: "Dedja", text: "Sembra quasi che ci stiano osservando per capire chi siamo." } },
-            { label: "Basta che restino fuori dal laboratorio.", rep: 5, reply: { who: "dedja", speaker: "Dedja", text: "I fari UV e alogeni le tengono a distanza di sicurezza." } },
-            { label: "Salva tutti i tracciati per il rapporto.", rep: 5, reply: { who: "dedja", speaker: "Dedja", text: "Già salvati su doppio backup." } }
-          ]
-        }], null);
+    function openFreeAstronautChat(npcId) {
+      if (npcId === "talk_faresin") {
+        startDialogue([
+          {
+            speaker: "Faresin",
+            text: "Non mi piace come si muovono quelle cose nel buio. Non camminano e non volano come droni: scivolano nell'aria senza fare un soffio.",
+            choices: [
+              {
+                label: "Restiamo sempre a portata dei fari principali.",
+                rep: 10,
+                reply: { speaker: "Faresin", text: "Esatto, nessuno deve allontanarsi da solo fuori dal cono di luce." }
+              },
+              {
+                label: "Hai mai visto qualcosa di simile nei fascicoli NASA?",
+                rep: 5,
+                reply: { speaker: "Faresin", text: "Mai. Sembrano chiavi d'oro gigantesche con un volto scolpito... non ha alcun senso." }
+              },
+              {
+                label: "Teniamo pronti i motori della Orione per sicurezza.",
+                rep: 10,
+                reply: { speaker: "Faresin", text: "Già in pre-riscaldamento. Se serve, decolliamo in novanta secondi." }
+              }
+            ]
+          }
+        ], null);
+        return;
+      }
+
+      if (npcId === "talk_salvini") {
+        startDialogue([
+          {
+            speaker: "Salvini",
+            text: "Ogni volta che una di quelle chiavi giganti passa vicino ai ripetitori, l'audio nelle cuffie frigge come se ci fosse un temporale a due metri.",
+            choices: [
+              {
+                label: "Se perdi il contatto vocale rientra subito alla nave.",
+                rep: 10,
+                reply: { speaker: "Salvini", text: "Ricevuto, non faccio l'eroe nel buio." }
+              },
+              {
+                label: "Hai registrato il suono che emettono?",
+                rep: 5,
+                reply: { speaker: "Salvini", text: "Sì, sembra un gong di ottone suonato sott'acqua." }
+              },
+              {
+                label: "Tieni d'occhio il settore sud-est.",
+                rep: 5,
+                reply: { speaker: "Salvini", text: "Occhi fissi sulle creste, tranquilo." }
+              }
+            ]
+          }
+        ], null);
+        return;
+      }
+
+      if (npcId === "talk_oalgo") {
+        startDialogue([
+          {
+            speaker: "Oalgo",
+            text: "Ho messo i riflettori al massimo della potenza. Appena la luce le colpisce sembrano rallentare per un attimo, come se gli desse fastidio.",
+            choices: [
+              {
+                label: "Ottima intuizione, la luce forte è la nostra prima difesa.",
+                rep: 10,
+                reply: { speaker: "Oalgo", text: "Sì, finché il generatore regge non ci vengono addosso al buio." }
+              },
+              {
+                label: "Quanto reggono le lampade a questo voltaggio?",
+                rep: 5,
+                reply: { speaker: "Oalgo", text: "Un paio d'ore prima di surriscaldarsi, ci basta e avanza." }
+              },
+              {
+                label: "Resta vicino alle strutture illuminati.",
+                rep: 5,
+                reply: { speaker: "Oalgo", text: "Ci puoi contare." }
+              }
+            ]
+          }
+        ], null);
+        return;
+      }
+
+      if (npcId === "talk_dedja") {
+        startDialogue([
+          {
+            speaker: "Dedja",
+            text: "Sto comprimendo tutti gli spettri prima di staccare i cavi. Quei cosi non sono fatti di metallo terrestre: hanno una densità che piega il campo magnetico locale.",
+            choices: [
+              {
+                label: "Fai in fretta, appena hai il nucleo dati ci muoviamo.",
+                rep: 10,
+                reply: { speaker: "Dedja", text: "Quasi fatto, manca l'ultimo pacchetto di telemetria." }
+              },
+              {
+                label: "Pensi che ci stiano solo osservando?",
+                rep: 5,
+                reply: { speaker: "Dedja", text: "Finora sì... ma stanno stringendo il cerchio attorno al campo." }
+              },
+              {
+                label: "Ottimo lavoro sotto pressione, Dedja.",
+                rep: 10,
+                reply: { speaker: "Dedja", text: "Grazie, non voglio lasciare qui nemmeno un byte." }
+              }
+            ]
+          }
+        ], null);
       }
     }
 
     function handleInteract(it) {
       const stepId = STEPS[currentStepIdx]?.id;
 
-      // Oggetti descrittivi & Radio
-      if (it.id === "radio") {
-        toggleRadio();
-        return;
-      }
-      if (it.id === "obj_hab") {
-        showObjectToast("Modulo Abitativo Casa Alfa: zona sicura pressurizzata e protetta dai fari.");
-        return;
-      }
-      if (it.id === "obj_gen") {
-        showObjectToast("Generatore Termoelettrico: alimenta tutte le torrette luminose del campo.");
+      if (it.id === "obj_ship_hull") {
+        showObjectToast("USV-11 Orione: reattori in stand-by caldo, pronti all'evacuazione rapida.");
         return;
       }
 
-      // FASE 1
+      // FASE 1: ALLARME & AVVISTAMENTO KEIS AL FARO NORD-OVEST
       if (it.id === "talk_faresin") {
-        if (stepId === "talk_faresin_start") {
-          startDialogue([{
-            who: "faresin",
-            speaker: "Faresin",
-            text: "Buongiorno. Stanotte i sensori non hanno più suonato, ma non voglio lasciare punti ciechi intorno all'accampamento. Prendi le celle batteria da Oalgo al generatore e riattiva il Faro Perimetrale Est.",
-            choices: [
-              {
-                label: "Parto subito, meglio avere tutto il perimetro illuminato.",
-                rep: 15,
-                choiceKey: "cap4_attitude",
-                choiceVal: "vigile",
-                reply: { who: "faresin", speaker: "Faresin", text: "Esatto. Fai un salto al generatore a nord-est, prendi le celle e accendi quel faro." }
-              },
-              {
-                label: "Secondo te ieri sera era solo un riflesso sulle rocce?",
-                rep: 10,
-                choiceKey: "cap4_attitude",
-                choiceVal: "razionale",
-                reply: { who: "faresin", speaker: "Faresin", text: "Lo scopriremo presto. Intanto prendi le celle al generatore e sistema il faro a est." }
-              },
-              {
-                label: "Se spunta qualcosa fuori dal campo lo affrontiamo insieme.",
-                rep: 15,
-                choiceKey: "cap4_attitude",
-                choiceVal: "deciso",
-                reply: { who: "faresin", speaker: "Faresin", text: "Sempre uniti. Vai pure al generatore a nord-est per le batterie." }
-              }
-            ]
-          }], () => advanceStep());
-        } else if (stepId === "debrief_faresin_end") {
-          startDialogue([{
-            who: "faresin",
-            speaker: "Faresin",
-            text: "Siete tutti interi, questo conta più di qualsiasi dato. Abbiamo visto con i nostri occhi cosa si muove fuori: quelle grandi chiavi dorate dal volto immobile... le Keis. Non sembrano attaccarci a vista, ma ci stanno testando.",
-            choices: [
-              {
-                label: "Prepariamo un piano per capire cosa vogliono e come comunicare.",
-                rep: 25,
-                choiceKey: "cap4_ending_plan",
-                choiceVal: "contatto",
-                reply: { who: "faresin", speaker: "Faresin", text: "Ci vuole sangue freddo, ma potrebbe essere l'unica strada. Stanotte blindiamo Casa Alfa e ci prepariamo." }
-              },
-              {
-                label: "Rinforziamo le difese luminose e teniamo pronta la Orione al decollo.",
-                rep: 25,
-                choiceKey: "cap4_ending_plan",
-                choiceVal: "difesa",
-                reply: { who: "faresin", speaker: "Faresin", text: "Ottima mossa. Oalgo e Salvini controlleranno turni e motori fino all'alba." }
-              },
-              {
-                label: "Domani mattina faremo una sortita mirata per trovare il loro punto d'origine.",
-                rep: 20,
-                choiceKey: "cap4_ending_plan",
-                choiceVal: "ricognizione",
-                reply: { who: "faresin", speaker: "Faresin", text: "D'accordo, ma solo in formazione completa. Ora rientriamo tutti al riparo." }
-              }
-            ]
-          }], () => advanceStep());
+        if (stepId === "talk_faresin_alert") {
+          startDialogue([
+            {
+              speaker: "Faresin",
+              text: "Meno male che sei fuori. Il sensore perimetrale nord-ovest è appena scattato di nuovo, ma dalle telecamere di Casa Alfa non si capisce cosa sia passato davanti al faro. Vai a dare un'occhiata veloce?",
+              choices: [
+                {
+                  label: "Vado subito al faro nord-ovest, tengo il canale aperto.",
+                  rep: 15,
+                  choiceKey: "cap4_stance",
+                  choiceVal: "deciso",
+                  reply: { speaker: "Faresin", text: "Perfetto. Non oltrepassare il faro nel buio, guarda e torna subito a riferire." }
+                },
+                {
+                  label: "Chiedi a tutti di radunarsi vicino alle luci principali.",
+                  rep: 15,
+                  choiceKey: "cap4_stance",
+                  choiceVal: "protettivo",
+                  reply: { speaker: "Faresin", text: "Già fatto: Salvini è alla radio centrale e Oalgo controlla il generatore. Vai pure al faro nord-ovest." }
+                },
+                {
+                  label: "Sarà qualche masso spostato dal vento gioviano.",
+                  rep: 10,
+                  choiceKey: "cap4_stance",
+                  choiceVal: "scettico",
+                  reply: { speaker: "Faresin", text: "Lo spero anch'io, ma meglio verificare il faro nord-ovest con i nostri occhi." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else if (stepId === "talk_faresin_shelter") {
+          startDialogue([
+            {
+              speaker: "Faresin",
+              text: "L'impulso sonico di Casa Alfa le ha respinte nel buio! Le hai viste da vicino... sono enormi chiavi d'oro con un volto umano scolpito sopra. Dedja è ancora laggiù al laboratorio a sud-ovest!",
+              choices: [
+                {
+                  label: "Prima accendo l'emettitore sulla trivella ovest per coprirci le spalle, poi vado da Dedja.",
+                  rep: 20,
+                  choiceKey: "cap4_defense",
+                  choiceVal: "tattico",
+                  reply: { speaker: "Faresin", text: "Mossa intelligente! L'emettitore della trivella disturberà il loro campo magnetico mentre raggiungi Dedja." }
+                },
+                {
+                  label: "Corro a prendere Dedja e i suoi dati prima che tornino!",
+                  rep: 15,
+                  choiceKey: "cap4_defense",
+                  choiceVal: "diretto",
+                  reply: { speaker: "Faresin", text: "Passa prima dalla trivella ovest ad attivare l'emettitore sonico, ti darà minuti preziosi!" }
+                },
+                {
+                  label: "Tu e Oalgo preparate la rampa della Orione per ogni evenienza.",
+                  rep: 15,
+                  choiceKey: "cap4_defense",
+                  choiceVal: "prudente",
+                  reply: { speaker: "Faresin", text: "Ricevuto! Noi teniamo pronta la nave, tu attiva l'emettitore alla trivella e recupera Dedja." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else if (stepId === "talk_faresin_orione") {
+          startDialogue([
+            {
+              speaker: "Faresin",
+              text: "Ci siamo tutti! Oalgo, Salvini, Dedja... dentro subito! Abbasso il portellone blindato prima che quelle cose provino a salire sulla rampa!",
+              choices: [
+                {
+                  label: "Sigilla il portellone e attiva gli scudi termici dello scafo!",
+                  rep: 25,
+                  reply: { speaker: "Faresin", text: "Portellone bloccato! Siamo al sicuro dentro la Orione, almeno per stanotte." }
+                },
+                {
+                  label: "Tutti interi? Controllate le tute e i dati di Dedja.",
+                  rep: 20,
+                  reply: { speaker: "Dedja", text: "Tutto intatto! E abbiamo la registrazione completa delle Keis." }
+                },
+                {
+                  label: "Chiudi tutto! Domani decideremo la prossima mossa.",
+                  rep: 20,
+                  reply: { speaker: "Faresin", text: "Airlock sigillato. Ce l'abbiamo fatta per un soffio." }
+                }
+              ]
+            }
+          ], () => advanceStep());
         } else {
-          openFreeChat("faresin");
+          openFreeAstronautChat("talk_faresin");
         }
         return;
       }
 
-      if (it.id === "get_battery") {
-        if (stepId === "get_battery") {
-          WORLD_OBJECTS.battery_cells.visible = false;
-          setCarriedItem("CELLE BATTERIA AD ALTA CAPACITÀ");
-          playTone(420, 0.14, "triangle", 0.05, 640);
-          showObjectToast("Celle Batteria raccolte! Portale al Faro Perimetrale Est.");
-          advanceStep();
-        } else {
-          showObjectToast("Scorta batterie al litio del generatore.");
-        }
-        return;
-      }
-
-      if (it.id === "activate_east_beacon") {
-        if (stepId === "activate_east_beacon") {
-          WORLD_OBJECTS.east_beacon.active = true;
-          setCarriedItem(null);
+      if (it.id === "inspect_beacon_nw") {
+        if (stepId === "inspect_beacon_nw") {
+          // Fa comparire una Keis silenziosa a ~36m nel buio nord-ovest!
+          const k = keisPool[0];
+          k.group.position.set(-54, 2.9, -12);
+          k.group.visible = true;
+          k.aura.intensity = 2.2;
+          keisSightingTimer = 4.2;
           playKeisChime();
-          keisGlitch.style.opacity = "0.45";
-          setTimeout(() => { keisGlitch.style.opacity = "0"; }, 1400);
 
-          // Compaiono 2 Keis immobili a distanza oltre i massi ad est!
-          spawnObserverKeis([
-            { x: 1120, y: -40, mode: "observe" },
-            { x: 1180, y: 210, mode: "observe" }
-          ]);
+          yaw = Math.atan2(-(-54 - playerX), -(-12 - playerZ));
+          pitch = 0.03;
 
-          startDialogue([{
-            who: "sistema",
-            speaker: "Faro Perimetrale Est",
-            text: "[FARO ATTIVO] Fascio alogeno proiettato verso la pianura est... Aspetta: a 30 metri oltre i massi, due sagome dorate a forma di grande chiave stanno fluttuando immobili fissandoti.",
-            choices: [
-              {
-                label: "Resta immobile un istante a osservarle prima di rientrare.",
-                rep: 15,
-                reply: { who: "sistema", speaker: "Telemetria Tuta", text: "Nessun movimento ostile: inclinano leggermente la testa scolpita, poi arretrano nella foschia. Avvisa subito Salvini." }
-              },
-              {
-                label: "Punta la torcia della tuta direttamente verso di loro.",
-                rep: 15,
-                reply: { who: "sistema", speaker: "Telemetria Tuta", text: "Al contatto con il fascio diretto, le due Keis emettono un rintocco metallico e svaniscono oltre le rocce. Corri da Salvini." }
-              },
-              {
-                label: "Indietreggia subito con passo svelto verso il centro del campo.",
-                rep: 10,
-                reply: { who: "sistema", speaker: "Telemetria Tuta", text: "Distanza di sicurezza ripristinata. Raggiungi Salvini al piazzale centrale." }
-              }
-            ]
-          }], () => {
-            spawnObserverKeis([]);
-            advanceStep();
-          });
+          startDialogue([
+            {
+              speaker: "Sensore Perimetrale Nord-Ovest",
+              text: "[CONTATTO VISIVO — 36m] Nel buio oltre il faro fluttua una gigantesca chiave dorata con un volto umano scolpito nell'anello. Rimane immobile a mezz'aria... poi svanisce nella foschia.",
+              choices: [
+                {
+                  label: "Torna subito alla Radio Centrale da Salvini!",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Salvini", text: "Ehi, ho appena visto anch'io una sagoma dorata passare vicino ai pannelli solari! Vieni qui alla radio centrale!" }
+                },
+                {
+                  label: "Scatta una foto telemetrica prima che sparisca.",
+                  rep: 20,
+                  reply: { speaker: "Interfono — Salvini", text: "L'hai vista anche tu?! Vieni subito qui al centro del campo alla radio!" }
+                },
+                {
+                  label: "Avvisa via radio tutto l'avamposto.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Salvini", text: "Ricevuto forte e chiaro! Raggiungimi alla radio centrale, dobbiamo potenziare subito i fari." }
+                }
+              ]
+            }
+          ], () => advanceStep());
         } else {
-          showObjectToast("Faro Perimetrale Est: attivo, illumina il settore orientale.");
+          showObjectToast("Faro Nord-Ovest: sensore di prossimità ancora in stato d'allerta.");
         }
         return;
       }
 
       if (it.id === "talk_salvini") {
         if (stepId === "talk_salvini_radio") {
-          startDialogue([{
-            who: "salvini",
-            speaker: "Salvini",
-            text: "Chiavi giganti d'oro con una faccia scolpita sopra?! E io che pensavo fosse interferenza sulla radio! Due minuti fa ho sentito un tintinnio metallico in cuffia. Come la gestiamo con gli altri?",
-            choices: [
-              {
-                label: "Avvisiamo subito tutta la squadra con calma, niente segreti.",
-                rep: 20,
-                choiceKey: "cap4_team_comms",
-                choiceVal: "trasparente",
-                reply: { who: "salvini", speaker: "Salvini", text: "Hai ragione, meglio che tutti sappiano cosa guardarsi intorno. Dedja ti cercava al laboratorio a sud-ovest!" }
-              },
-              {
-                label: "Manteniamo un tono freddo e tecnico per non creare panico.",
-                rep: 15,
-                choiceKey: "cap4_team_comms",
-                choiceVal: "freddo",
-                reply: { who: "salvini", speaker: "Salvini", text: "Recepito, parlo solo di 'entità non identificate'. Intanto vai da Dedja al laboratorio a sud-ovest." }
-              },
-              {
-                label: "Teniamo il canale radio corto e muoviamoci solo a coppie o sotto i fari.",
-                rep: 15,
-                choiceKey: "cap4_team_comms",
-                choiceVal: "tattico",
-                reply: { who: "salvini", speaker: "Salvini", text: "Ottima regola. Dedja ti aspetta al laboratorio a sud-ovest per i rilievi." }
-              }
-            ]
-          }], () => advanceStep());
-        } else if (stepId === "talk_salvini_tower") {
-          startDialogue([{
-            who: "salvini",
-            speaker: "Salvini",
-            text: "Pacchetto di allerta inviato al ripetitore orbitale! Ma guardati alle spalle lungo il sentiero verso Casa Alfa: stanno scendendo dalle rocce in tre! Corriamo al rifugio!",
-            choices: [
-              {
-                label: "Scatta verso Casa Alfa, ti copro le spalle!",
-                rep: 20,
-                reply: { who: "salvini", speaker: "Salvini", text: "Via via via! Non fermarti finché non siamo sotto i fari di Casa Alfa!" }
-              },
-              {
-                label: "Usa lo scatto [SHIFT] e taglia tra i crateri!",
-                rep: 15,
-                reply: { who: "salvini", speaker: "Salvini", text: "Ti seguo a ruota! Corriamo all'ingresso di Casa Alfa!" }
-              },
-              {
-                label: "Avvisa Faresin di tenere aperto l'ingresso!",
-                rep: 20,
-                reply: { who: "faresin", speaker: "Interfono — Faresin", text: "Portello di Casa Alfa aperto e fari al massimo! Correte dentro!" }
-              }
-            ]
-          }], () => {
-            // Avvia inseguimento finale verso Casa Alfa!
-            CREW.salvini.x = -410;
-            CREW.salvini.y = 175;
-            CREW.salvini.angle = 0.2;
-            startChaseSequence([
-              { x: 420, y: 690, speed: 245 },
-              { x: 640, y: 520, speed: 235 },
-              { x: 240, y: 920, speed: 230 }
-            ]);
-            advanceStep();
-          });
-        } else {
-          openFreeChat("salvini");
-        }
-        return;
-      }
-
-      // FASE 2
-      if (it.id === "talk_dedja") {
-        if (stepId === "talk_dedja_brief") {
-          setCarriedItem("SCANNER ELETTROMAGNETICO");
-          startDialogue([{
-            who: "dedja",
-            speaker: "Dedja",
-            text: "Salvini mi ha appena aggiornato. Ho triangolato due anomalie intorno al campo: una nel Cratere Cristallino a ovest e una vicino alla Sonda Meteo a sud. Prendi lo scanner e controllale, ma non allontanarti troppo.",
-            choices: [
-              {
-                label: "Vado prima al Cratere Cristallino a ovest.",
-                rep: 15,
-                reply: { who: "dedja", speaker: "Dedja", text: "Perfetto, il cratere è subito dietro la roccia a ovest del laboratorio." }
-              },
-              {
-                label: "I fari del laboratorio bastano a tenerle lontane?",
-                rep: 10,
-                reply: { who: "dedja", speaker: "Dedja", text: "Sì, qui dentro il perimetro luminoso siamo coperti. Vai pure al cratere a ovest." }
-              },
-              {
-                label: "Faccio rapido e torno subito con le letture.",
-                rep: 15,
-                reply: { who: "dedja", speaker: "Dedja", text: "Ci conto! Inizia dal Cratere Cristallino a ovest." }
-              }
-            ]
-          }], () => advanceStep());
-        } else if (stepId === "talk_dedja_after_chase") {
+          startDialogue([
+            {
+              speaker: "Salvini",
+              text: "Non è uno scherzo: sembrava una chiave d'oro alta quattro metri con una faccia seria scolpita sopra, sospesa nel vuoto! Oalgo è al generatore a nord-est, vai a dargli una mano a spingere i fari al massimo!",
+              choices: [
+                {
+                  label: "Vado subito al generatore a sovralimentare i riflettori.",
+                  rep: 15,
+                  reply: { speaker: "Salvini", text: "Bravo! Oalgo ti aspetta proprio davanti al quadro elettrico a nord-est." }
+                },
+                {
+                  label: "Tu resta qui a monitorare tutte le frequenze radio.",
+                  rep: 15,
+                  reply: { speaker: "Salvini", text: "Non mi muovo da qui finché non abbiamo luce piena su tutto il campo." }
+                },
+                {
+                  label: "Manteniamo il sangue freddo, sono solo tre o quattro in tutto.",
+                  rep: 10,
+                  reply: { speaker: "Salvini", text: "Sì ma non voglio scoprire cosa fanno se si avvicinano al buio! Corri al generatore." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else if (stepId === "talk_salvini_radar") {
           setCarriedItem(null);
-          startDialogue([{
-            who: "dedja",
-            speaker: "Dedja",
-            text: "Mamma mia che scatto! Hai visto come si è inchiodata appena hai varcato il cono di luce del laboratorio? La luce ad alta intensità manda in tilt la loro sospensione magnetica!",
-            choices: [
-              {
-                label: "Dobbiamo dirlo subito a Oalgo per collegare i fari della Orione!",
-                rep: 20,
-                reply: { who: "dedja", speaker: "Dedja", text: "Geniale! Oalgo è vicino alla rampa della Orione, corri a riferirglielo." }
-              },
-              {
-                label: "Non ci ha colpiti, sembrava quasi voler circondare la tuta.",
-                rep: 15,
-                reply: { who: "dedja", speaker: "Dedja", text: "Vero, ma non voglio scoprire cosa succede se ci accerchiano in tre. Vai da Oalgo alla Orione!" }
-              },
-              {
-                label: "Ottima scoperta. Vado ad avvisare Oalgo.",
-                rep: 15,
-                reply: { who: "dedja", speaker: "Dedja", text: "Ti aspetto qui al sicuro, Oalgo è alla rampa della Orione." }
-              }
-            ]
-          }], () => advanceStep());
+          startDialogue([
+            {
+              speaker: "Salvini",
+              text: "Hai il nucleo dati di Dedja! Collegalo subito al terminale qui dietro così lo spariamo al ripetitore in orbita prima che queste cose ci blocchino la strada verso la Orione!",
+              choices: [
+                {
+                  label: "Avvio subito la trasmissione d'emergenza!",
+                  rep: 20,
+                  reply: { speaker: "Salvini", text: "Appena parte l'impulso radio potrebbero sentirlo: preparati a correre verso la Orione!" }
+                },
+                {
+                  label: "Tu inizia a muoverti verso la nave appena parte il segnale.",
+                  rep: 15,
+                  reply: { speaker: "Salvini", text: "Partiamo insieme appena la barra arriva al 100%! Premi sul terminale!" }
+                },
+                {
+                  label: "Speriamo che il ripetitore orbitale agganci al primo colpo.",
+                  rep: 15,
+                  reply: { speaker: "Salvini", text: "Banda massima aperta! Avvia l'uplink sul terminale qui accanto." }
+                }
+              ]
+            }
+          ], () => advanceStep());
         } else {
-          openFreeChat("dedja");
+          openFreeAstronautChat("talk_salvini");
         }
         return;
       }
 
-      if (it.id === "scan_west_crater") {
-        if (stepId === "scan_west_crater") {
-          WORLD_OBJECTS.west_crystal.scanned = true;
-          playKeisChime();
-          spawnObserverKeis([
-            { x: -1040, y: 460, mode: "observe" },
-            { x: -990, y: 640, mode: "observe" }
-          ]);
-          startDialogue([{
-            who: "sistema",
-            speaker: "Scanner Elettromagnetico",
-            text: "[LETTURA CRATERE OVEST] Due Keis sono ferme sul ciglio occidentale del cratere: oscillano lentamente in sincronia come pendoli d'ottone.",
-            choices: [
-              {
-                label: "Registra lo spettro e dirigiti verso la Sonda Meteo a sud.",
-                rep: 15,
-                reply: { who: "sistema", speaker: "Scanner Elettromagnetico", text: "Dati salvati. Prossimo obiettivo: Sonda Meteo presso la Cresta Sud." }
-              },
-              {
-                label: "Non provocarle e allontanati con calma verso sud.",
-                rep: 15,
-                reply: { who: "sistema", speaker: "Scanner Elettromagnetico", text: "Le due Keis restano ferme sul bordo. Procedi verso la Sonda Meteo a sud." }
-              },
-              {
-                label: "Controlla se stanno emettendo onde radio.",
-                rep: 10,
-                reply: { who: "sistema", speaker: "Scanner Elettromagnetico", text: "Impulsi a 14 Hz rilevati. Raggiungi ora la Sonda Meteo a sud." }
-              }
-            ]
-          }], () => {
-            spawnObserverKeis([]);
-            advanceStep();
-          });
+      // FASE 2: GENERATORE & PRIMO INSEGUIMENTO VERSO CASA ALFA
+      if (it.id === "boost_generator") {
+        if (stepId === "boost_generator") {
+          genLight.intensity = 2.6;
+          shipFlood.intensity = 2.5;
+          campLight.intensity = 2.4;
+          playTone(260, 0.35, "sawtooth", 0.05, 620);
+          showObjectToast("Fari perimetrali sovralimentati al 140%! Avvisa Oalgo qui accanto.");
+          advanceStep();
         } else {
-          showObjectToast("Cratere Cristallino Ovest: spettro magnetico già acquisito.");
+          showObjectToast("Generatore Termoelettrico: fari alimentati al massimo regime.");
         }
         return;
       }
 
-      if (it.id === "get_meteo_probe") {
-        if (stepId === "get_meteo_probe") {
-          WORLD_OBJECTS.meteo_probe.visible = false;
-          setCarriedItem("SONDA METEO + DATI");
-          playKeisChime();
-          startDialogue([{
-            who: "sistema",
-            speaker: "Allarme Prossimità Tuta",
-            text: "[ATTENZIONE] Appena sollevi la Sonda Meteo, una Keis emerge da dietro il masso sud e inizia a scivolare rapidamente verso di te!",
-            choices: [
-              {
-                label: "SCATTA SUBITO VERSO IL LABORATORIO ILLUMINATO! [SHIFT]",
-                rep: 15,
-                reply: { who: "dedja", speaker: "Interfono — Dedja", text: "Corri dentro il cerchio di luce del Laboratorio! Non fermarti!" }
-              },
-              {
-                label: "Stringi la sonda e corri verso i fari di Dedja!",
-                rep: 15,
-                reply: { who: "dedja", speaker: "Interfono — Dedja", text: "Ho alzato i fari al massimo, corri verso il Laboratorio!" }
-              },
-              {
-                label: "Via verso il riparo a nord-ovest!",
-                rep: 10,
-                reply: { who: "dedja", speaker: "Interfono — Dedja", text: "Ti vedo sul radar, punta dritto ai fari del Laboratorio!" }
-              }
-            ]
-          }], () => {
-            startChaseSequence([
-              { x: -120, y: 1240, speed: 238 }
-            ]);
-            advanceStep();
-          });
-        } else {
-          showObjectToast("Postazione della Sonda Meteo Sud.");
-        }
-        return;
-      }
-
-      // FASE 3
       if (it.id === "talk_oalgo") {
-        if (stepId === "talk_oalgo_ship") {
-          startDialogue([{
-            who: "oalgo",
-            speaker: "Oalgo",
-            text: "La luce le blocca davvero? Ottimo! Posso collegare i proiettori ad arco della Orione a tutta la griglia del campo, ma mi serve il Relè Ausiliario che abbiamo lasciato vicino alla Torre Radar a sud-est.",
-            choices: [
-              {
-                label: "Vado a prenderlo subito e torno di corsa.",
-                rep: 15,
-                reply: { who: "oalgo", speaker: "Oalgo", text: "Occhio tra le rocce a sud-est: appena lo prendi torna dritto sotto i fari della Orione!" }
-              },
-              {
-                label: "Prepara già i cavi così lo colleghiamo al volo.",
-                rep: 15,
-                reply: { who: "oalgo", speaker: "Oalgo", text: "Cavi pronti e pinze in mano. Vai pure a recuperare il relè a sud-est!" }
-              },
-              {
-                label: "Tieni pronta la rampa nel caso dovessi scattare.",
-                rep: 10,
-                reply: { who: "oalgo", speaker: "Oalgo", text: "Rampa libera e fari puntati verso il sentiero!" }
-              }
-            ]
-          }], () => advanceStep());
-        } else {
-          openFreeChat("oalgo");
-        }
-        return;
-      }
-
-      if (it.id === "get_radar_relay") {
-        if (stepId === "get_radar_relay") {
-          WORLD_OBJECTS.radar_relay.visible = false;
-          setCarriedItem("RELÈ AUSILIARIO ALTA POTENZA");
-          playKeisChime();
-          startDialogue([{
-            who: "sistema",
-            speaker: "Allarme Prossimità Tuta",
-            text: "[CONTATTO MULTIPLO] Due Keis si staccano dalla penombra della cresta est e puntano verso di te emettendo rintocchi sincronizzati!",
-            choices: [
-              {
-                label: "CORRI VERSO LA RAMPA ILLUMINATA DELLA ORIONE! [SHIFT]",
-                rep: 15,
-                reply: { who: "oalgo", speaker: "Interfono — Oalgo", text: "Sali verso la rampa della Orione, sei al sicuro appena entri nella zona luce!" }
-              },
-              {
-                label: "Sfrutta le rocce per spezzare la traiettoria e scatta!",
-                rep: 20,
-                reply: { who: "oalgo", speaker: "Interfono — Oalgo", text: "Grande manovra! Corri dritto sotto i proiettori della nave!" }
-              },
-              {
-                label: "Portiamo questo relè a Oalgo prima che ci chiudano!",
-                rep: 15,
-                reply: { who: "oalgo", speaker: "Interfono — Oalgo", text: "Ti aspetto qui davanti al quadro fari della Orione!" }
-              }
-            ]
-          }], () => {
-            startChaseSequence([
-              { x: 930, y: 740, speed: 242 },
-              { x: 780, y: 980, speed: 232 }
-            ]);
+        if (stepId === "talk_oalgo_chase1") {
+          startDialogue([
+            {
+              speaker: "Oalgo",
+              text: "Fatto! Però guarda laggiù oltre i pannelli solari... il picco di corrente le ha attirate! Sono in due e stanno scivolando dritte verso di noi! Corri all'ingresso di Casa Alfa e attiva l'impulso!",
+              choices: [
+                {
+                  label: "CORRI! Ci vediamo al vestibolo di Casa Alfa!",
+                  rep: 15,
+                  reply: { speaker: "Oalgo", text: "Via via via! Usa SHIFT per scattare verso Casa Alfa a ovest!" }
+                },
+                {
+                  label: "Non voltarti indietro, scatta subito verso il modulo!",
+                  rep: 15,
+                  reply: { speaker: "Oalgo", text: "Sono già dietro di te, corri verso Casa Alfa!" }
+                },
+                {
+                  label: "Tieni d'occhio i fianchi mentre corriamo al riparo!",
+                  rep: 10,
+                  reply: { speaker: "Oalgo", text: "Arrivano da est! Scatta verso Casa Alfa!" }
+                }
+              ]
+            }
+          ], () => {
             advanceStep();
+            startChase(1);
           });
         } else {
-          showObjectToast("Cassa componentistica della Torre Radar.");
+          openFreeAstronautChat("talk_oalgo");
         }
         return;
       }
 
-      if (it.id === "activate_ship_grid") {
-        if (stepId === "activate_ship_grid") {
-          WORLD_OBJECTS.ship_grid.active = true;
-          setCarriedItem(null);
-          playTone(360, 0.35, "sawtooth", 0.05, 780);
-          startDialogue([{
-            who: "oalgo",
-            speaker: "Oalgo",
-            text: "Relè inserito! I proiettori della Orione sono collegati a tutto l'accampamento. Come vuoi impostare il fascio perimetrale?",
-            choices: [
-              {
-                label: "Fascio continuo a 360° per creare una barriera stabile intorno al campo.",
-                rep: 20,
-                choiceKey: "cap4_grid_mode",
-                choiceVal: "barriera_continua",
-                reply: { who: "oalgo", speaker: "Oalgo", text: "Impostato! Ora Salvini sta chiudendo la trasmissione alla Torre Radar a sud-est: vai ad avvisarlo di rientrare!" }
-              },
-              {
-                label: "Impulso stroboscopico automatico appena un sensore rileva movimento.",
-                rep: 20,
-                choiceKey: "cap4_grid_mode",
-                choiceVal: "impulso_auto",
-                reply: { who: "oalgo", speaker: "Oalgo", text: "Configurato! Corri da Salvini alla Torre Radar a sud-est per riportarlo al campo." }
-              },
-              {
-                label: "Massima potenza su Casa Alfa e sul piazzale centrale.",
-                rep: 15,
-                choiceKey: "cap4_grid_mode",
-                choiceVal: "focus_campo",
-                reply: { who: "oalgo", speaker: "Oalgo", text: "Fatto! Ora raggiungi Salvini alla Torre Radar a sud-est." }
-              }
-            ]
-          }], () => advanceStep());
+      if (it.id === "hab_pulse") {
+        if (stepId === "chase1_shelter") {
+          stopAllKeis();
+          playTone(180, 0.5, "square", 0.06, 520);
+          showObjectToast("Impulso acustico di Casa Alfa attivato! Le Keis si ritirano nella foschia.");
+          advanceStep();
         } else {
-          showObjectToast("Quadro Fari USV-11 Orione: barriera luminosa perimetrale attiva.");
+          showObjectToast("Console Difensiva Casa Alfa: scudo acustico perimetrale carico.");
+        }
+        return;
+      }
+
+      // FASE 3: EMITTORE TRIVELLA + LABORATORIO DEDJA
+      if (it.id === "tune_drill_emitter") {
+        if (stepId === "tune_drill_emitter") {
+          playTone(320, 0.3, "triangle", 0.05, 740);
+          startDialogue([
+            {
+              speaker: "Emettitore Sonico — Trivella Ovest",
+              text: "[ONDA STAZIONARIA ATTIVA] Vibrazione a bassa frequenza trasmessa nel sottosuolo. Campo di interferenza attivo attorno al settore sud-ovest.",
+              choices: [
+                {
+                  label: "Ora vai subito al Laboratorio a sud-ovest da Dedja.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Dedja", text: "Grazie, l'interferenza le ha allontanate dal laboratorio! Vieni pure qui a sud-ovest!" }
+                },
+                {
+                  label: "Verifica raggio di copertura dell'emettitore.",
+                  rep: 15,
+                  reply: { speaker: "Interfono — Dedja", text: "Copre tutto il laboratorio! Ti aspetto qui con il nucleo dati pronto." }
+                },
+                {
+                  label: "Emettitore attivo. Passo a recuperare Dedja.",
+                  rep: 10,
+                  reply: { speaker: "Interfono — Dedja", text: "Sono qui allo spettrometro a sud-ovest, sbrighiamoci!" }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showObjectToast("Emettitore Sonico Trivella: onda stazionaria attiva.");
+        }
+        return;
+      }
+
+      if (it.id === "talk_dedja") {
+        if (stepId === "talk_dedja_lab") {
+          startDialogue([
+            {
+              speaker: "Dedja",
+              text: "Eccoti! Ho salvato tutte le scansioni delle Keis dentro il nucleo cilindrico qui sul banco. Prendilo tu e portiamolo alla Torre Radar da Salvini: dobbiamo mandarlo in orbita prima di chiuderci nella Orione!",
+              choices: [
+                {
+                  label: "Prendo il nucleo dati, tu raggiungici subito verso la nave.",
+                  rep: 15,
+                  reply: { speaker: "Dedja", text: "Affare fatto! Il cilindro azzurro è proprio qui sul banco dello spettrometro." }
+                },
+                {
+                  label: "Cosa hai scoperto su quelle chiavi giganti?",
+                  rep: 15,
+                  reply: { speaker: "Dedja", text: "Rispondono ai segnali radio e ai picchi magnetici... per questo dobbiamo trasmettere in un colpo solo e scappare sulla Orione!" }
+                },
+                {
+                  label: "Ottimo lavoro Dedja, prendo il nucleo e andiamo.",
+                  rep: 10,
+                  reply: { speaker: "Dedja", text: "Prendilo dal banco qui accanto e corriamo verso la Torre Radar a sud-est!" }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          openFreeAstronautChat("talk_dedja");
+        }
+        return;
+      }
+
+      if (it.id === "pickup_core") {
+        if (stepId === "pickup_core") {
+          dataCoreMesh.visible = false;
+          setCarriedItem("NUCLEO DATI CRIPTATO");
+          playTone(580, 0.18, "sine", 0.05, 880);
+          showObjectToast("Hai raccolto il Nucleo Dati Criptato! Portalo a Salvini alla Torre Radar a sud-est.");
+          advanceStep();
+        } else {
+          showObjectToast("Spettrometro Laboratorio: memoria locale svuotata.");
+        }
+        return;
+      }
+
+      // FASE 4: TRASMISSIONE TORRE RADAR & SECONDO INSEGUIMENTO VERSO LA ORIONE
+      if (it.id === "send_telemetry") {
+        if (stepId === "send_telemetry") {
+          playTone(640, 0.35, "triangle", 0.05, 980);
+          startDialogue([
+            {
+              speaker: "Torre Radar Sud-Est — Uplink Orbitale",
+              text: "[TRASMISSIONE COMPLETATA AL 100%] Dati inviati al ripetitore orbitale! ATTENZIONE: tre contatti Keis stanno convergendo dalla cresta sud-est!",
+              choices: [
+                {
+                  label: "TUTTI SULLA ORIONE! CORRI VERSO LA RAMPA A NORD!",
+                  rep: 20,
+                  reply: { speaker: "Salvini", text: "Partito! Scatta verso nord fino alla rampa della Orione, non fermarti!" }
+                },
+                {
+                  label: "Via subito verso la nave, Faresin ha già aperto il portellone!",
+                  rep: 20,
+                  reply: { speaker: "Faresin", text: "Vi copro con i fari della nave! Correte su per la rampa!" }
+                },
+                {
+                  label: "Usa SHIFT e taglia dritto attraverso il piazzale!",
+                  rep: 15,
+                  reply: { speaker: "Salvini", text: "Siamo alle tue calcagna, corri alla Orione!" }
+                }
+              ]
+            }
+          ], () => {
+            advanceStep();
+            startChase(2);
+          });
+        } else {
+          showObjectToast("Torre Radar Sud-Est: trasmissione d'emergenza già completata.");
         }
       }
     }
 
     /* =========================================================================
-       8. MECCANICA BREVI INSEGUIMENTI & ZONE RIPARO ILLUMINATE
-    ========================================================================= */
-    function startChaseSequence(spawns) {
-      chaseActive = true;
-      chaseTimer = 0;
-      keisEntities = spawns.map(k => ({
-        x: k.x,
-        y: k.y,
-        homeX: k.x,
-        homeY: k.y,
-        mode: "chase",
-        speed: k.speed || 235,
-        phase: Math.random() * Math.PI * 2,
-        alpha: 1.0
-      }));
-    }
-
-    function isInsideSafeShelter(x, y) {
-      for (const s of SHELTERS) {
-        if (s.active && Math.hypot(x - s.x, y - s.y) <= s.r) {
-          return s;
-        }
-      }
-      return null;
-    }
-
-    function completeChaseSafely(shelter) {
-      chaseActive = false;
-      keisGlitch.style.opacity = "0";
-      playTone(620, 0.22, "triangle", 0.05, 880);
-      showObjectToast(`Al riparo (${shelter.name})! La luce perimetrale ha bloccato le Keis.`);
-      // Le Keis arretrano e spariscono al bordo della luce
-      keisEntities.forEach(k => { k.mode = "retreat"; });
-      setTimeout(() => { keisEntities = []; }, 900);
-      advanceStep();
-    }
-
-    /* =========================================================================
-       9. GIOCATORE, COLLISIONI E CONTROLLI
+       12. CONTROLLI, CORSA (SHIFT), CHASE LOGIC & FINE CAPITOLO
     ========================================================================= */
     const introOverlay = document.getElementById("intro-overlay");
     const pauseOverlay = document.getElementById("pause-overlay");
     const endOverlay = document.getElementById("end-overlay");
+    const crosshair = document.getElementById("crosshair");
     const interactPrompt = document.getElementById("interact-prompt");
-    const staminaFill = document.getElementById("stamina-fill");
 
     let state = "intro";
-    const player = {
-      x: -360,
-      y: 165,
-      r: 18,
-      angle: 0,
-      stamina: 100,
-      exhausted: false,
-      stepTimer: 0
-    };
-
-    const keys = {};
-    let mouseScreenX = window.innerWidth * 0.5;
-    let mouseScreenY = window.innerHeight * 0.5;
+    let playerX = -9.2;
+    let playerZ = 14.0;
+    let yaw = 1.45;
+    let pitch = 0;
+    let bobTime = 0;
+    let stepSoundTimer = 0;
     let startTime = 0;
-    let lightningFlash = 0;
-    let nextLightning = 5.0;
+    let lightningTimer = 3.5;
+    let hitCooldown = 0;
+    const keys = {};
+
+    function requestLock() {
+      try { renderer.domElement.requestPointerLock(); } catch (_) {}
+    }
 
     document.getElementById("btn-start").addEventListener("click", () => {
       introOverlay.classList.add("hidden");
       startTime = performance.now();
       state = "playing";
       updateStepUI();
-      showObjectToast("Avamposto Alfa — Controlli mattutini fuori dal modulo.");
+      requestLock();
+      showObjectToast("Notte tempestosa su Giove — Parla con Faresin fuori da Casa Alfa.");
     });
 
     document.getElementById("btn-resume").addEventListener("click", () => {
       pauseOverlay.classList.add("hidden");
       state = "playing";
+      requestLock();
+    });
+
+    document.addEventListener("pointerlockchange", () => {
+      const locked = document.pointerLockElement === renderer.domElement;
+      if (state === "playing" && !locked) {
+        state = "paused";
+        pauseOverlay.classList.remove("hidden");
+      } else if (state === "paused" && locked) {
+        state = "playing";
+        pauseOverlay.classList.add("hidden");
+      }
     });
 
     window.addEventListener("mousemove", (e) => {
-      mouseScreenX = e.clientX;
-      mouseScreenY = e.clientY;
+      if (state !== "playing" || document.pointerLockElement !== renderer.domElement) return;
+      yaw -= e.movementX * 0.0022;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch - e.movementY * 0.0022));
     });
 
     window.addEventListener("keydown", (e) => {
       keys[e.code] = true;
-
-      if (e.code === "Escape") {
-        if (state === "playing") {
-          state = "paused";
-          pauseOverlay.classList.remove("hidden");
-        } else if (state === "paused") {
-          state = "playing";
-          pauseOverlay.classList.add("hidden");
-        }
-        return;
-      }
 
       if (state === "dialogue") {
         if (e.code === "Digit1" || e.code === "Numpad1") { if (!isTyping) pickChoice(0); return; }
@@ -2151,78 +2751,29 @@
         }
       }
 
-      if (state === "playing") {
-        if (e.code === "KeyE") {
-          const it = getNearbyInteractable();
-          if (it) handleInteract(it);
-        } else if (e.code === "KeyR") {
-          toggleRadio();
-        }
-      }
-    });
-
-    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
-
-    canvas.addEventListener("mousedown", () => {
-      if (state === "playing") {
+      if (state === "playing" && e.code === "KeyE") {
         const it = getNearbyInteractable();
         if (it) handleInteract(it);
       }
     });
 
-    function resolveCollisions(x, y, rad) {
-      let px = x;
-      let py = y;
+    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
-      for (const w of WALLS) {
-        const cx = Math.max(w.x, Math.min(px, w.x + w.w));
-        const cy = Math.max(w.y, Math.min(py, w.y + w.h));
-        const dx = px - cx;
-        const dy = py - cy;
-        const dSq = dx * dx + dy * dy;
-        if (dSq < rad * rad) {
-          const d = Math.sqrt(dSq) || 0.001;
-          const ov = rad - d;
-          px += (dx / d) * ov;
-          py += (dy / d) * ov;
+    window.addEventListener("mousedown", () => {
+      if (state === "playing") {
+        if (document.pointerLockElement !== renderer.domElement) {
+          requestLock();
+        } else {
+          const it = getNearbyInteractable();
+          if (it) handleInteract(it);
         }
       }
-
-      for (const r of ROCKS) {
-        const dx = px - r.x;
-        const dy = py - r.y;
-        const minD = rad + r.r;
-        const dSq = dx * dx + dy * dy;
-        if (dSq < minD * minD) {
-          const d = Math.sqrt(dSq) || 0.001;
-          const ov = minD - d;
-          px += (dx / d) * ov;
-          py += (dy / d) * ov;
-        }
-      }
-
-      const distOrigin = Math.hypot(px, py);
-      if (distOrigin > WORLD_RADIUS) {
-        px = (px / distOrigin) * WORLD_RADIUS;
-        py = (py / distOrigin) * WORLD_RADIUS;
-      }
-
-      return { x: px, y: py };
-    }
-
-    function getZoneName(x, y) {
-      if (Math.hypot(x + 620, y - 140) < 250) return "MODULO ABITATIVO CASA ALFA";
-      if (Math.hypot(x, y + 660) < 280) return "PARCHEGGIO USV-11 ORIONE";
-      if (Math.hypot(x - 580, y + 280) < 220) return "CENTRALE GENERATORE TERMOELETTRICO";
-      if (Math.hypot(x + 560, y - 740) < 240) return "LABORATORIO SPETTROMETRIA DEDJA";
-      if (Math.hypot(x - 660, y - 840) < 240) return "TORRE RADAR SUD-EST";
-      if (Math.hypot(x, y - 220) < 210) return "PIAZZALE CENTRALE — ANGOLO CHILL";
-      return "DINTORNI AVAMPOSTO ALFA — GIOVE";
-    }
+    });
 
     function finishChapter4() {
       state = "ended";
-      if (radioOn) toggleRadio();
+      stopAllKeis();
+      if (document.pointerLockElement) document.exitPointerLock();
 
       const save = loadSave();
       save.chapter = Math.max(save.chapter, 5);
@@ -2235,575 +2786,189 @@
       const elapsedMin = Math.max(1, Math.round((performance.now() - startTime) / 60000));
       document.getElementById("end-stats").innerHTML = `
         <div class="stat-box"><small>Reputazione</small><strong>${sessionRep} REP</strong></div>
-        <div class="stat-box"><small>Squadra Salva</small><strong style="color:#4cd98b;">5 / 5 Attivi</strong></div>
-        <div class="stat-box"><small>Sbloccato</small><strong style="color:#b678ff;">Capitolo 5</strong></div>
+        <div class="stat-box"><small>Integrità Tuta</small><strong>${suitIntegrity}%</strong></div>
+        <div class="stat-box"><small>Sbloccato</small><strong style="color:#4cd98b;">Capitolo 5</strong></div>
       `;
       endOverlay.classList.remove("hidden");
     }
 
     /* =========================================================================
-       10. RENDERING CANVAS 2D (AMBIENTE, COMPAGNI, KEIS, TORCIA, RADAR GTA)
-    ========================================================================= */
-    function drawAstronautTopDown(g, x, y, angle, who, isPlayer, time) {
-      const meta = isPlayer
-        ? { suit: "#e2ddd5", stripe: "#4cd98b", skin: "#d9ae90", hair: "#2b211a" }
-        : CHAR_META[who];
-
-      g.save();
-      g.translate(x, y);
-
-      // Ombra a terra
-      g.fillStyle = "rgba(0, 0, 0, 0.38)";
-      g.beginPath();
-      g.ellipse(3, 5, 19, 14, 0, 0, Math.PI * 2);
-      g.fill();
-
-      g.rotate(angle);
-
-      // Zaino supporto vitale
-      g.fillStyle = "#2b3038";
-      g.fillRect(-16, -11, 8, 22);
-
-      // Spalle e busto tuta NASA
-      g.fillStyle = meta.suit;
-      g.beginPath();
-      g.roundRect(-10, -16, 20, 32, 7);
-      g.fill();
-      g.strokeStyle = "#1c1e24";
-      g.lineWidth = 2;
-      g.stroke();
-
-      // Striscia identificativa sulle spalle
-      g.fillStyle = meta.stripe;
-      g.fillRect(-4, -15, 5, 30);
-
-      // Testa / Casco visiera
-      g.fillStyle = meta.skin;
-      g.beginPath();
-      g.arc(3, 0, 10, 0, Math.PI * 2);
-      g.fill();
-
-      if (who !== "oalgo") {
-        g.fillStyle = meta.hair;
-        g.beginPath();
-        g.arc(0, 0, 10, Math.PI * 0.55, Math.PI * 1.45);
-        g.fill();
-      }
-
-      // Visiera frontalmente
-      g.fillStyle = "rgba(87, 214, 230, 0.45)";
-      g.fillRect(8, -6, 4, 12);
-
-      g.restore();
-
-      // Targhetta nome sopra il personaggio
-      if (!isPlayer) {
-        g.font = "bold 11px Courier New";
-        g.textAlign = "center";
-        g.fillStyle = "rgba(0,0,0,0.75)";
-        g.fillRect(x - 36, y - 34, 72, 15);
-        g.fillStyle = meta.stripe;
-        g.fillText(meta.name.toUpperCase(), x, y - 23);
-      }
-    }
-
-    function drawKeisEntity(g, k, time) {
-      const bobY = Math.sin(time * 3.1 + k.phase) * 8;
-      const sway = Math.sin(time * 1.8 + k.phase) * 0.08;
-
-      g.save();
-      g.translate(k.x, k.y + bobY);
-
-      // Aura elettromagnetica violacea/ambrata
-      const aura = g.createRadialGradient(0, 0, 6, 0, 0, 68);
-      aura.addColorStop(0, "rgba(226, 170, 60, 0.32)");
-      aura.addColorStop(0.55, "rgba(182, 120, 255, 0.16)");
-      aura.addColorStop(1, "rgba(182, 120, 255, 0)");
-      g.fillStyle = aura;
-      g.beginPath();
-      g.arc(0, 0, 68, 0, Math.PI * 2);
-      g.fill();
-
-      // Ombra stretta sul terreno sottostante
-      g.fillStyle = "rgba(0, 0, 0, 0.45)";
-      g.beginPath();
-      g.ellipse(0, 48 - bobY, 16, 7, 0, 0, Math.PI * 2);
-      g.fill();
-
-      g.rotate(sway);
-      g.globalAlpha = k.alpha;
-      g.drawImage(KEIS_SPRITE, -29, -52, 58, 104);
-      g.restore();
-    }
-
-    function drawRadarMinimap(g, targetPos) {
-      const r = 68;
-      const cx = 92;
-      const cy = canvas.height - 92;
-      const mapScale = 0.052;
-
-      g.save();
-      // Sfondo radar stile GTA
-      g.fillStyle = "rgba(8, 10, 14, 0.88)";
-      g.beginPath();
-      g.arc(cx, cy, r, 0, Math.PI * 2);
-      g.fill();
-
-      g.save();
-      g.beginPath();
-      g.arc(cx, cy, r - 3, 0, Math.PI * 2);
-      g.clip();
-
-      // Griglia radar
-      g.strokeStyle = "rgba(87, 214, 230, 0.14)";
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(cx - r, cy); g.lineTo(cx + r, cy);
-      g.moveTo(cx, cy - r); g.lineTo(cx, cy + r);
-      g.stroke();
-
-      // Zone riparo (cerchi verdi tenui)
-      for (const s of SHELTERS) {
-        const sx = cx + (s.x - player.x) * mapScale;
-        const sy = cy + (s.y - player.y) * mapScale;
-        g.fillStyle = "rgba(76, 217, 139, 0.18)";
-        g.beginPath();
-        g.arc(sx, sy, Math.max(5, s.r * mapScale), 0, Math.PI * 2);
-        g.fill();
-      }
-
-      // Edifici principali
-      g.fillStyle = "rgba(234, 228, 216, 0.35)";
-      for (const w of WALLS) {
-        const wx = cx + (w.x - player.x) * mapScale;
-        const wy = cy + (w.y - player.y) * mapScale;
-        g.fillRect(wx, wy, Math.max(3, w.w * mapScale), Math.max(3, w.h * mapScale));
-      }
-
-      // Compagni
-      for (const key of Object.keys(CREW)) {
-        const c = CREW[key];
-        const bx = cx + (c.x - player.x) * mapScale;
-        const by = cy + (c.y - player.y) * mapScale;
-        g.fillStyle = "#57d6e6";
-        g.fillRect(bx - 2, by - 2, 4, 4);
-      }
-
-      // Keis sul radar (puntini viola/rossi pulsanti!)
-      for (const k of keisEntities) {
-        const kx = cx + (k.x - player.x) * mapScale;
-        const ky = cy + (k.y - player.y) * mapScale;
-        g.fillStyle = k.mode === "chase" ? "#e85348" : "#b678ff";
-        g.beginPath();
-        g.arc(kx, ky, 4, 0, Math.PI * 2);
-        g.fill();
-      }
-
-      // Obiettivo attivo sul bordo o interno radar
-      if (targetPos) {
-        let tx = cx + (targetPos.x - player.x) * mapScale;
-        let ty = cy + (targetPos.y - player.y) * mapScale;
-        const d = Math.hypot(tx - cx, ty - cy);
-        if (d > r - 8) {
-          tx = cx + ((tx - cx) / d) * (r - 8);
-          ty = cy + ((ty - cy) / d) * (r - 8);
-        }
-        g.fillStyle = chaseActive ? "#4cd98b" : "#e28b3b";
-        g.beginPath();
-        g.arc(tx, ty, 4.5, 0, Math.PI * 2);
-        g.fill();
-      }
-
-      // Giocatore al centro
-      g.translate(cx, cy);
-      g.rotate(player.angle);
-      g.fillStyle = "#ffffff";
-      g.beginPath();
-      g.moveTo(6, 0);
-      g.lineTo(-4, -4);
-      g.lineTo(-2, 0);
-      g.lineTo(-4, 4);
-      g.closePath();
-      g.fill();
-
-      g.restore();
-
-      // Bordo esterno radar
-      g.strokeStyle = chaseActive ? "#e85348" : "#e28b3b";
-      g.lineWidth = 2;
-      g.beginPath();
-      g.arc(cx, cy, r, 0, Math.PI * 2);
-      g.stroke();
-
-      g.font = "bold 9px Courier New";
-      g.fillStyle = "#989184";
-      g.textAlign = "center";
-      g.fillText("RADAR CAMPO", cx, cy + r + 13);
-      g.restore();
-    }
-
-    /* =========================================================================
-       11. LOOP DI AGGIORNAMENTO E DISEGNO
+       13. LOOP PRINCIPALE
     ========================================================================= */
     let lastTime = performance.now();
 
-    function loop(now) {
-      requestAnimationFrame(loop);
+    function animate(now) {
+      requestAnimationFrame(animate);
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
-      const time = now * 0.001;
+      const t = now * 0.001;
 
-      // Lampi lontani nelle nubi di Giove
-      nextLightning -= dt;
-      if (nextLightning <= 0) {
-        lightningFlash = 0.22;
-        nextLightning = 6.5 + Math.random() * 6.0;
-      } else if (lightningFlash > 0) {
-        lightningFlash = Math.max(0, lightningFlash - dt * 0.8);
+      if (boundaryWarnCooldown > 0) boundaryWarnCooldown -= dt;
+      if (hitCooldown > 0) hitCooldown -= dt;
+
+      // Avvistamento temporaneo Fase 1
+      if (keisSightingTimer > 0) {
+        keisSightingTimer -= dt;
+        const k0 = keisPool[0];
+        k0.group.position.y = 2.9 + Math.sin(t * 2.2) * 0.25;
+        k0.group.lookAt(playerX, k0.group.position.y, playerZ);
+        if (keisSightingTimer <= 0 && !chaseActive) {
+          k0.group.visible = false;
+        }
       }
 
-      if (state === "playing") {
-        // Orientamento verso il puntatore del mouse
-        const worldMouseX = player.x + (mouseScreenX - canvas.width * 0.5);
-        const worldMouseY = player.y + (mouseScreenY - canvas.height * 0.5);
-        player.angle = Math.atan2(worldMouseY - player.y, worldMouseX - player.x);
+      // Animazione radar e nucleo dati
+      radarDish.rotation.y = Math.sin(t * 0.6) * 0.35;
+      if (dataCoreMesh.visible) dataCoreMesh.rotation.y += dt * 1.8;
 
-        // Movimento WASD + Scatto SHIFT
-        let mx = 0, my = 0;
-        if (keys["KeyW"] || keys["ArrowUp"]) my -= 1;
-        if (keys["KeyS"] || keys["ArrowDown"]) my += 1;
-        if (keys["KeyA"] || keys["ArrowLeft"]) mx -= 1;
-        if (keys["KeyD"] || keys["ArrowRight"]) mx += 1;
+      skyDome.rotation.y += dt * 0.006;
 
-        const moving = mx !== 0 || my !== 0;
-        const wantsSprint = !!(keys["ShiftLeft"] || keys["ShiftRight"]);
-        const sprinting = moving && wantsSprint && !player.exhausted && player.stamina > 0;
+      // Fulmini nella tempesta gioviana
+      lightningTimer -= dt;
+      if (lightningTimer <= 0) {
+        cloudLightning.intensity = 3.0;
+        lightningTimer = 4.2 + Math.random() * 5.5;
+      } else if (cloudLightning.intensity > 0) {
+        cloudLightning.intensity = Math.max(0, cloudLightning.intensity - dt * 7.5);
+      }
 
-        if (sprinting) {
-          player.stamina = Math.max(0, player.stamina - dt * 34);
-          if (player.stamina <= 0) player.exhausted = true;
-        } else {
-          player.stamina = Math.min(100, player.stamina + dt * 22);
-          if (player.stamina >= 32) player.exhausted = false;
+      const curTarget = STEPS[currentStepIdx]?.target;
+      marker.rotation.y += dt * 2.6;
+      marker.position.y = (curTarget?.y || 2) + Math.sin(t * 3.4) * 0.14;
+
+      if (curTarget) {
+        const distM = Math.max(1, Math.round(Math.hypot(playerX - curTarget.x, playerZ - curTarget.z)));
+        hudDist.textContent = `DISTANZA OBIETTIVO: ${distM}m`;
+      }
+
+      // Animazione idle compagni
+      for (let i = 0; i < allNPCs.length; i++) {
+        const npc = allNPCs[i];
+        npc.torso.scale.y = 1 + Math.sin(t * 2.5 + i) * 0.02;
+        const d = Math.hypot(playerX - npc.x, playerZ - npc.z);
+        if (d < 9.0) {
+          npc.group.lookAt(playerX, npc.y, playerZ);
         }
+      }
 
-        staminaFill.style.width = `${Math.round(player.stamina)}%`;
-        staminaFill.style.background = player.exhausted ? "#e85348" : (sprinting ? "#4cd98b" : "#57d6e6");
+      // Logica movimento + corsa + inseguimenti Keis
+      if (state === "playing") {
+        let forward = 0, strafe = 0;
+        if (keys["KeyW"] || keys["ArrowUp"]) forward += 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) forward -= 1;
+        if (keys["KeyA"] || keys["ArrowLeft"]) strafe -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) strafe += 1;
+
+        const moving = forward !== 0 || strafe !== 0;
+        const wantSprint = (keys["ShiftLeft"] || keys["ShiftRight"]) && moving && stamina > 4;
+
+        if (wantSprint) {
+          stamina = Math.max(0, stamina - dt * 26);
+        } else {
+          stamina = Math.min(100, stamina + dt * 18);
+        }
+        staminaFill.style.width = stamina + "%";
+        staminaFill.style.background = stamina < 25 ? "#ff5947" : "#d9a74a";
 
         if (moving) {
-          const len = Math.hypot(mx, my);
-          mx /= len;
-          my /= len;
-          const speed = sprinting ? 315 : 205;
-          const res = resolveCollisions(player.x + mx * speed * dt, player.y + my * speed * dt, player.r);
-          player.x = res.x;
-          player.y = res.y;
+          const len = Math.hypot(forward, strafe);
+          forward /= len;
+          strafe /= len;
+          const speed = wantSprint ? 7.4 : 4.8;
+          const vx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * speed;
+          const vz = (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * speed;
 
-          player.stepTimer += dt;
-          if (player.stepTimer > (sprinting ? 0.27 : 0.42)) {
-            player.stepTimer = 0;
-            playFootstep(sprinting);
+          const resolved = resolvePlayerCollisions(playerX + vx * dt, playerZ + vz * dt);
+          playerX = resolved.x;
+          playerZ = resolved.z;
+
+          bobTime += dt * (wantSprint ? 12.2 : 8.4);
+          stepSoundTimer += dt;
+          if (stepSoundTimer > (wantSprint ? 0.32 : 0.48)) {
+            stepSoundTimer = 0;
+            playFootstep(playerZ < -3.5 && Math.abs(playerX) < 3.5, wantSprint);
           }
         }
 
-        // Aggiornamento Keis
-        let closestKeisDist = Infinity;
-        for (const k of keisEntities) {
-          const dPlayer = Math.hypot(player.x - k.x, player.y - k.y);
-          if (dPlayer < closestKeisDist) closestKeisDist = dPlayer;
+        const floorY = getFloorHeight(playerX, playerZ);
+        camera.position.set(
+          playerX,
+          floorY + 1.72 + (moving ? Math.sin(bobTime) * (wantSprint ? 0.075 : 0.05) : 0),
+          playerZ
+        );
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
 
-          if (k.mode === "chase") {
-            const ang = Math.atan2(player.y - k.y, player.x - k.x);
-            k.x += Math.cos(ang) * k.speed * dt;
-            k.y += Math.sin(ang) * k.speed * dt;
+        hudRoom.textContent = "ZONA: " + getZoneName(playerX, playerZ);
 
-            // Se la Keis raggiunge la tuta durante l'inseguimento: scossa elettromagnetica e respingimento verso il riparo
-            if (dPlayer < 36) {
-              playKeisChime();
-              keisGlitch.style.opacity = "0.75";
-              setTimeout(() => { keisGlitch.style.opacity = "0"; }, 700);
-              const targetShelter = isInsideSafeShelter(player.x, player.y) || SHELTERS[0];
-              const stepObj = STEPS[currentStepIdx]?.target();
-              const safeDest = stepObj || { x: targetShelter.x, y: targetShelter.y };
-              player.x = safeDest.x;
-              player.y = safeDest.y;
-              player.stamina = 100;
-              showObjectToast("Impulso magnetico Keis! La tuta ti ha spinto al sicuro verso i fari.");
-            }
-          } else if (k.mode === "retreat") {
-            const ang = Math.atan2(k.y - player.y, k.x - player.x);
-            k.x += Math.cos(ang) * 260 * dt;
-            k.y += Math.sin(ang) * 260 * dt;
-            k.alpha = Math.max(0, k.alpha - dt * 1.3);
-          }
-        }
-
-        // Controllo arrivo al riparo illuminato durante un inseguimento
+        // AGGIORNAMENTO INSEGUIMENTO KEIS
         if (chaseActive) {
-          chaseTimer += dt;
-          const intensity = Math.max(0.15, Math.min(0.65, 1 - closestKeisDist / 520));
-          keisGlitch.style.opacity = intensity.toFixed(2);
+          chasePulseTimer -= dt;
+          if (chasePulseTimer <= 0) {
+            playChasePulse();
+            chasePulseTimer = 1.15;
+          }
 
-          const currentStep = STEPS[currentStepIdx];
-          const dest = currentStep?.target();
-          if (dest && Math.hypot(player.x - dest.x, player.y - dest.y) <= 145) {
-            const sh = isInsideSafeShelter(player.x, player.y) || { name: "PERIMETRO ILLUMINATO" };
-            completeChaseSafely(sh);
+          let minKeisDist = Infinity;
+          for (const k of keisPool) {
+            if (!k.active) continue;
+            const dx = playerX - k.group.position.x;
+            const dz = playerZ - k.group.position.z;
+            const dist = Math.hypot(dx, dz) || 0.01;
+            minKeisDist = Math.min(minKeisDist, dist);
+
+            // Planata silenziosa verso il giocatore
+            const keisSpeed = 4.35;
+            k.group.position.x += (dx / dist) * keisSpeed * dt;
+            k.group.position.z += (dz / dist) * keisSpeed * dt;
+            k.group.position.y = k.baseY + Math.sin(t * 3.0 + k.phase) * 0.28;
+            k.group.lookAt(playerX, k.group.position.y, playerZ);
+
+            // Impatto se si avvicina troppo
+            if (dist < 2.15 && hitCooldown <= 0) {
+              hitCooldown = 2.2;
+              suitIntegrity = Math.max(15, suitIntegrity - 25);
+              updateSuitHUD();
+              playKeisChime();
+              showObjectToast("URTO MAGNETICO KEIS! Integrità tuta al " + suitIntegrity + "% — SCATTA!");
+              // Respingi leggermente il giocatore in avanti verso la fuga
+              const push = resolvePlayerCollisions(playerX + (dx / dist) * 3.5, playerZ + (dz / dist) * 3.5);
+              playerX = push.x;
+              playerZ = push.z;
+            }
+          }
+
+          const prox = Math.max(0, Math.min(1, 1 - (minKeisDist - 4) / 36));
+          chaseVignette.style.opacity = (0.25 + prox * 0.7).toFixed(2);
+
+          // Controllo automatico arrivo al riparo durante Chase 2 (Rampa della USV-11 Orione)
+          if (chaseMode === 2 && playerZ <= -5.2 && Math.abs(playerX) <= 2.4) {
+            stopAllKeis();
+            playTone(300, 0.45, "square", 0.06, 620);
+            showObjectToast("Sei sulla rampa della USV-11 Orione! Parla subito con Faresin per chiudere il portellone!");
+            advanceStep();
           }
         }
-
-        // Aggiorna HUD distanza e prompt interazione
-        const curStep = STEPS[currentStepIdx];
-        const tPos = curStep?.target();
-        if (tPos) {
-          const distM = Math.max(1, Math.round(Math.hypot(player.x - tPos.x, player.y - tPos.y) / SCALE));
-          hudDist.textContent = `DISTANZA OBIETTIVO: ${distM}m`;
-        }
-
-        hudRoom.textContent = "ZONA: " + getZoneName(player.x, player.y);
 
         const near = getNearbyInteractable();
         if (near) {
           interactPrompt.textContent = `[E] ${near.label}`;
           interactPrompt.classList.add("show");
+          crosshair.classList.add("active");
         } else {
           interactPrompt.classList.remove("show");
+          crosshair.classList.remove("active");
         }
       } else if (state === "intro") {
-        player.x = -260 + Math.cos(time * 0.35) * 90;
-        player.y = 140 + Math.sin(time * 0.35) * 70;
-        player.angle = time * 0.35;
+        camera.position.set(Math.sin(t * 0.22) * 18, 6.2, 34);
+        camera.lookAt(0, 2.0, 12);
       }
 
-      // === RENDERING SCENA 2D ===
-      const camX = player.x - canvas.width * 0.5;
-      const camY = player.y - canvas.height * 0.5;
-
-      // Sfondo suolo gioviano
-      const darkFactor = currentStepIdx >= 13 ? 0.72 : (currentStepIdx >= 8 ? 0.86 : 1.0);
-      ctx.fillStyle = currentStepIdx >= 13 ? "#361e11" : "#4d2b17";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.save();
-      ctx.translate(-camX, -camY);
-
-      // Griglia minerale e striature del suolo di Giove
-      const tile = 160;
-      const startGX = Math.floor(camX / tile) * tile;
-      const startGY = Math.floor(camY / tile) * tile;
-      for (let gx = startGX; gx < camX + canvas.width + tile; gx += tile) {
-        for (let gy = startGY; gy < camY + canvas.height + tile; gy += tile) {
-          const hash = Math.abs(Math.sin(gx * 12.9898 + gy * 78.233));
-          ctx.fillStyle = hash > 0.5 ? "rgba(226, 139, 59, 0.05)" : "rgba(20, 10, 5, 0.12)";
-          ctx.fillRect(gx + 6, gy + 6, tile - 12, tile - 12);
-          ctx.fillStyle = "rgba(255, 190, 120, 0.04)";
-          ctx.fillRect(gx, gy + 48, tile, 4);
-        }
-      }
-
-      // Crateri gioviani
-      for (const c of CRATERS) {
-        ctx.fillStyle = "rgba(28, 14, 7, 0.55)";
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(155, 96, 52, 0.45)";
-        ctx.lineWidth = 6;
-        ctx.stroke();
-      }
-
-      // Zone sicure illuminate (Rifugi)
-      for (const s of SHELTERS) {
-        const pulse = 0.14 + Math.sin(time * 2.5) * 0.03;
-        const grad = ctx.createRadialGradient(s.x, s.y, 12, s.x, s.y, s.r);
-        grad.addColorStop(0, `rgba(255, 224, 165, ${pulse + 0.12})`);
-        grad.addColorStop(0.75, `rgba(76, 217, 139, ${pulse})`);
-        grad.addColorStop(1, "rgba(76, 217, 139, 0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = chaseActive ? "rgba(76, 217, 139, 0.75)" : "rgba(76, 217, 139, 0.25)";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
-      // Piazzale centrale
-      ctx.fillStyle = "#26282c";
-      ctx.fillRect(-110, 140, 220, 170);
-      ctx.strokeStyle = "#e28b3b";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(-110, 140, 220, 170);
-
-      // Rampa della USV-11 Orione
-      ctx.fillStyle = "#34383e";
-      ctx.fillRect(-42, -600, 84, 140);
-      ctx.strokeStyle = "#e28b3b";
-      ctx.strokeRect(-42, -600, 84, 140);
-
-      // Strutture / Edifici del campo
-      // 1. USV-11 "Orione"
-      ctx.fillStyle = "#48443e";
-      ctx.beginPath();
-      ctx.moveTo(0, -1040);
-      ctx.lineTo(145, -760);
-      ctx.lineTo(240, -640);
-      ctx.lineTo(135, -600);
-      ctx.lineTo(-135, -600);
-      ctx.lineTo(-240, -640);
-      ctx.lineTo(-145, -760);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = "#e28b3b";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      // Cabina ciano
-      ctx.fillStyle = "#57d6e6";
-      ctx.beginPath();
-      ctx.arc(0, -890, 34, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 2. Modulo Abitativo "Casa Alfa"
-      ctx.fillStyle = "#d9cfc1";
-      ctx.beginPath();
-      ctx.roundRect(-790, 10, 270, 260, 28);
-      ctx.fill();
-      ctx.fillStyle = "#d46a28";
-      ctx.fillRect(-790, 124, 270, 32);
-      ctx.strokeStyle = "#22252a";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(-790, 10, 270, 260);
-
-      // 3. Generatore, Laboratorio, Torre Radar, Tavolo Chill
-      for (const w of WALLS.slice(2)) {
-        ctx.fillStyle = "#262930";
-        ctx.fillRect(w.x, w.y, w.w, w.h);
-        ctx.strokeStyle = w.label === "TORRE RADAR" ? "#b678ff" : "#57d6e6";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(w.x, w.y, w.w, w.h);
-        ctx.font = "bold 10px Courier New";
-        ctx.fillStyle = "#eae4d8";
-        ctx.textAlign = "center";
-        ctx.fillText(w.label, w.x + w.w * 0.5, w.y + w.h * 0.5 + 4);
-      }
-
-      // Rocce gioviane
-      for (const r of ROCKS) {
-        ctx.fillStyle = "rgba(0,0,0,0.4)";
-        ctx.beginPath();
-        ctx.arc(r.x + 5, r.y + 6, r.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#5e3820";
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#331c0f";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-
-      // Oggetti interattivi
-      if (WORLD_OBJECTS.battery_cells.visible) {
-        ctx.fillStyle = "#4cd98b";
-        ctx.fillRect(WORLD_OBJECTS.battery_cells.x - 12, WORLD_OBJECTS.battery_cells.y - 10, 24, 20);
-      }
-      // Faro Est
-      ctx.fillStyle = WORLD_OBJECTS.east_beacon.active ? "#ffaa3b" : "#553311";
-      ctx.beginPath();
-      ctx.arc(WORLD_OBJECTS.east_beacon.x, WORLD_OBJECTS.east_beacon.y, 16, 0, Math.PI * 2);
-      ctx.fill();
-      if (WORLD_OBJECTS.east_beacon.active) {
-        const bGrad = ctx.createRadialGradient(WORLD_OBJECTS.east_beacon.x, WORLD_OBJECTS.east_beacon.y, 10, WORLD_OBJECTS.east_beacon.x, WORLD_OBJECTS.east_beacon.y, 180);
-        bGrad.addColorStop(0, "rgba(255, 185, 80, 0.32)");
-        bGrad.addColorStop(1, "rgba(255, 185, 80, 0)");
-        ctx.fillStyle = bGrad;
-        ctx.beginPath();
-        ctx.arc(WORLD_OBJECTS.east_beacon.x, WORLD_OBJECTS.east_beacon.y, 180, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Cristalli Ovest
-      ctx.fillStyle = "#57d6e6";
-      ctx.beginPath();
-      ctx.arc(WORLD_OBJECTS.west_crystal.x, WORLD_OBJECTS.west_crystal.y, 18, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (WORLD_OBJECTS.meteo_probe.visible) {
-        ctx.fillStyle = "#e28b3b";
-        ctx.beginPath();
-        ctx.arc(WORLD_OBJECTS.meteo_probe.x, WORLD_OBJECTS.meteo_probe.y, 14, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      if (WORLD_OBJECTS.radar_relay.visible) {
-        ctx.fillStyle = "#57d6e6";
-        ctx.fillRect(WORLD_OBJECTS.radar_relay.x - 13, WORLD_OBJECTS.radar_relay.y - 13, 26, 26);
-      }
-
-      // Radio sul tavolino centrale
-      ctx.fillStyle = radioOn ? "#4cd98b" : "#5c7696";
-      ctx.fillRect(-16, 228, 18, 12);
-
-      // Indicatore obiettivo pulsante
-      const targetPos = STEPS[currentStepIdx]?.target();
-      if (targetPos) {
-        const ringR = 24 + Math.sin(time * 4.5) * 6;
-        ctx.strokeStyle = chaseActive ? "#4cd98b" : "#e28b3b";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(targetPos.x, targetPos.y, ringR, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Compagni di squadra
-      for (const k of Object.keys(CREW)) {
-        const c = CREW[k];
-        if (Math.hypot(player.x - c.x, player.y - c.y) < 260) {
-          c.angle = Math.atan2(player.y - c.y, player.x - c.x);
-        }
-        drawAstronautTopDown(ctx, c.x, c.y, c.angle, c.who, false, time);
-      }
-
-      // Giocatore + fascio torcia frontale
-      const beamGrad = ctx.createRadialGradient(player.x, player.y, 10, player.x, player.y, 260);
-      beamGrad.addColorStop(0, "rgba(255, 240, 200, 0.24)");
-      beamGrad.addColorStop(1, "rgba(255, 240, 200, 0)");
-      ctx.fillStyle = beamGrad;
-      ctx.beginPath();
-      ctx.moveTo(player.x, player.y);
-      ctx.arc(player.x, player.y, 260, player.angle - 0.34, player.angle + 0.34);
-      ctx.closePath();
-      ctx.fill();
-
-      drawAstronautTopDown(ctx, player.x, player.y, player.angle, "tu", true, time);
-
-      // Le Keis (Chiavi d'ottone con volto scolpito)
-      for (const k of keisEntities) {
-        drawKeisEntity(ctx, k, time);
-      }
-
-      ctx.restore();
-
-      // Oscuramento crepuscolare / lampi atmosferici
-      if (darkFactor < 1 || lightningFlash > 0) {
-        ctx.fillStyle = lightningFlash > 0
-          ? `rgba(255, 215, 160, ${lightningFlash})`
-          : `rgba(8, 5, 12, ${(1 - darkFactor) * 0.72})`;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-
-      // Radar stile GTA in basso a sinistra
-      drawRadarMinimap(ctx, targetPos);
+      renderer.render(scene, camera);
     }
 
     updateStepUI();
-    requestAnimationFrame(loop);
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
