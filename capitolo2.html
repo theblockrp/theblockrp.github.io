@@ -458,7 +458,7 @@
 
       <div class="obj-box">
         <div class="obj-phase" id="hud-phase">FASE 1 / 4 — ATTERRAGGIO SU GIOVE</div>
-        <div id="hud-objective">Parla con Diego nell'Airlock prima di aprire il portellone</div>
+        <div id="hud-objective">Parla con Faresin nell'Airlock prima di aprire il portellone</div>
         <div id="hud-dist">DISTANZA OBIETTIVO: 3m</div>
       </div>
 
@@ -484,7 +484,7 @@
 
   <!-- DIALOGO MACCHINA DA SCRIVERE + 3 SCELTE -->
   <div id="dialogue-box">
-    <div id="dlg-speaker">Diego 'Turbo' Morales:</div>
+    <div id="dlg-speaker">Faresin:</div>
     <div id="dlg-text"></div>
     <div id="dlg-choices"></div>
     <div class="dlg-footer">
@@ -500,7 +500,7 @@
       <h1 class="panel-title">Piedi su Giove</h1>
       <p class="panel-desc">
         I retrorazzi della <strong>USV-11 "Orione"</strong> hanno toccato il vasto altopiano aperto di Giove.
-        Apri il portellone della camera di equilibrio, scendi lungo la rampa in tuta NASA ed esplora la pianura gioviana insieme all'equipaggio tra fari perimetrali, rilievi cristallini e ponte radio orbitale.
+        Apri il portellone della camera di equilibrio, scendi lungo la rampa in tuta NASA ed esplora la pianura gioviana insieme a <strong>Faresin</strong>, <strong>Salvini</strong>, <strong>Oalgo</strong> e <strong>Dedja</strong> tra fari perimetrali, rilievi cristallini e ponte radio orbitale.
       </p>
       <div class="btn-row">
         <a href="index.html" class="btn">← Menu</a>
@@ -532,7 +532,7 @@
       <h2 class="panel-title" style="color:#4cd98b;">Campo Alfa operativo</h2>
       <p class="panel-desc">
         I fari perimetrali brillano nella pianura gioviana, i campioni cristallini sono al sicuro e il ponte radio con l'orbita è attivo.
-        La squadra ha lasciato le prime impronte umane su Giove — ma i sensori a lungo raggio hanno appena captato un segnale oltre le creste lontane...
+        Avete lasciato le prime impronte umane su Giove — ma i sensori a lungo raggio hanno appena captato un segnale oltre le creste lontane...
       </p>
       <div class="stats-row" id="end-stats"></div>
       <div class="btn-row">
@@ -563,7 +563,7 @@
           completedChapters: Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [1],
           reputation: Number(parsed.reputation) || 0,
           choices: parsed.choices && typeof parsed.choices === "object" ? parsed.choices : {},
-          crew: parsed.crew || { marco: true, elena: true, diego: true, sara: true, viktor: true, matteo: true }
+          crew: parsed.crew || { tu: true, faresin: true, dedja: true, oalgo: true, salvini: true }
         };
       } catch (_) {
         return {
@@ -571,7 +571,7 @@
           completedChapters: [1],
           reputation: 0,
           choices: {},
-          crew: { marco: true, elena: true, diego: true, sara: true, viktor: true, matteo: true }
+          crew: { tu: true, faresin: true, dedja: true, oalgo: true, salvini: true }
         };
       }
     }
@@ -584,12 +584,11 @@
     let sessionRep = saveData.reputation || 0;
     const sessionChoices = { ...saveData.choices };
     const crewState = {
-      marco: true,
-      elena: true,
-      diego: true,
-      sara: true,
-      viktor: true,
-      matteo: true,
+      tu: true,
+      faresin: true,
+      dedja: true,
+      oalgo: true,
+      salvini: true,
       ...(saveData.crew || {})
     };
 
@@ -675,7 +674,7 @@
     }
 
     /* =========================================================================
-       3. TEXTURE PIXEL-ART PS1 (Volti, Tute NASA, Rocce Gioviane, Nubi, Metallo)
+       3. TEXTURE PIXEL-ART PS1 (Volti su misura + auto-caricamento foto se presenti)
     ========================================================================= */
     function makePS1Texture(drawFn, w = 64, h = 64, repeatX = 1, repeatY = 1) {
       const c = document.createElement("canvas");
@@ -694,65 +693,173 @@
       return tex;
     }
 
-    function makePS1FaceTexture(skinBase, skinShade, hasSunglasses, beard) {
-      return makePS1Texture((g, w, h) => {
-        g.fillStyle = skinBase;
-        g.fillRect(0, 0, w, h);
+    function tryLoadExternalFace(material, candidatePaths) {
+      let idx = 0;
+      function attempt() {
+        if (idx >= candidatePaths.length) return;
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          c.width = 64;
+          c.height = 64;
+          const g = c.getContext("2d");
+          g.imageSmoothingEnabled = false;
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) * 0.5;
+          const sy = Math.max(0, (img.height - side) * 0.22);
+          g.drawImage(img, sx, sy, side, side, 0, 0, 64, 64);
+          const tex = new THREE.CanvasTexture(c);
+          tex.magFilter = THREE.NearestFilter;
+          tex.minFilter = THREE.NearestFilter;
+          material.map = tex;
+          material.needsUpdate = true;
+        };
+        img.onerror = () => {
+          idx++;
+          attempt();
+        };
+        img.src = candidatePaths[idx];
+      }
+      attempt();
+    }
 
-        for (let y = 0; y < h; y += 2) {
-          for (let x = 0; x < w; x += 2) {
-            const n = Math.random();
-            if (n > 0.68) {
-              g.fillStyle = skinShade;
-              g.fillRect(x, y, 2, 2);
-            } else if (n < 0.16) {
-              g.fillStyle = "rgba(255,235,215,0.16)";
-              g.fillRect(x, y, 2, 2);
+    function makeCharacterFaceTexture(who) {
+      return makePS1Texture((g, w, h) => {
+        if (who === "faresin") {
+          // FARESIN: pelle chiara rosata, capelli castano scuro medio-lunghi con riga centrale, sbarbato
+          g.fillStyle = "#e0b398";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#c99579";
+          g.fillRect(0, 0, 10, h);
+          g.fillRect(w - 10, 0, 10, h);
+          g.fillRect(10, 52, 44, 12);
+          g.fillStyle = "rgba(210, 110, 100, 0.22)";
+          g.fillRect(12, 34, 11, 8);
+          g.fillRect(41, 34, 11, 8);
+          g.fillStyle = "#2b1d15";
+          g.fillRect(0, 0, w, 14);
+          g.fillRect(0, 14, 14, 24);
+          g.fillRect(50, 14, 14, 24);
+          g.fillStyle = "#3c291d";
+          g.fillRect(10, 6, 18, 12);
+          g.fillRect(36, 6, 18, 12);
+          g.fillStyle = "#e0b398";
+          g.fillRect(27, 10, 10, 10);
+          g.fillStyle = "#2d1f16";
+          g.fillRect(15, 22, 12, 3);
+          g.fillRect(37, 22, 12, 3);
+          g.fillStyle = "#f2eee8";
+          g.fillRect(17, 27, 9, 4);
+          g.fillRect(38, 27, 9, 4);
+          g.fillStyle = "#2b1b12";
+          g.fillRect(20, 27, 4, 4);
+          g.fillRect(41, 27, 4, 4);
+          g.fillStyle = "#c18a6d";
+          g.fillRect(30, 29, 4, 13);
+          g.fillRect(28, 40, 8, 3);
+          g.fillStyle = "#b06d62";
+          g.fillRect(24, 48, 16, 3);
+          g.fillStyle = "#8a4d44";
+          g.fillRect(25, 49, 14, 1);
+        } else if (who === "dedja") {
+          // DEDJA: pelle olivastra chiara, capelli scuri mossi a tendina con riga centrale, sorrisetto furbo
+          g.fillStyle = "#d9ae90";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#be8f71";
+          g.fillRect(0, 0, 10, h);
+          g.fillRect(w - 10, 0, 10, h);
+          g.fillStyle = "#1a1412";
+          g.fillRect(0, 0, w, 13);
+          g.fillRect(0, 13, 16, 18);
+          g.fillRect(48, 13, 16, 18);
+          g.fillRect(12, 11, 14, 8);
+          g.fillRect(38, 11, 14, 8);
+          g.fillStyle = "#d9ae90";
+          g.fillRect(26, 9, 12, 12);
+          g.fillStyle = "#1c1512";
+          g.fillRect(15, 22, 12, 3);
+          g.fillRect(37, 21, 12, 3);
+          g.fillStyle = "#f2eee8";
+          g.fillRect(17, 27, 9, 4);
+          g.fillRect(38, 27, 9, 4);
+          g.fillStyle = "#19120f";
+          g.fillRect(20, 27, 4, 4);
+          g.fillRect(41, 27, 4, 4);
+          g.fillStyle = "#b58365";
+          g.fillRect(30, 29, 4, 12);
+          g.fillRect(28, 39, 8, 3);
+          g.fillStyle = "#a35e54";
+          g.fillRect(23, 47, 18, 3);
+          g.fillStyle = "#7a3e36";
+          g.fillRect(24, 48, 16, 1);
+          g.fillRect(40, 46, 2, 2);
+        } else if (who === "oalgo") {
+          // OALGO: completamente pelato, pelle ambrata/olivastra, occhi piccoli ravvicinati, labbra grandi
+          g.fillStyle = "#b88263";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#cfa082";
+          g.fillRect(20, 6, 24, 14);
+          g.fillStyle = "#966448";
+          g.fillRect(0, 0, 9, h);
+          g.fillRect(w - 9, 0, 9, h);
+          g.fillStyle = "#36231a";
+          g.fillRect(17, 24, 11, 2);
+          g.fillRect(36, 24, 11, 2);
+          g.fillStyle = "#ebe6dc";
+          g.fillRect(19, 28, 8, 3);
+          g.fillRect(37, 28, 8, 3);
+          g.fillStyle = "#17110e";
+          g.fillRect(22, 28, 3, 3);
+          g.fillRect(39, 28, 3, 3);
+          g.fillStyle = "#8f5d42";
+          g.fillRect(29, 30, 6, 11);
+          g.fillRect(25, 39, 14, 4);
+          g.fillStyle = "#9e544b";
+          g.fillRect(20, 47, 24, 7);
+          g.fillStyle = "#6e322c";
+          g.fillRect(21, 50, 22, 2);
+        } else {
+          // SALVINI: capelli corti brizzolati, barba sale e pepe, sorrisone con denti bianchi
+          g.fillStyle = "#dfb092";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#4a433d";
+          g.fillRect(0, 0, w, 12);
+          g.fillStyle = "#9e9a94";
+          g.fillRect(0, 8, 8, 12);
+          g.fillRect(w - 8, 8, 8, 12);
+          g.fillRect(14, 3, 10, 4);
+          g.fillRect(42, 4, 12, 4);
+          g.fillStyle = "#38302b";
+          g.fillRect(14, 20, 13, 3);
+          g.fillRect(37, 20, 13, 3);
+          g.fillStyle = "#f2eee8";
+          g.fillRect(16, 25, 10, 4);
+          g.fillRect(38, 25, 10, 4);
+          g.fillStyle = "#261c16";
+          g.fillRect(19, 25, 4, 4);
+          g.fillRect(41, 25, 4, 4);
+          g.fillStyle = "#be8a6c";
+          g.fillRect(29, 27, 6, 12);
+          g.fillStyle = "#524a44";
+          g.fillRect(10, 39, 44, 25);
+          for (let y = 40; y < 62; y += 2) {
+            for (let x = 12; x < 52; x += 4) {
+              if ((x + y) % 6 === 0) {
+                g.fillStyle = "#b5b0a8";
+                g.fillRect(x, y, 2, 2);
+              }
             }
           }
+          g.fillStyle = "#8c3b36";
+          g.fillRect(20, 45, 24, 9);
+          g.fillStyle = "#f7f5f0";
+          g.fillRect(22, 46, 20, 5);
         }
 
-        g.fillStyle = "rgba(20, 12, 10, 0.34)";
-        g.fillRect(0, 0, 12, h);
-        g.fillRect(w - 12, 0, 12, h);
-        g.fillRect(14, 34, 10, 8);
-        g.fillRect(40, 34, 10, 8);
-
-        g.fillStyle = "#1c1512";
-        g.fillRect(15, 20, 13, 3);
-        g.fillRect(36, 20, 13, 3);
-
-        if (hasSunglasses) {
-          g.fillStyle = "#090a0d";
-          g.fillRect(12, 23, 17, 9);
-          g.fillRect(35, 23, 17, 9);
-          g.fillRect(29, 25, 6, 3);
-          g.fillRect(6, 25, 6, 2);
-          g.fillRect(52, 25, 6, 2);
-          g.fillStyle = "#3b4654";
-          g.fillRect(14, 24, 5, 2);
-          g.fillRect(37, 24, 5, 2);
-        } else {
-          g.fillStyle = "#e8e4dc";
-          g.fillRect(17, 25, 9, 4);
-          g.fillRect(38, 25, 9, 4);
-          g.fillStyle = "#121010";
-          g.fillRect(20, 25, 4, 4);
-          g.fillRect(41, 25, 4, 4);
-        }
-
-        g.fillStyle = "rgba(30, 16, 12, 0.42)";
-        g.fillRect(30, 26, 4, 15);
-
-        g.fillStyle = "rgba(25, 14, 12, 0.48)";
-        g.fillRect(21, 42, 2, 8);
-        g.fillRect(41, 42, 2, 8);
-        g.fillStyle = "#2b1614";
-        g.fillRect(24, 47, 16, 3);
-
-        if (beard) {
-          g.fillStyle = "rgba(25, 22, 20, 0.42)";
-          g.fillRect(16, 44, 32, 18);
+        for (let i = 0; i < 90; i++) {
+          g.fillStyle = Math.random() > 0.5 ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.05)";
+          g.fillRect(Math.floor(Math.random() * 32) * 2, Math.floor(Math.random() * 32) * 2, 2, 2);
         }
       }, 64, 64);
     }
@@ -976,7 +1083,7 @@
     // Piastra d'appoggio metallica sotto l'astronave
     addBox(16, 0.12, 24, 0, 0.06, -15, deckMat, false);
 
-    // Catena montuosa e mesas lontane all'orizzonte (140m - 210m di distanza, non recintano l'area)
+    // Catena montuosa e mesas lontane all'orizzonte (140m - 210m di distanza)
     for (let i = 0; i < 36; i++) {
       const ang = (i / 36) * Math.PI * 2;
       const dist = 148 + (i % 4) * 16;
@@ -1013,7 +1120,7 @@
     addBox(2.0, 3.6, 0.4, 2.4, AIRLOCK_Y + 1.8, -9.5, hullMat, true);
     addBox(3.0, 0.9, 0.4, 0, AIRLOCK_Y + 3.15, -9.5, hullMat, false);
 
-    // Scafo anteriore completo (cabina di pilotaggio e muso conico verso z = -31)
+    // Scafo anteriore completo
     addBox(7.2, 4.0, 9.5, 0, AIRLOCK_Y + 1.8, -20.2, hullMat, true);
     const noseCone = new THREE.Mesh(new THREE.ConeGeometry(4.2, 7.5, 6), hullMat);
     noseCone.rotation.x = -Math.PI / 2;
@@ -1022,7 +1129,7 @@
     scene.add(noseCone);
     registerBoxCollider(0, -27.5, 5.4, 5.4);
 
-    // Vetrata della cabina di pilotaggio visibile dall'esterno
+    // Vetrata della cabina di pilotaggio
     const cockpitGlass = new THREE.Mesh(
       new THREE.BoxGeometry(4.4, 1.1, 1.4),
       new THREE.MeshBasicMaterial({ color: 0x57d6e6 })
@@ -1031,7 +1138,7 @@
     cockpitGlass.rotation.x = 0.25;
     scene.add(cockpitGlass);
 
-    // Ali delta laterali e impennaggio verticale della USV-11 Orione
+    // Ali delta laterali e motori
     [-1, 1].forEach(side => {
       const wing = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.35, 11.5), hullMat);
       wing.position.set(side * 6.2, AIRLOCK_Y + 0.5, -16.5);
@@ -1043,7 +1150,6 @@
       wingTip.position.set(side * 8.9, AIRLOCK_Y + 1.4, -13.2);
       scene.add(wingTip);
 
-      // Ugelli dei motori principali affiancati al portellone posteriore
       const thruster = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.05, 1.6, 8), darkMetal);
       thruster.rotation.x = Math.PI / 2;
       thruster.position.set(side * 2.55, AIRLOCK_Y + 1.4, -8.8);
@@ -1055,7 +1161,7 @@
     dorsalFin.position.set(0, AIRLOCK_Y + 5.2, -13.5);
     scene.add(dorsalFin);
 
-    // 4 Carrelli d'atterraggio massicci collegati allo scafo fino a terra (y=0)
+    // 4 Carrelli d'atterraggio massicci
     [[-4.8, -22.5], [4.8, -22.5], [-4.8, -10.5], [4.8, -10.5]].forEach(([lx, lz]) => {
       const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 0.25, 8), darkMetal);
       foot.position.set(lx, 0.12, lz);
@@ -1087,7 +1193,7 @@
     const hatchCollider = { minX: -1.5, maxX: 1.5, minZ: -9.8, maxZ: -9.2 };
     SOLID_BOXES.push(hatchCollider);
 
-    // Rampa di sbarco inclinata (da z = -9.5, y = 1.6 fino a z = -3.5, y = 0.0)
+    // Rampa di sbarco inclinata
     const rampLength = Math.hypot(6.0, AIRLOCK_Y);
     const rampAngle = Math.atan2(AIRLOCK_Y, 6.0);
     const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.22, rampLength), deckMat);
@@ -1110,7 +1216,7 @@
     /* =========================================================================
        5. PUNTI DI INTERESSE DISTRIBUITI SULL'ALTOPIANO APERTO
     ========================================================================= */
-    // 1. Console Esterna Carrello d'Atterraggio (accanto al carrello destro)
+    // 1. Console Esterna Carrello d'Atterraggio
     addBox(1.2, 1.05, 1.0, 7.6, 0.52, -9.2, darkMetal, true);
     const strutScr = new THREE.Mesh(
       new THREE.PlaneGeometry(0.95, 0.5),
@@ -1119,7 +1225,7 @@
     strutScr.position.set(7.6, 1.32, -8.68);
     scene.add(strutScr);
 
-    // 2. Fari di segnalazione perimetrali (ben distanziati nella pianura aperta)
+    // 2. Fari di segnalazione perimetrali
     function createPerimeterBeacon(x, z) {
       const grp = new THREE.Group();
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 0.35, 8), darkMetal);
@@ -1270,7 +1376,7 @@
       registerCircleCollider(rx, rz, rad * 1.05);
     });
 
-    // Crateri bassi calpestabili per dare profondità al paesaggio aperto
+    // Crateri bassi calpestabili
     [[-18, 16, 3.5], [14, 28, 4.2], [-4, 34, 3.0], [26, -2, 3.8]].forEach(([cx, cz, cr]) => {
       const rim = new THREE.Mesh(new THREE.TorusGeometry(cr, 0.32, 5, 12), rockMat);
       rim.rotation.x = Math.PI / 2;
@@ -1279,7 +1385,7 @@
     });
 
     /* =========================================================================
-       6. I 5 ASTRONAUTI PS1 LOW-POLY CON TUTE NASA (CON COLLIDER SOLIDO)
+       6. I 4 PROTAGONISTI IN TUTA NASA: FARESIN, SALVINI, OALGO, DEDJA
     ========================================================================= */
     function createPS1Astronaut(opts) {
       const g = new THREE.Group();
@@ -1290,10 +1396,14 @@
       });
       const limbMat = new THREE.MeshLambertMaterial({ color: opts.suitTint, flatShading: true });
       const bootMat = new THREE.MeshLambertMaterial({ color: 0x1d1f24, flatShading: true });
+      const skinMat = new THREE.MeshLambertMaterial({ color: opts.skinHex, flatShading: true });
+      const hairMat = new THREE.MeshLambertMaterial({ color: opts.hairHex, flatShading: true });
+
       const faceMat = new THREE.MeshLambertMaterial({
-        map: makePS1FaceTexture(opts.skinBase, opts.skinShade, opts.sunglasses, opts.beard),
+        map: makeCharacterFaceTexture(opts.who),
         flatShading: true
       });
+      tryLoadExternalFace(faceMat, opts.photoFiles);
 
       [-0.14, 0.14].forEach(lx => {
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.74, 7), limbMat);
@@ -1326,47 +1436,62 @@
         g.add(glove);
       });
 
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 5, 10), bootMat);
+      const collar = new THREE.Mesh(
+        new THREE.TorusGeometry(0.18, 0.04, 5, 10),
+        opts.who === "oalgo" ? new THREE.MeshLambertMaterial({ color: 0x2052a8 }) : bootMat
+      );
       collar.rotation.x = Math.PI / 2;
       collar.position.y = 1.49;
       g.add(collar);
 
+      // TESTA CON VOLTO NITIDO FRONTALE (+Z) E CAPELLI/FORMA SU MISURA
       const headGroup = new THREE.Group();
-      headGroup.position.y = 1.69;
+      headGroup.position.y = 1.71;
 
-      const headMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.34, 8), faceMat);
-      headMesh.rotation.y = Math.PI / 2;
+      const topMat = opts.who === "oalgo" ? skinMat : hairMat;
+      const backMat = opts.who === "oalgo" ? skinMat : hairMat;
+      const headMats = [skinMat, skinMat, topMat, skinMat, faceMat, backMat];
+
+      const headW = opts.who === "oalgo" ? 0.28 : 0.31;
+      const headH = opts.who === "oalgo" ? 0.38 : 0.35;
+      const headD = opts.who === "oalgo" ? 0.28 : 0.31;
+      const headMesh = new THREE.Mesh(new THREE.BoxGeometry(headW, headH, headD), headMats);
       headGroup.add(headMesh);
 
-      const nose = new THREE.Mesh(
-        new THREE.ConeGeometry(0.045, 0.11, 4),
-        new THREE.MeshLambertMaterial({ color: opts.skinBase, flatShading: true })
-      );
-      nose.rotation.x = Math.PI / 2;
-      nose.position.set(0, -0.01, 0.17);
-      headGroup.add(nose);
-
-      const hatMat = new THREE.MeshLambertMaterial({ color: opts.hatColor, flatShading: true });
-      if (opts.headgear === "hat") {
-        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.15, 7), hatMat);
-        crown.position.y = 0.2;
-        headGroup.add(crown);
-        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.03, 9), hatMat);
-        brim.position.y = 0.13;
-        headGroup.add(brim);
-      } else if (opts.headgear === "afro") {
-        const hair = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 1), hatMat);
-        hair.position.set(0, 0.12, -0.02);
-        hair.scale.set(1.12, 0.92, 1.08);
-        headGroup.add(hair);
-      } else if (opts.headgear === "beanie") {
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.185, 7, 5, 0, Math.PI * 2, 0, Math.PI * 0.6), hatMat);
-        cap.position.y = 0.08;
-        headGroup.add(cap);
-      } else {
-        const hair = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.34), hatMat);
-        hair.position.set(0, 0.16, -0.01);
-        headGroup.add(hair);
+      if (opts.who === "oalgo") {
+        // Collo massiccio + sommità conica rasata di Oalgo
+        const thickNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.22, 8), skinMat);
+        thickNeck.position.y = -0.16;
+        headGroup.add(thickNeck);
+        const coneTop = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.155, 0.26, 8), skinMat);
+        coneTop.position.y = 0.29;
+        headGroup.add(coneTop);
+      } else if (opts.who === "faresin") {
+        // Capelli castano scuro medio-lunghi con riga centrale che scendono ai lati
+        const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.1, 0.34), hairMat);
+        hairTop.position.set(0, 0.18, -0.01);
+        headGroup.add(hairTop);
+        [-0.16, 0.16].forEach(sx => {
+          const curtain = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.28, 0.26), hairMat);
+          curtain.position.set(sx, 0.04, 0.01);
+          headGroup.add(curtain);
+        });
+      } else if (opts.who === "dedja") {
+        // Ciuffi scuri mossi a tendina voluminosi ai lati
+        [-0.12, 0.12].forEach(sx => {
+          const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12, 0), hairMat);
+          puff.scale.set(1.1, 0.85, 1.2);
+          puff.position.set(sx, 0.19, 0.04);
+          headGroup.add(puff);
+        });
+        const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.24, 0.22), hairMat);
+        backHair.position.set(0, 0.08, -0.08);
+        headGroup.add(backHair);
+      } else if (opts.who === "salvini") {
+        // Capelli corti brizzolati
+        const shortHair = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.09, 0.33), hairMat);
+        shortHair.position.set(0, 0.19, -0.01);
+        headGroup.add(shortHair);
       }
 
       g.add(headGroup);
@@ -1380,77 +1505,55 @@
       return { group: g, torso, headGroup, id: opts.id, name: opts.name, x: opts.x, y: baseY, z: opts.z, col };
     }
 
-    const npcDiego = createPS1Astronaut({
-      id: "talk_diego",
-      name: "Diego 'Turbo' Morales",
+    const npcFaresin = createPS1Astronaut({
+      who: "faresin",
+      id: "talk_faresin",
+      name: "Faresin",
       x: -1.7, y: AIRLOCK_Y, z: -11.2,
       suitTint: "#cfc7ba",
       stripeColor: "#d45d3a",
-      skinBase: "#9c6d4e",
-      skinShade: "#6e4830",
-      sunglasses: true,
-      beard: false,
-      headgear: "hat",
-      hatColor: "#3b2318"
+      skinHex: 0xe0b398,
+      hairHex: 0x2b1d15,
+      photoFiles: ["faresin.png", "faresin.jpg", "img/faresin.png", "img/faresin.jpg"]
     });
 
-    const npcViktor = createPS1Astronaut({
-      id: "talk_viktor",
-      name: "Viktor 'Tank' Kovacs",
+    const npcSalvini = createPS1Astronaut({
+      who: "salvini",
+      id: "talk_salvini",
+      name: "Salvini",
       x: -3.2, y: 0, z: 1.5,
       suitTint: "#c7c2b8",
       stripeColor: "#48d6e8",
-      skinBase: "#6b4936",
-      skinShade: "#472f22",
-      sunglasses: false,
-      beard: false,
-      headgear: "afro",
-      hatColor: "#141212"
+      skinHex: 0xdfb092,
+      hairHex: 0x57504a,
+      photoFiles: ["salvini.png", "salvini.jpg", "img/salvini.png", "img/salvini.jpg"]
     });
 
-    const npcElena = createPS1Astronaut({
-      id: "talk_elena",
-      name: "Elena 'Spark' Rostova",
+    const npcOalgo = createPS1Astronaut({
+      who: "oalgo",
+      id: "talk_oalgo",
+      name: "Oalgo",
       x: 6.4, y: 0, z: -8.2,
-      suitTint: "#d4cec4",
+      suitTint: "#dedad2",
       stripeColor: "#e28b3b",
-      skinBase: "#b5896b",
-      skinShade: "#855d44",
-      sunglasses: true,
-      beard: false,
-      headgear: "beanie",
-      hatColor: "#263242"
+      skinHex: 0xb88263,
+      hairHex: 0xb88263,
+      photoFiles: ["oalgo.jpg", "oalgo.png", "img/oalgo.jpg", "img/oalgo.png"]
     });
 
-    const npcSara = createPS1Astronaut({
-      id: "talk_sara",
-      name: "Sara 'Doc' Lin",
+    const npcDedja = createPS1Astronaut({
+      who: "dedja",
+      id: "talk_dedja",
+      name: "Dedja",
       x: -13.2, y: 0, z: 24.4,
-      suitTint: "#c9c5bc",
-      stripeColor: "#4cd98b",
-      skinBase: "#ad8263",
-      skinShade: "#7d583e",
-      sunglasses: false,
-      beard: false,
-      headgear: "hair",
-      hatColor: "#1a1818"
-    });
-
-    const npcMatteo = createPS1Astronaut({
-      id: "talk_matteo",
-      name: "Matteo 'Rookie' Bellini",
-      x: 12.6, y: 0, z: 49.8,
       suitTint: "#d2cdc2",
       stripeColor: "#3b7dd4",
-      skinBase: "#c79b7b",
-      skinShade: "#946c50",
-      sunglasses: true,
-      beard: true,
-      headgear: "beanie",
-      hatColor: "#1e2a38"
+      skinHex: 0xd9ae90,
+      hairHex: 0x1a1412,
+      photoFiles: ["dedja.jpg", "dedja.png", "img/dedja.jpg", "img/dedja.png"]
     });
 
-    const allNPCs = [npcDiego, npcViktor, npcElena, npcSara, npcMatteo];
+    const allNPCs = [npcFaresin, npcSalvini, npcOalgo, npcDedja];
 
     const marker = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.24, 0),
@@ -1538,13 +1641,13 @@
     }
 
     /* =========================================================================
-       8. FASI DEL CAPITOLO (~10 MINUTI CHILL, NESSUNA KEI)
+       8. FASI DEL CAPITOLO
     ========================================================================= */
     const STEPS = [
       {
-        id: "talk_diego_airlock",
+        id: "talk_faresin_airlock",
         phase: "FASE 1 / 4 — SBARCO SU GIOVE",
-        objective: "Parla con Diego nella Camera di Equilibrio prima di uscire",
+        objective: "Parla con Faresin nella Camera di Equilibrio prima di uscire",
         target: { x: -1.7, z: -11.2, y: AIRLOCK_Y + 2.4 },
         env: "AIRLOCK — PRESSIONE PARIFICATA"
       },
@@ -1556,9 +1659,9 @@
         env: "PORTELLONE PRONTO ALL'APERTURA"
       },
       {
-        id: "talk_viktor_surface",
+        id: "talk_salvini_surface",
         phase: "FASE 1 / 4 — PRIMO PASSO SU GIOVE",
-        objective: "Scendi la rampa e parla con Viktor sull'altopiano aperto",
+        objective: "Scendi la rampa e parla con Salvini sull'altopiano aperto",
         target: { x: -3.2, z: 1.5, y: 2.4 },
         env: "SUPERFICIE — GRAVITÀ COMPENSATA"
       },
@@ -1577,9 +1680,9 @@
         env: "DELIMITAZIONE CAMPO ALFA"
       },
       {
-        id: "talk_elena_struts",
+        id: "talk_oalgo_struts",
         phase: "FASE 2 / 4 — CONTROLLO NAVICELLA",
-        objective: "Raggiungi Elena accanto ai carrelli d'atterraggio della Orione",
+        objective: "Raggiungi Oalgo accanto ai carrelli d'atterraggio della Orione",
         target: { x: 6.4, z: -8.2, y: 2.4 },
         env: "ISPEZIONE ASSETTO SCAFO"
       },
@@ -1591,9 +1694,9 @@
         env: "TARATURA IDRAULICA CARRELLI"
       },
       {
-        id: "talk_sara_camp",
+        id: "talk_dedja_camp",
         phase: "FASE 3 / 4 — RILIEVI & CAMPIONAMENTO",
-        objective: "Vai al Campo Base Alfa e parla con Sara dei rilievi",
+        objective: "Vai al Campo Base Alfa e parla con Dedja dei rilievi",
         target: { x: -13.2, z: 24.4, y: 2.4 },
         env: "ANALISI ATMOSFERICA GIOVIANA"
       },
@@ -1612,9 +1715,9 @@
         env: "SPETTROMETRIA GAS DENSI"
       },
       {
-        id: "talk_matteo_relay",
+        id: "talk_salvini_relay",
         phase: "FASE 4 / 4 — PONTE RADIO & CHIUSURA",
-        objective: "Porta i dati a Matteo presso la Torre Radio a sud-est",
+        objective: "Porta i dati a Salvini presso la Torre Radio a sud-est",
         target: { x: 12.6, z: 49.8, y: 2.4 },
         env: "PREPARAZIONE LINK ORBITALE"
       },
@@ -1628,7 +1731,7 @@
       {
         id: "debrief_camp",
         phase: "FASE 4 / 4 — CAMPO ALFA OPERATIVO",
-        objective: "Torna da Diego al Campo Base Alfa per chiudere il turno",
+        objective: "Torna da Faresin al Campo Base Alfa per chiudere il turno",
         target: { x: -10.5, z: 20.8, y: 2.4 },
         env: "SETTORE ALFA — TUTTO NOMINALE"
       }
@@ -1664,13 +1767,24 @@
       hudRep.textContent = sessionRep;
       marker.position.set(s.target.x, s.target.y, s.target.z);
 
+      // Dopo aver acceso i fari, Salvini si sposta alla Torre Radio a cercare campo
+      if (s.id === "talk_oalgo_struts") {
+        npcSalvini.x = 12.6;
+        npcSalvini.y = 0;
+        npcSalvini.z = 49.8;
+        npcSalvini.group.position.set(12.6, 0, 49.8);
+        npcSalvini.col.x = 12.6;
+        npcSalvini.col.z = 49.8;
+      }
+
+      // A fine turno Faresin scende al Campo Base Alfa per il punto della situazione
       if (s.id === "debrief_camp") {
-        npcDiego.x = -10.5;
-        npcDiego.y = 0;
-        npcDiego.z = 20.8;
-        npcDiego.group.position.set(-10.5, 0, 20.8);
-        npcDiego.col.x = -10.5;
-        npcDiego.col.z = 20.8;
+        npcFaresin.x = -10.5;
+        npcFaresin.y = 0;
+        npcFaresin.z = 20.8;
+        npcFaresin.group.position.set(-10.5, 0, 20.8);
+        npcFaresin.col.x = -10.5;
+        npcFaresin.col.z = 20.8;
       }
     }
 
@@ -1822,15 +1936,14 @@
     dlgText.addEventListener("click", handleDialogueAdvance);
 
     /* =========================================================================
-       10. INTERAZIONI: ASTRONAUTI (MACCHINA DA SCRIVERE) + OGGETTI (TOAST)
+       10. INTERAZIONI: ASTRONAUTI (DIALOGHI REALISTICI) + OGGETTI (TOAST)
     ========================================================================= */
     function getDynamicInteractables() {
       return [
-        { id: "talk_diego",       x: npcDiego.x,  z: npcDiego.z,  r: 2.6, label: "Parla con Diego" },
-        { id: "talk_viktor",      x: npcViktor.x, z: npcViktor.z, r: 2.6, label: "Parla con Viktor" },
-        { id: "talk_elena",       x: npcElena.x,  z: npcElena.z,  r: 2.6, label: "Parla con Elena" },
-        { id: "talk_sara",        x: npcSara.x,   z: npcSara.z,   r: 2.6, label: "Parla con Sara" },
-        { id: "talk_matteo",      x: npcMatteo.x, z: npcMatteo.z, r: 2.6, label: "Parla con Matteo" },
+        { id: "talk_faresin",     x: npcFaresin.x, z: npcFaresin.z, r: 2.6, label: "Parla con Faresin" },
+        { id: "talk_salvini",     x: npcSalvini.x, z: npcSalvini.z, r: 2.6, label: "Parla con Salvini" },
+        { id: "talk_oalgo",       x: npcOalgo.x,   z: npcOalgo.z,   r: 2.6, label: "Parla con Oalgo" },
+        { id: "talk_dedja",       x: npcDedja.x,   z: npcDedja.z,   r: 2.6, label: "Parla con Dedja" },
 
         { id: "open_hatch",       x: 2.2,   z: -10.4, r: 2.3, label: "Console Portellone Airlock" },
         { id: "beacon_north",     x: -28,   z: 10,    r: 2.6, label: "Faro di Segnalazione Nord-Ovest" },
@@ -1861,26 +1974,26 @@
     }
 
     function openFreeAstronautChat(npcId) {
-      if (npcId === "talk_diego") {
+      if (npcId === "talk_faresin") {
         startDialogue([
           {
-            speaker: "Diego 'Turbo' Morales",
-            text: "Guarda quanto spazio aperto abbiamo davanti, Capo. Atterraggio da manuale su un gigante gassoso.",
+            speaker: "Faresin",
+            text: "Guarda quanto spazio aperto abbiamo davanti. Atterraggio liscio su un gigante gassoso, non ci credevo manco io finché non si sono spenti i motori.",
             choices: [
               {
                 label: "Sei stato chirurgico, non abbiamo sentito nemmeno un urto.",
                 rep: 10,
-                reply: { speaker: "Diego 'Turbo' Morales", text: "Merito anche tuo che hai tenuto d'occhio l'assetto in orbita!" }
+                reply: { speaker: "Faresin", text: "Merito anche tuo che mi hai tenuto d'occhio l'assetto in orbita." }
               },
               {
-                label: "Hai visto quanto è grande la Orione vista da fuori?",
+                label: "Hai visto quanto è grossa la Orione vista da fuori?",
                 rep: 5,
-                reply: { speaker: "Diego 'Turbo' Morales", text: "Una bellezza d'acciaio in mezzo a un oceano di polvere ambrata." }
+                reply: { speaker: "Faresin", text: "Sembra un palazzo piantato in mezzo al deserto." }
               },
               {
-                label: "Restiamo concentrati finché il campo non è al sicuro.",
+                label: "Teniamo tutto sotto controllo finché il campo non è pronto.",
                 rep: 5,
-                reply: { speaker: "Diego 'Turbo' Morales", text: "Ricevuto Capo, procedo con le verifiche di routine." }
+                reply: { speaker: "Faresin", text: "Ricevuto, continuo con le verifiche dei sistemi." }
               }
             ]
           }
@@ -1888,26 +2001,26 @@
         return;
       }
 
-      if (npcId === "talk_viktor") {
+      if (npcId === "talk_salvini") {
         startDialogue([
           {
-            speaker: "Viktor 'Tank' Kovacs",
-            text: "Questa pianura sembra infinita. Fa strano sentire roccia solida sotto gli scarponi NASA dopo giorni di volo.",
+            speaker: "Salvini",
+            text: "Questa pianura sembra infinita. Fa quasi strano sentire roccia dura sotto gli scarponi dopo giorni chiusi dentro quella lattina.",
             choices: [
               {
-                label: "Almeno abbiamo spazio per muoverci liberamente.",
+                label: "Almeno adesso abbiamo spazio per camminare.",
                 rep: 5,
-                reply: { speaker: "Viktor 'Tank' Kovacs", text: "Già, dopo quei corridoi stretti della nave è una vera liberazione." }
+                reply: { speaker: "Salvini", text: "Sì guarda, quei corridoi stretti iniziavano a darmi sui nervi." }
               },
               {
                 label: "Hai notato qualcosa di strano all'orizzonte?",
                 rep: 5,
-                reply: { speaker: "Viktor 'Tank' Kovacs", text: "Solo creste rocciose lontane, cristalli azzurri a ovest e qualche sbuffo caldo a est." }
+                reply: { speaker: "Salvini", text: "Solo rocce, cristalli azzurri laggiù a ovest e qualche sbuffo di vapore a est." }
               },
               {
-                label: "Ottima guardia ai piedi della rampa, Viktor.",
+                label: "Tieni d'occhio le comunicazioni appena sei alla torre.",
                 rep: 10,
-                reply: { speaker: "Viktor 'Tank' Kovacs", text: "Sempre vigile, Capo. Nessuno si avvicina alla Orione senza che io lo veda." }
+                reply: { speaker: "Salvini", text: "Ci penso io, appena aggancio il ripetitore ti avviso." }
               }
             ]
           }
@@ -1915,26 +2028,26 @@
         return;
       }
 
-      if (npcId === "talk_elena") {
+      if (npcId === "talk_oalgo") {
         startDialogue([
           {
-            speaker: "Elena 'Spark' Rostova",
-            text: "I propulsori principali qui dietro si stanno raffreddando bene nell'atmosfera densa. Vuoi controllare i parametri?",
+            speaker: "Oalgo",
+            text: "I motori principali qui dietro si stanno raffreddando bene in quest'aria densa. Vuoi dare un'occhiata ai parametri?",
             choices: [
               {
                 label: "Hai fatto un miracolo a tenere insieme tutto durante la discesa.",
                 rep: 10,
-                reply: { speaker: "Elena 'Spark' Rostova", text: "Diciamo che ho dovuto urlare un paio di volte contro le valvole, ma ha funzionato." }
+                reply: { speaker: "Oalgo", text: "Ho dovuto dare due colpi sulle valvole durante il rientro, però ha retto." }
               },
               {
                 label: "Quanto carburante ci resta per risalire in orbita?",
                 rep: 5,
-                reply: { speaker: "Elena 'Spark' Rostova", text: "Abbastanza per tornare in orbita alta con un margine del 22%." }
+                reply: { speaker: "Oalgo", text: "Abbastanza per tornare su con un margine del 22%, siamo coperti." }
               },
               {
-                label: "Perfetto, continua così Elena.",
+                label: "Perfetto, continua così.",
                 rep: 5,
-                reply: { speaker: "Elena 'Spark' Rostova", text: "Ricevuto Capo, resto vicino ai carrelli a controllare la pressione." }
+                reply: { speaker: "Oalgo", text: "Bella, resto qui vicino ai carrelli a controllare la pressione." }
               }
             ]
           }
@@ -1942,53 +2055,26 @@
         return;
       }
 
-      if (npcId === "talk_sara") {
+      if (npcId === "talk_dedja") {
         startDialogue([
           {
-            speaker: "Sara 'Doc' Lin",
-            text: "I dati che stiamo raccogliendo in questa pianura riscriveranno metà dei libri di planetologia della NASA.",
+            speaker: "Dedja",
+            text: "I dati che stiamo tirando fuori da questa pianura riscrivono metà dei manuali della NASA. E da qui si vede pure tutta la Orione contro le nubi!",
             choices: [
               {
                 label: "C'è qualche rischio per le nostre tute?",
                 rep: 5,
-                reply: { speaker: "Sara 'Doc' Lin", text: "Negativo, la schermatura regge alla grande. Possiamo esplorare con calma." }
+                reply: { speaker: "Dedja", text: "No, la schermatura tiene alla grande. Possiamo girare tranquilli." }
               },
               {
                 label: "Hai messo tu la radio sulle casse del campo?",
                 rep: 5,
-                reply: { speaker: "Sara 'Doc' Lin", text: "Sì, trasmette sulla frequenza locale delle tute. Accendila pure quando vuoi!" }
+                reply: { speaker: "Dedja", text: "Sì, trasmette sulla frequenza locale delle tute. Accendila pure quando vuoi." }
               },
               {
-                label: "Continua con le analisi, Sara. Ottimo lavoro.",
+                label: "Continua così con le analisi, ottimo lavoro.",
                 rep: 10,
-                reply: { speaker: "Sara 'Doc' Lin", text: "Grazie Capo, sto registrando ogni singolo spettro." }
-              }
-            ]
-          }
-        ], null);
-        return;
-      }
-
-      if (npcId === "talk_matteo") {
-        startDialogue([
-          {
-            speaker: "Matteo 'Rookie' Bellini",
-            text: "Da quaggiù verso sud-est si vede tutta la Orione stagliarsi contro le nubi di Giove. Ho già scattato un sacco di foto!",
-            choices: [
-              {
-                label: "Fanne una di gruppo davanti alla rampa prima di ripartire.",
-                rep: 10,
-                reply: { speaker: "Matteo 'Rookie' Bellini", text: "Contaci Capo! Sarà la foto migliore della missione." }
-              },
-              {
-                label: "Come regge il segnale verso l'orbita?",
-                rep: 5,
-                reply: { speaker: "Matteo 'Rookie' Bellini", text: "Pulito e costante, le tempeste alte non disturbano la banda Ka." }
-              },
-              {
-                label: "Bravo Matteo, tieni d'occhio la torre radio.",
-                rep: 5,
-                reply: { speaker: "Matteo 'Rookie' Bellini", text: "Subito Capo, resto qui alla postazione." }
+                reply: { speaker: "Dedja", text: "Grazie, sto salvando ogni singolo spettro prima che cambi il vento." }
               }
             ]
           }
@@ -2017,34 +2103,34 @@
         return;
       }
 
-      // 2. FASE 1: DIEGO NELL'AIRLOCK -> APRI PORTELLONE -> VIKTOR AI PIEDI DELLA RAMPA
-      if (it.id === "talk_diego") {
-        if (stepId === "talk_diego_airlock") {
+      // 2. FASE 1: FARESIN NELL'AIRLOCK -> APRI PORTELLONE -> SALVINI AI PIEDI DELLA RAMPA
+      if (it.id === "talk_faresin") {
+        if (stepId === "talk_faresin_airlock") {
           startDialogue([
             {
-              speaker: "Diego 'Turbo' Morales",
-              text: "Siamo fermi e stabili su Giove, Capo. I sensori esterni dicono che il suolo dell'altopiano regge il peso della Orione. Pronto a mettere i piedi fuori?",
+              speaker: "Faresin",
+              text: "Siamo fermi e stabili su Giove. I sensori esterni dicono che il terreno regge il peso della Orione senza sprofondare. Pronto a mettere i piedi fuori?",
               choices: [
                 {
                   label: "Apriamo quel portellone, voglio vedere Giove dal vivo.",
                   rep: 15,
                   choiceKey: "cap2_first_step",
                   choiceVal: "entusiasta",
-                  reply: { speaker: "Diego 'Turbo' Morales", text: "Così si parla! Attiva la console del portellone qui a destra e scendi la rampa." }
+                  reply: { speaker: "Faresin", text: "Andata. Attiva la console del portellone qui a destra e scendi la rampa." }
                 },
                 {
                   label: "Controlla un'ultima volta la tenuta delle tute NASA.",
                   rep: 10,
                   choiceKey: "cap2_first_step",
                   choiceVal: "prudente",
-                  reply: { speaker: "Diego 'Turbo' Morales", text: "Tutte verdi al 100%. Premi il comando sulla console qui accanto per aprire il portellone." }
+                  reply: { speaker: "Faresin", text: "Tutte verdi al 100%. Premi il comando sulla console qui accanto per aprire il portellone." }
                 },
                 {
                   label: "Speriamo solo che non ci sia vento forte fuori.",
                   rep: 10,
                   choiceKey: "cap2_first_step",
                   choiceVal: "ironico",
-                  reply: { speaker: "Diego 'Turbo' Morales", text: "Ahah, qui nell'altopiano è calma piatta! Apri il portellone dalla console a destra." }
+                  reply: { speaker: "Faresin", text: "Ahah, qui nell'altopiano è calma piatta! Apri il portellone dalla console a destra." }
                 }
               ]
             }
@@ -2052,29 +2138,29 @@
         } else if (stepId === "debrief_camp") {
           startDialogue([
             {
-              speaker: "Diego 'Turbo' Morales",
-              text: "Ottimo lavoro oggi, Capo. Fari attivi nella pianura, campioni al sicuro e ponte radio agganciato. Tutta la squadra ha dato il massimo.",
+              speaker: "Faresin",
+              text: "Ottimo lavoro oggi. Fari attivi nella pianura, campioni al sicuro e ponte radio agganciato. Tutta la squadra ha girato a meraviglia.",
               choices: [
                 {
                   label: "È solo l'inizio. Prepariamoci per la prossima zona.",
                   rep: 25,
-                  reply: { speaker: "Diego 'Turbo' Morales", text: "Ricevuto Capo. Riposiamoci un attimo al Campo Alfa prima di proseguire." }
+                  reply: { speaker: "Faresin", text: "Ricevuto. Riposiamoci un attimo al Campo Alfa prima di proseguire." }
                 },
                 {
-                  label: "Fiero di questo equipaggio. Chiudiamo il turno.",
+                  label: "Bel lavoro di squadra. Chiudiamo il turno.",
                   rep: 20,
-                  reply: { speaker: "Diego 'Turbo' Morales", text: "Ci voleva proprio una giornata così liscia su Giove. Ottimo lavoro a tutti!" }
+                  reply: { speaker: "Faresin", text: "Ci voleva proprio una giornata così liscia su Giove. Ottimo lavoro a tutti." }
                 },
                 {
                   label: "Teniamo comunque gli occhi aperti stanotte.",
                   rep: 20,
-                  reply: { speaker: "Diego 'Turbo' Morales", text: "Sempre, Capo. I sensori perimetrali vegliano sul campo." }
+                  reply: { speaker: "Faresin", text: "Sempre. I sensori perimetrali vegliano sul campo." }
                 }
               ]
             }
           ], () => advanceStep());
         } else {
-          openFreeAstronautChat("talk_diego");
+          openFreeAstronautChat("talk_faresin");
         }
         return;
       }
@@ -2092,19 +2178,19 @@
               text: "[DEPRESSURIZZAZIONE COMPLETATA] Portellone esterno sbloccato. Rampa di sbarco estesa sull'altopiano aperto.",
               choices: [
                 {
-                  label: "Scendi lungo la rampa e raggiungi Viktor.",
+                  label: "Scendi lungo la rampa e raggiungi Salvini.",
                   rep: 10,
-                  reply: { speaker: "Interfono — Viktor", text: "Ti aspetto qui ai piedi della rampa, Capo! Guarda che distesa infinita." }
+                  reply: { speaker: "Interfono — Salvini", text: "Ti aspetto qui ai piedi della rampa! Guarda che distesa abbiamo davanti." }
                 },
                 {
                   label: "Fai un respiro profondo prima di uscire.",
                   rep: 10,
-                  reply: { speaker: "Interfono — Viktor", text: "Vieni pure giù dalla rampa, il suolo è solido come il cemento!" }
+                  reply: { speaker: "Interfono — Salvini", text: "Vieni pure giù dalla rampa, il terreno è duro come l'asfalto!" }
                 },
                 {
-                  label: "Avanza con passo deciso fuori dalla nave.",
+                  label: "Esci con passo deciso fuori dalla nave.",
                   rep: 15,
-                  reply: { speaker: "Interfono — Viktor", text: "Eccoti finalmente! Ti aspetto qui in fondo alla rampa." }
+                  reply: { speaker: "Interfono — Salvini", text: "Eccoti finalmente! Ti aspetto qui in fondo alla rampa." }
                 }
               ]
             }
@@ -2115,38 +2201,62 @@
         return;
       }
 
-      if (it.id === "talk_viktor") {
-        if (stepId === "talk_viktor_surface") {
+      if (it.id === "talk_salvini") {
+        if (stepId === "talk_salvini_surface") {
           startDialogue([
             {
-              speaker: "Viktor 'Tank' Kovacs",
-              text: "Benvenuto su Giove, Capo! Guarda quanto è aperta questa pianura fino alle creste laggiù. Per non perderci dobbiamo accendere i due fari di riferimento.",
+              speaker: "Salvini",
+              text: "Benvenuto su Giove! Guarda quanto è aperta questa pianura fino alle creste laggiù. Per non perderci dobbiamo accendere i due fari di riferimento.",
               choices: [
                 {
                   label: "Parto subito dal faro Nord-Ovest nella pianura.",
                   rep: 15,
-                  reply: { speaker: "Viktor 'Tank' Kovacs", text: "Perfetto! Lo vedi laggiù a sinistra con il segnalatore indicato." }
+                  reply: { speaker: "Salvini", text: "Perfetto! Lo vedi laggiù a sinistra con il segnalatore indicato." }
                 },
                 {
                   label: "Ci sono tracce o movimenti nella zona?",
                   rep: 10,
-                  reply: { speaker: "Viktor 'Tank' Kovacs", text: "Nulla di nulla, solo roccia, polvere ambrata e silenzio. Vai pure ad accendere il faro Nord-Ovest." }
+                  reply: { speaker: "Salvini", text: "Niente di niente, solo roccia, polvere ambrata e silenzio. Vai pure ad accendere il faro Nord-Ovest." }
                 },
                 {
                   label: "Questa tuta pesa, ma la vista ripaga tutto.",
                   rep: 10,
-                  reply: { speaker: "Viktor 'Tank' Kovacs", text: "Ahah, ci farai l'abitudine! Inizia dal faro Nord-Ovest qui a sinistra." }
+                  reply: { speaker: "Salvini", text: "Ahah, ci farai l'abitudine! Inizia dal faro Nord-Ovest qui a sinistra." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else if (stepId === "talk_salvini_relay") {
+          startDialogue([
+            {
+              speaker: "Salvini",
+              text: "Ho collegato i tuoi dati scientifici al trasmettitore. Manca solo da rifinire l'angolo della parabola sul terminale qui accanto, poi proviamo a mandare tutto su.",
+              choices: [
+                {
+                  label: "Ci penso io ad allineare l'antenna verso l'orbita.",
+                  rep: 15,
+                  reply: { speaker: "Salvini", text: "Grande! Usa il terminale ai piedi della torre e agganciamo il ripetitore." }
+                },
+                {
+                  label: "Ottimo lavoro con il montaggio della torre.",
+                  rep: 15,
+                  reply: { speaker: "Salvini", text: "Grazie! Attiva pure l'allineamento automatico sul terminale." }
+                },
+                {
+                  label: "Vediamo se riusciamo a portare il segnale al 100%.",
+                  rep: 10,
+                  reply: { speaker: "Salvini", text: "Premi il comando sul terminale qui dietro e partiamo con la trasmissione." }
                 }
               ]
             }
           ], () => advanceStep());
         } else {
-          openFreeAstronautChat("talk_viktor");
+          openFreeAstronautChat("talk_salvini");
         }
         return;
       }
 
-      // 3. FASE 2: FARI PERIMETRALI + CARRELLI CON ELENA
+      // 3. FASE 2: FARI PERIMETRALI + CARRELLI CON OALGO
       if (it.id === "beacon_north") {
         if (stepId === "beacon_north") {
           beaconNorth.active = true;
@@ -2194,19 +2304,19 @@
               text: "[GRIGLIA ATTIVA] Entrambi i radiofari del Settore Alfa sono sincronizzati.",
               choices: [
                 {
-                  label: "Vado da Elena a controllare i carrelli della Orione.",
+                  label: "Vado da Oalgo a controllare i carrelli della Orione.",
                   rep: 10,
-                  reply: { speaker: "Interfono — Elena", text: "Ehi Capo, sono sul lato destro della navicella vicino al carrello anteriore!" }
+                  reply: { speaker: "Interfono — Oalgo", text: "Ehi, sono sul lato destro della navicella vicino al carrello anteriore!" }
                 },
                 {
                   label: "Conferma chiusura triangolazione al campo.",
                   rep: 15,
-                  reply: { speaker: "Interfono — Elena", text: "Triangolazione ricevuta! Quando hai un attimo passa qui accanto ai carrelli." }
+                  reply: { speaker: "Interfono — Oalgo", text: "Triangolazione ricevuta! Quando hai un attimo passa qui accanto ai carrelli." }
                 },
                 {
-                  label: "Ottimo, torniamo verso la navicella.",
+                  label: "Ottimo, torno verso la navicella.",
                   rep: 10,
-                  reply: { speaker: "Interfono — Elena", text: "Ti aspetto accanto al carrello destro della Orione, Capo." }
+                  reply: { speaker: "Interfono — Oalgo", text: "Ti aspetto accanto al carrello destro della Orione." }
                 }
               ]
             }
@@ -2217,33 +2327,33 @@
         return;
       }
 
-      if (it.id === "talk_elena") {
-        if (stepId === "talk_elena_struts") {
+      if (it.id === "talk_oalgo") {
+        if (stepId === "talk_oalgo_struts") {
           startDialogue([
             {
-              speaker: "Elena 'Spark' Rostova",
-              text: "Il terreno ha ceduto di un paio di centimetri sotto il carrello destro durante lo spegnimento dei motori. Mi dai una mano a livellarlo sulla console?",
+              speaker: "Oalgo",
+              text: "Il terreno ha ceduto di un paio di centimetri sotto il carrello destro appena abbiamo spento i motori. Mi dai una mano a livellarlo sulla console?",
               choices: [
                 {
                   label: "Subito, non voglio ritrovare la nave inclinata.",
                   rep: 15,
-                  reply: { speaker: "Elena 'Spark' Rostova", text: "Esatto! Usa la console idraulica qui accanto per pareggiare la pressione." }
+                  reply: { speaker: "Oalgo", text: "Esatto! Usa la console idraulica qui accanto per pareggiare la pressione." }
                 },
                 {
-                  label: "È un problema serio per il decollo futuro?",
+                  label: "È un problema serio per quando dovremo ripartire?",
                   rep: 10,
-                  reply: { speaker: "Elena 'Spark' Rostova", text: "Niente di grave, basta compensare i pistoni dalla console qui dietro." }
+                  reply: { speaker: "Oalgo", text: "Niente di grave, basta compensare i pistoni dalla console qui dietro." }
                 },
                 {
                   label: "Ci penso io alla console mentre tu controlli i giunti.",
                   rep: 15,
-                  reply: { speaker: "Elena 'Spark' Rostova", text: "Affare fatto, Capo! Attiva la taratura sulla console qui accanto." }
+                  reply: { speaker: "Oalgo", text: "Affare fatto! Attiva la taratura sulla console qui accanto." }
                 }
               ]
             }
           ], () => advanceStep());
         } else {
-          openFreeAstronautChat("talk_elena");
+          openFreeAstronautChat("talk_oalgo");
         }
         return;
       }
@@ -2257,19 +2367,19 @@
               text: "[ASSETTO LIVELATO: 0.0°] Pressione su tutti e quattro i piedoni bilanciata.",
               choices: [
                 {
-                  label: "Perfetto. Vado al Campo Base Alfa a sentire Sara.",
+                  label: "Perfetto. Vado al Campo Base Alfa a sentire Dedja.",
                   rep: 10,
-                  reply: { speaker: "Elena 'Spark' Rostova", text: "Grazie Capo! Sara ha già montato la postazione al Campo Alfa più avanti nella pianura." }
+                  reply: { speaker: "Oalgo", text: "Grazie! Dedja ha già montato la postazione al Campo Alfa più avanti nella pianura." }
                 },
                 {
                   label: "Blocca le valvole idrauliche in posizione.",
                   rep: 15,
-                  reply: { speaker: "Elena 'Spark' Rostova", text: "Valvole bloccate! Ora puoi raggiungere Sara al Campo Alfa." }
+                  reply: { speaker: "Oalgo", text: "Valvole bloccate! Ora puoi raggiungere Dedja al Campo Alfa." }
                 },
                 {
                   label: "Un pensiero in meno. Passo ai rilievi.",
                   rep: 10,
-                  reply: { speaker: "Elena 'Spark' Rostova", text: "Buona esplorazione! Sara ti aspetta al Campo Base Alfa." }
+                  reply: { speaker: "Oalgo", text: "Buon giro! Dedja ti aspetta al Campo Base Alfa." }
                 }
               ]
             }
@@ -2280,40 +2390,40 @@
         return;
       }
 
-      // 4. FASE 3: SARA + SCANSIONE CRISTALLI + FESSURA GEOTERMICA
-      if (it.id === "talk_sara") {
-        if (stepId === "talk_sara_camp") {
+      // 4. FASE 3: DEDJA + SCANSIONE CRISTALLI + FESSURA GEOTERMICA
+      if (it.id === "talk_dedja") {
+        if (stepId === "talk_dedja_camp") {
           startDialogue([
             {
-              speaker: "Sara 'Doc' Lin",
-              text: "Ehi Capo! Gli scanner a lungo raggio hanno individuato due formazioni pazzesche nella pianura: un giacimento cristallino a sud-ovest e una fessura geotermica a est. Riesci a scansionarli?",
+              speaker: "Dedja",
+              text: "Gli scanner hanno individuato due formazioni assurde nella pianura: un giacimento di cristalli azzurri a sud-ovest e una fessura geotermica a est. Riesci a scansionarli?",
               choices: [
                 {
                   label: "Vado subito a scansionare quei cristalli azzurri.",
                   rep: 15,
                   choiceKey: "cap2_science",
                   choiceVal: "entusiasta",
-                  reply: { speaker: "Sara 'Doc' Lin", text: "Fantastico! Li vedi brillare più avanti verso sud-ovest." }
+                  reply: { speaker: "Dedja", text: "Grande! Li vedi brillare più avanti verso sud-ovest." }
                 },
                 {
                   label: "Sono stabili o emettono radiazioni strane?",
                   rep: 10,
                   choiceKey: "cap2_science",
                   choiceVal: "cauto",
-                  reply: { speaker: "Sara 'Doc' Lin", text: "Completamente innocui, solo idrogeno metallico cristallizzato. Inizia pure dal giacimento a sud-ovest." }
+                  reply: { speaker: "Dedja", text: "Completamente innocui, solo idrogeno metallico cristallizzato. Inizia pure dal giacimento a sud-ovest." }
                 },
                 {
                   label: "Consideralo fatto, ti porto i dati completi.",
                   rep: 15,
                   choiceKey: "cap2_science",
                   choiceVal: "metodico",
-                  reply: { speaker: "Sara 'Doc' Lin", text: "Grazie mille! Prima i cristalli a sud-ovest, poi la fessura a est." }
+                  reply: { speaker: "Dedja", text: "Grazie mille! Prima i cristalli a sud-ovest, poi la fessura a est." }
                 }
               ]
             }
           ], () => advanceStep());
         } else {
-          openFreeAstronautChat("talk_sara");
+          openFreeAstronautChat("talk_dedja");
         }
         return;
       }
@@ -2327,7 +2437,7 @@
               text: "[CAMPIONE ACQUISITO] Cristalli di silicato e idrogeno compresso. Conduttività altissima, zero tossicità.",
               choices: [
                 {
-                  label: "Invia i dati a Sara e vai verso la fessura a est.",
+                  label: "Invia i dati a Dedja e vai verso la fessura a est.",
                   rep: 15,
                   reply: { speaker: "Sistema di Bordo", text: "Spettro cristallino salvato. Prossimo rilievo: Fessura Geotermica Est." }
                 },
@@ -2359,19 +2469,19 @@
               text: "[ANALISI GAS COMPLETATA] Elio, metano e vapore caldo dal nucleo gioviano. Nessuna anomalia ostile rilevata.",
               choices: [
                 {
-                  label: "Ottimo, porto tutti i rilievi a Matteo alla Torre Radio.",
+                  label: "Ottimo, porto tutti i rilievi a Salvini alla Torre Radio.",
                   rep: 15,
-                  reply: { speaker: "Interfono — Matteo", text: "Ti aspetto qui alla Torre Radio a sud-est, Capo! Ho già puntato l'antenna." }
+                  reply: { speaker: "Interfono — Salvini", text: "Ti aspetto qui alla Torre Radio a sud-est! Ho già puntato l'antenna verso l'alto." }
                 },
                 {
                   label: "Registra la temperatura del getto geotermico.",
                   rep: 15,
-                  reply: { speaker: "Interfono — Matteo", text: "Dati ricevuti anche qui! Vieni alla Torre Radio a sud-est per trasmetterli." }
+                  reply: { speaker: "Interfono — Salvini", text: "Dati ricevuti anche qui! Vieni alla Torre Radio a sud-est per trasmetterli." }
                 },
                 {
                   label: "Rilievi finiti. Raggiungo la Torre Radio.",
                   rep: 10,
-                  reply: { speaker: "Interfono — Matteo", text: "Perfetto, sono proprio accanto al traliccio della radio a sud-est." }
+                  reply: { speaker: "Interfono — Salvini", text: "Perfetto, sono proprio accanto al traliccio della radio a sud-est." }
                 }
               ]
             }
@@ -2382,38 +2492,7 @@
         return;
       }
 
-      // 5. FASE 4: MATTEO + ALLINEAMENTO ANTENNA + DEBRIEFING DIEGO
-      if (it.id === "talk_matteo") {
-        if (stepId === "talk_matteo_relay") {
-          startDialogue([
-            {
-              speaker: "Matteo 'Rookie' Bellini",
-              text: "Ehi Capo! Ho collegato i tuoi dati scientifici al trasmettitore. Manca solo da rifinire l'angolo della parabola sul terminale qui accanto.",
-              choices: [
-                {
-                  label: "Ci penso io ad allineare l'antenna verso l'orbita.",
-                  rep: 15,
-                  reply: { speaker: "Matteo 'Rookie' Bellini", text: "Grande! Usa il terminale ai piedi della torre e agganciamo il satellite." }
-                },
-                {
-                  label: "Ottimo lavoro con il montaggio della torre, Matteo.",
-                  rep: 15,
-                  reply: { speaker: "Matteo 'Rookie' Bellini", text: "Grazie Capo! Attiva pure l'allineamento automatico sul terminale." }
-                },
-                {
-                  label: "Vediamo se riusciamo a portare il segnale al 100%.",
-                  rep: 10,
-                  reply: { speaker: "Matteo 'Rookie' Bellini", text: "Premi il comando sul terminale qui dietro e partiamo con la trasmissione." }
-                }
-              ]
-            }
-          ], () => advanceStep());
-        } else {
-          openFreeAstronautChat("talk_matteo");
-        }
-        return;
-      }
-
+      // 5. FASE 4: ALLINEAMENTO ANTENNA + DEBRIEFING FARESIN
       if (it.id === "align_dish") {
         if (stepId === "align_dish") {
           dishAligned = true;
@@ -2424,19 +2503,19 @@
               text: "[SEGNALE: 100% — AGGANCIATO] Telemetria del Campo Alfa inviata al ripetitore in orbita su Giove.",
               choices: [
                 {
-                  label: "Torno al Campo Base Alfa da Diego per chiudere la giornata.",
+                  label: "Torno al Campo Base Alfa da Faresin per chiudere la giornata.",
                   rep: 15,
-                  reply: { speaker: "Interfono — Diego", text: "Ottimo lavoro squadra! Ti aspetto al Campo Base Alfa per fare il punto." }
+                  reply: { speaker: "Interfono — Faresin", text: "Ottimo lavoro ragazzi! Ti aspetto al Campo Base Alfa per fare il punto." }
                 },
                 {
                   label: "Conferma ricezione pacchetto dati.",
                   rep: 15,
-                  reply: { speaker: "Interfono — Diego", text: "Tutto confermato! Raggiungimi al Campo Base nella pianura ovest." }
+                  reply: { speaker: "Interfono — Faresin", text: "Tutto confermato! Raggiungimi al Campo Base nella pianura ovest." }
                 },
                 {
                   label: "Missione compiuta qui alla torre.",
                   rep: 10,
-                  reply: { speaker: "Interfono — Diego", text: "Ci vediamo al Campo Base Alfa, Capo!" }
+                  reply: { speaker: "Interfono — Faresin", text: "Ci vediamo al Campo Base Alfa!" }
                 }
               ]
             }
