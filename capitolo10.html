@@ -796,7 +796,7 @@
 
       <div class="obj-box" id="obj-box">
         <div class="obj-phase" id="hud-phase">FASE 1 / 6 — L'ULTIMO CONSIGLIO</div>
-        <div id="hud-objective">Parla con Faresin e Marcelo sulla Piattaforma Prometeo-IX per preparare il lancio della capsula Icaro-1</div>
+        <div id="hud-objective">Parla con Marcelo e Faresin per preparare il lancio della capsula Icaro-1</div>
         <div id="hud-dist">DISTANZA OBIETTIVO: 4m</div>
       </div>
 
@@ -1177,7 +1177,7 @@
     /* Motore ritratti puliti per equipaggio (Faresin, Marcelo, Dedja, Oalgo, Salvini) e Giornalisti */
     function makeCleanPortraitTexture(cfg) {
       return makeCrispTexture((g, w, h) => {
-        // 1. Base pelle con sfumatura naturale (niente giallo neon)
+        // 1. Base pelle con sfumatura naturale
         const baseGrad = g.createLinearGradient(0, 0, 0, h);
         baseGrad.addColorStop(0, cfg.skinLight);
         baseGrad.addColorStop(0.65, cfg.skinBase);
@@ -1185,16 +1185,16 @@
         g.fillStyle = baseGrad;
         g.fillRect(0, 0, w, h);
 
-        // Ombreggiatura morbida lati volto e zigomi
+        // Ombreggiatura morbida lati volto
         const sideShadeLeft = g.createLinearGradient(0, 0, 26, 0);
-        sideShadeLeft.addColorStop(0, "rgba(45, 22, 12, 0.26)");
+        sideShadeLeft.addColorStop(0, "rgba(45, 22, 12, 0.25)");
         sideShadeLeft.addColorStop(1, "rgba(45, 22, 12, 0)");
         g.fillStyle = sideShadeLeft;
         g.fillRect(0, 0, 26, h);
 
         const sideShadeRight = g.createLinearGradient(w - 26, 0, w, 0);
         sideShadeRight.addColorStop(0, "rgba(45, 22, 12, 0)");
-        sideShadeRight.addColorStop(1, "rgba(45, 22, 12, 0.26)");
+        sideShadeRight.addColorStop(1, "rgba(45, 22, 12, 0.25)");
         g.fillStyle = sideShadeRight;
         g.fillRect(w - 26, 0, 26, h);
 
@@ -1205,7 +1205,7 @@
         g.ellipse(94, 74, 14, 9, 0, 0, Math.PI * 2);
         g.fill();
 
-        // 2. Capelli frontali / attaccatura
+        // 2. Capelli frontali / attaccatura (nessuna fascia scura se bald)
         g.fillStyle = cfg.hairColor;
         if (cfg.hairStyle === "parted") {
           g.beginPath();
@@ -1237,14 +1237,11 @@
           g.quadraticCurveTo(16, 24, 0, 46);
           g.closePath();
           g.fill();
-        } else if (cfg.hairStyle === "buzz") {
-          g.fillStyle = "rgba(42, 34, 30, 0.42)";
+        } else if (cfg.hairStyle === "bald") {
+          // Fronte naturale pulita senza attaccatura capelli
+          g.fillStyle = "rgba(255, 238, 220, 0.14)";
           g.beginPath();
-          g.moveTo(0, 0);
-          g.lineTo(w, 0);
-          g.lineTo(w, 24);
-          g.quadraticCurveTo(64, 15, 0, 24);
-          g.closePath();
+          g.ellipse(64, 24, 34, 10, 0, 0, Math.PI * 2);
           g.fill();
         } else if (cfg.hairStyle === "mature_short") {
           g.fillStyle = cfg.hairColor;
@@ -1256,7 +1253,6 @@
           g.quadraticCurveTo(36, 18, 0, 28);
           g.closePath();
           g.fill();
-          // Tempie brizzolate
           g.fillStyle = "rgba(215, 215, 220, 0.45)";
           g.fillRect(4, 24, 10, 18);
           g.fillRect(w - 14, 24, 10, 18);
@@ -1273,39 +1269,33 @@
         g.quadraticCurveTo(87, 44, 100, 48);
         g.stroke();
 
-        // 4. Occhi dettagliati (sclera, iride colorata, pupilla, palpebra e punto luce)
+        // 4. Occhi dettagliati (sclera, iride, pupilla, palpebra e riflesso)
         [41, 87].forEach((ex) => {
-          // Ombra palpebra superiore
           g.fillStyle = "rgba(50, 25, 15, 0.22)";
           g.beginPath();
           g.ellipse(ex, 57, 13, 8, 0, 0, Math.PI * 2);
           g.fill();
 
-          // Sclera
           g.fillStyle = "#f7f5f2";
           g.beginPath();
           g.ellipse(ex, 58, 11.5, 6.2, 0, 0, Math.PI * 2);
           g.fill();
 
-          // Iride
           g.fillStyle = cfg.irisColor;
           g.beginPath();
           g.arc(ex, 58, 4.8, 0, Math.PI * 2);
           g.fill();
 
-          // Pupilla
           g.fillStyle = "#120e0c";
           g.beginPath();
           g.arc(ex, 58, 2.4, 0, Math.PI * 2);
           g.fill();
 
-          // Riflesso luce negli occhi
           g.fillStyle = "#ffffff";
           g.beginPath();
           g.arc(ex - 1.6, 56.3, 1.3, 0, Math.PI * 2);
           g.fill();
 
-          // Linea ciglia superiore
           g.strokeStyle = "#1c1410";
           g.lineWidth = cfg.isFemale ? 2.6 : 2.0;
           g.beginPath();
@@ -1314,7 +1304,7 @@
           g.stroke();
         });
 
-        // 5. Naso naturale con dorso illuminato e narici morbide
+        // 5. Naso naturale
         g.fillStyle = "rgba(70, 35, 20, 0.16)";
         g.beginPath();
         g.moveTo(64, 56);
@@ -1332,7 +1322,7 @@
         g.arc(70, 81, 2.2, 0, Math.PI * 2);
         g.fill();
 
-        // 6. Barba curata (solo per Salvini, senza rettangoli rossi)
+        // 6. Barba curata (per Salvini)
         if (cfg.hasBeard) {
           g.fillStyle = "rgba(78, 72, 68, 0.72)";
           g.beginPath();
@@ -1345,7 +1335,6 @@
           g.closePath();
           g.fill();
 
-          // Baffi curati sopra il labbro
           g.fillStyle = "rgba(72, 66, 62, 0.82)";
           g.beginPath();
           g.ellipse(64, 92, 17, 4.2, 0, 0, Math.PI * 2);
@@ -1391,29 +1380,29 @@
 
     const CREW_FACE_CONFIGS = {
       faresin: {
-        skinLight: "#f0c8ad", skinBase: "#e2b293", skinShadow: "#c79172",
-        hairColor: "#332218", browColor: "#2b1c14", irisColor: "#5c3d28",
+        skinLight: "#eec5ad", skinBase: "#e0b398", skinShadow: "#c49173",
+        hairColor: "#2b1d15", browColor: "#2b1d15", irisColor: "#5c3d28",
         lipColor: "#b86b60", hairStyle: "parted", isFemale: false, glasses: false, hasBeard: false
       },
-      marcelo: {
-        skinLight: "#deb08d", skinBase: "#cc9872", skinShadow: "#b07a56",
-        hairColor: "#181414", browColor: "#181414", irisColor: "#2e1f16",
-        lipColor: "#a65d52", hairStyle: "fringe", isFemale: false, glasses: true, hasBeard: false
+      salvini: {
+        skinLight: "#edc4aa", skinBase: "#dfb092", skinShadow: "#bf8c6d",
+        hairColor: "#57504a", browColor: "#47413c", irisColor: "#3f4b54",
+        lipColor: "#a8645a", hairStyle: "mature_short", isFemale: false, glasses: false, hasBeard: true
       },
       dedja: {
-        skinLight: "#edd0b8", skinBase: "#dfb89c", skinShadow: "#c49678",
-        hairColor: "#211917", browColor: "#211917", irisColor: "#3b281c",
+        skinLight: "#e8c4aa", skinBase: "#d9ae90", skinShadow: "#bd8d6e",
+        hairColor: "#1a1412", browColor: "#1a1412", irisColor: "#3b281c",
         lipColor: "#b55d58", hairStyle: "sleek_woman", isFemale: true, glasses: false, hasBeard: false
       },
       oalgo: {
-        skinLight: "#cf9e7e", skinBase: "#bd8867", skinShadow: "#9e6b4c",
-        hairColor: "#2c221d", browColor: "#2c221d", irisColor: "#2e2017",
-        lipColor: "#9c564b", hairStyle: "buzz", isFemale: false, glasses: false, hasBeard: false
+        skinLight: "#ca9779", skinBase: "#b88263", skinShadow: "#996649",
+        hairColor: "#b88263", browColor: "#2b1f1a", irisColor: "#2e2017",
+        lipColor: "#9c564b", hairStyle: "bald", isFemale: false, glasses: false, hasBeard: false
       },
-      salvini: {
-        skinLight: "#ecc5aa", skinBase: "#dca98b", skinShadow: "#be886a",
-        hairColor: "#57524e", browColor: "#46413d", irisColor: "#3f4b54",
-        lipColor: "#a8645a", hairStyle: "mature_short", isFemale: false, glasses: false, hasBeard: true
+      marcelo: {
+        skinLight: "#deb08f", skinBase: "#cf9b76", skinShadow: "#b27c58",
+        hairColor: "#171312", browColor: "#171312", irisColor: "#2e1f16",
+        lipColor: "#a65d52", hairStyle: "fringe", isFemale: false, glasses: true, hasBeard: false
       }
     };
 
@@ -1594,7 +1583,6 @@
     scene.add(camera);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    // Risoluzione nitida (scala 1.35) per leggere benissimo i volti, i dettagli e la mira
     const RENDER_SCALE = 1.35;
 
     function handleResize() {
@@ -1885,12 +1873,14 @@
       neck.position.y = -0.19;
       headGroup.add(neck);
 
-      // Cranio ben proporzionato + viso frontale arrotondato
-      const headMats = [skinMat, skinMat, hairMat, skinMat, faceMat, hairMat];
+      // Cranio ben proporzionato (se Oalgo è rasato, anche la calotta superiore usa skinMat)
+      const topMat = styleKey === "oalgo" ? skinMat : hairMat;
+      const backMat = styleKey === "oalgo" ? skinMat : hairMat;
+      const headMats = [skinMat, skinMat, topMat, skinMat, faceMat, backMat];
       const cranium = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.32, 0.27), headMats);
       headGroup.add(cranium);
 
-      // Leggera smussatura mento per evitare l'effetto "scatola quadrata"
+      // Smussatura mento
       const jaw = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.085, 0.07, 10), skinMat);
       jaw.position.set(0, -0.155, 0.01);
       headGroup.add(jaw);
@@ -1902,7 +1892,7 @@
         headGroup.add(ear);
       });
 
-      // Capigliatura 3D pulita e naturale (senza coni né sfere laterali!)
+      // Capigliatura 3D naturale
       if (styleKey === "marcelo") {
         const crown = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.075, 0.3), hairMat);
         crown.position.set(0, 0.165, -0.005);
@@ -1932,7 +1922,6 @@
         crown.position.set(0, 0.165, -0.01);
         headGroup.add(crown);
 
-        // Caschetto / capelli raccolti dietro la nuca in modo naturale
         const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.295, 0.24, 0.14), hairMat);
         backHair.position.set(0, 0.03, -0.09);
         headGroup.add(backHair);
@@ -1941,10 +1930,10 @@
         bun.position.set(0, 0.06, -0.175);
         headGroup.add(bun);
       } else if (styleKey === "oalgo") {
-        // Cranio naturale con taglio cortissimo militare (niente cono!)
-        const buzzCap = new THREE.Mesh(new THREE.BoxGeometry(0.286, 0.045, 0.278), hairMat);
-        buzzCap.position.set(0, 0.155, -0.005);
-        headGroup.add(buzzCap);
+        // Calotta cranica arrotondata rasata (skinHex === hairHex: 0xb88263)
+        const dome = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.14, 0.045, 12), skinMat);
+        dome.position.set(0, 0.175, -0.005);
+        headGroup.add(dome);
       } else if (styleKey === "salvini" || styleKey === "reporter_senior") {
         const crown = new THREE.Mesh(new THREE.BoxGeometry(0.295, 0.065, 0.29), hairMat);
         crown.position.set(0, 0.16, -0.005);
@@ -1955,7 +1944,7 @@
     }
 
     /* =========================================================================
-       8. I 5 COMPAGNI IN TUTA (FARESIN, MARCELO, DEDJA, OALGO, SALVINI)
+       8. I 5 COMPAGNI IN TUTA (FARESIN, SALVINI, DEDJA, OALGO, MARCELO)
     ========================================================================= */
     function createPS1Astronaut(opts) {
       const g = new THREE.Group();
@@ -2013,7 +2002,8 @@
       headGroup.position.y = 1.72;
       g.add(headGroup);
 
-      g.position.set(opts.x, 0, opts.z);
+      const posY = opts.y || 0;
+      g.position.set(opts.x, posY, opts.z);
       jupiterGroup.add(g);
 
       const col = registerCircleCollider(opts.x, opts.z, 0.45);
@@ -2021,39 +2011,73 @@
     }
 
     const npcFaresin = createPS1Astronaut({
-      who: "faresin", id: "talk_faresin", name: "Faresin", x: 1.8, z: -26.0,
-      suitTint: "#cfc7ba", stripeColor: "#d45d3a", skinHex: 0xe2b293, hairHex: 0x332218,
-      photoFiles: ["faresin.png", "faresin.jpg", "img/faresin.png"]
+      who: "faresin",
+      id: "talk_faresin",
+      name: "Faresin",
+      x: -1.8, z: -12.6,
+      suitTint: "#cfc7ba",
+      stripeColor: "#d45d3a",
+      skinHex: 0xe0b398,
+      hairHex: 0x2b1d15,
+      photoFiles: ["faresin.png", "faresin.jpg", "img/faresin.png", "img/faresin.jpg"]
     });
-    const npcMarcelo = createPS1Astronaut({
-      who: "marcelo", id: "talk_marcelo", name: "Marcelo", x: -1.8, z: -26.0,
-      suitTint: "#cbb89c", stripeColor: "#c92a2a", skinHex: 0xcc9872, hairHex: 0x181414,
-      photoFiles: ["marcelo.png", "marcelo.jpg", "img/marcelo.png"]
-    });
-    const npcDedja = createPS1Astronaut({
-      who: "dedja", id: "talk_dedja", name: "Dedja", x: -3.6, z: -28.0,
-      suitTint: "#d2cdc2", stripeColor: "#3b7dd4", skinHex: 0xdfb89c, hairHex: 0x211917,
-      photoFiles: ["dedja.jpg", "dedja.png", "img/dedja.jpg"]
-    });
-    const npcOalgo = createPS1Astronaut({
-      who: "oalgo", id: "talk_oalgo", name: "Oalgo", x: 3.6, z: -28.0,
-      suitTint: "#dedad2", stripeColor: "#e28b3b", skinHex: 0xbd8867, hairHex: 0x2c221d,
-      photoFiles: ["oalgo.jpg", "oalgo.png", "img/oalgo.jpg"]
-    });
+
     const npcSalvini = createPS1Astronaut({
-      who: "salvini", id: "talk_salvini", name: "Salvini", x: 0.0, z: -24.2,
-      suitTint: "#c7c2b8", stripeColor: "#48d6e8", skinHex: 0xdca98b, hairHex: 0x57524e,
-      photoFiles: ["salvini.png", "salvini.jpg", "img/salvini.png"]
+      who: "salvini",
+      id: "talk_salvini",
+      name: "Salvini",
+      x: -2.4, z: 11.4,
+      suitTint: "#c7c2b8",
+      stripeColor: "#48d6e8",
+      skinHex: 0xdfb092,
+      hairHex: 0x57504a,
+      photoFiles: ["salvini.png", "salvini.jpg", "img/salvini.png", "img/salvini.jpg"]
+    });
+
+    const npcDedja = createPS1Astronaut({
+      who: "dedja",
+      id: "talk_dedja",
+      name: "Dedja",
+      x: 1.05, z: 1.6,
+      suitTint: "#d2cdc2",
+      stripeColor: "#3b7dd4",
+      skinHex: 0xd9ae90,
+      hairHex: 0x1a1412,
+      photoFiles: ["dedja.jpg", "dedja.png", "img/dedja.jpg", "img/dedja.png"]
+    });
+
+    const npcOalgo = createPS1Astronaut({
+      who: "oalgo",
+      id: "talk_oalgo",
+      name: "Oalgo",
+      x: -5.4, z: 1.4,
+      suitTint: "#dedad2",
+      stripeColor: "#e28b3b",
+      skinHex: 0xb88263,
+      hairHex: 0xb88263,
+      photoFiles: ["oalgo.jpg", "oalgo.png", "img/oalgo.jpg", "img/oalgo.png"]
+    });
+
+    const npcMarcelo = createPS1Astronaut({
+      who: "marcelo",
+      id: "talk_marcelo",
+      name: "Marcelo",
+      x: -1.5, y: 0, z: -27.2,
+      suitTint: "#cbb89c",
+      stripeColor: "#c92a2a",
+      skinHex: 0xcf9b76,
+      hairHex: 0x171312,
+      photoFiles: ["marcelo.png", "marcelo.jpg", "img/marcelo.png", "img/marcelo.jpg"]
     });
 
     const npcByKey = {
       faresin: npcFaresin,
-      marcelo: npcMarcelo,
+      salvini: npcSalvini,
       dedja: npcDedja,
       oalgo: npcOalgo,
-      salvini: npcSalvini
+      marcelo: npcMarcelo
     };
-    const allNPCs = [npcFaresin, npcMarcelo, npcDedja, npcOalgo, npcSalvini];
+    const allNPCs = [npcFaresin, npcSalvini, npcDedja, npcOalgo, npcMarcelo];
 
     function setNPCPosition(npc, x, z) {
       if (!npc || npc.fallen) return;
@@ -2218,8 +2242,8 @@
       {
         id: "phase1_council",
         phase: "FASE 1 / 6 — L'ULTIMO CONSIGLIO",
-        objective: "Parla con Faresin e Marcelo sulla Piattaforma Prometeo-IX per preparare la capsula Icaro-1",
-        target: { x: 1.8, z: -26.0, y: 2.3 },
+        objective: "Parla con Marcelo e Faresin per preparare il lancio della capsula Icaro-1",
+        target: { x: -1.5, z: -27.2, y: 2.3 },
         keisLabel: "ASSEDIO PERIMETRO"
       },
       {
@@ -2756,8 +2780,8 @@
         if (stepId === "phase1_council") {
           startDialogue([
             {
-              speaker: "Faresin",
-              text: "La capsula 'Icaro-1' è in fondo al complesso, ma la telemetria è un incubo: ha un solo modulo d'ibernazione integro per il rientro atmosferico... e i serbatoi sono a zero. Dobbiamo pressurizzare i reattori ausiliari prima che le Keis sfondino.",
+              speaker: "Marcelo",
+              text: "La capsula 'Icaro-1' è in fondo al complesso, ma la telemetria è un incubo: ha un solo modulo d'ibernazione integro per il rientro atmosferico... e i serbatoi sono a zero. Faresin, Oalgo e Dedja sono già nella Torre dei Reattori per pressurizzare il carburante!",
               choices: [
                 {
                   label: "Marcelo e io apriamo la strada verso i Reattori: nessuno resta indietro finché si può!",
@@ -2768,12 +2792,12 @@
                   reply: { speaker: "Marcelo", text: "Al tuo fianco fino all'ultimo respiro, hermano. Andiamo alla Valvola Ovest!" }
                 },
                 {
-                  label: "Faresin coordina la difesa, Dedja e Oalgo preparano la Chiusa d'Aria!",
+                  label: "Faresin coordina la difesa, Dedja e Oalgo preparano la Valvola Ovest!",
                   rep: 25,
                   choiceKey: "cap10_opening_stance",
                   choiceVal: "tattico_faresin",
                   affinity: { faresin: 14, dedja: 8 },
-                  reply: { speaker: "Faresin", text: "Piano chiaro. Corri alla Valvola del Reattore Ovest!" }
+                  reply: { speaker: "Faresin", text: "Piano chiaro. Raggiungici subito alla Valvola del Reattore Ovest!" }
                 },
                 {
                   label: "Qualunque cosa accada, almeno uno di noi deve raggiungere la Icaro-1 e raccontare la verità!",
@@ -2786,11 +2810,6 @@
               ]
             }
           ], () => {
-            setNPCPosition(npcOalgo, -8.5, 1.5);
-            setNPCPosition(npcSalvini, -7.2, -1.0);
-            setNPCPosition(npcFaresin, 5.5, 4.0);
-            setNPCPosition(npcMarcelo, -3.5, -4.0);
-            setNPCPosition(npcDedja, 4.0, 12.0);
             advanceStep();
           });
         } else {
@@ -3196,7 +3215,6 @@
         beachGroup.add(band);
       });
 
-      // Pre-genera le 4 texture ritratto HD per i giornalisti e cameramen
       const reporterTextures = REPORTER_FACE_CONFIGS.map(cfg => makeCleanPortraitTexture(cfg));
       const reporterHairHexes = [0x4a2c1d, 0x221b18, 0x171414, 0x635c56];
       const reporterSkinHexes = [0xe4bba0, 0xd49f7d, 0xc28a67, 0xdcb498];
@@ -3212,14 +3230,12 @@
         const suitMat = new THREE.MeshLambertMaterial({ color: suitColors[idx % suitColors.length] });
         const trouserMat = new THREE.MeshLambertMaterial({ color: 0x1e222b });
 
-        // Gambe e scarpe
         [-0.11, 0.11].forEach(lx => {
           const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.08, 0.68, 8), trouserMat);
           leg.position.set(lx, 0.36, 0);
           rep.add(leg);
         });
 
-        // Giacca elegante con camicia bianca e badge stampa
         const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.19, 0.68, 10), suitMat);
         torso.position.y = 1.02;
         rep.add(torso);
@@ -3238,7 +3254,6 @@
         pressPass.position.set(-0.08, 1.05, 0.2);
         rep.add(pressPass);
 
-        // Braccia
         [-0.25, 0.25].forEach(ax => {
           const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.062, 0.5, 8), suitMat);
           arm.position.set(ax, 1.02, 0.04);
@@ -3246,7 +3261,6 @@
           rep.add(arm);
         });
 
-        // Testa 3D scolpita con ritratto espressivo 128x128!
         const { headGroup } = buildSculptedHead(
           REPORTER_FACE_CONFIGS[variant],
           reporterTextures[variant],
@@ -3257,7 +3271,6 @@
         headGroup.position.y = 1.56;
         rep.add(headGroup);
 
-        // Microfono TG24 oppure Telecamera Broadcast HD
         if (idx % 2 === 0) {
           const micHandle = new THREE.Mesh(
             new THREE.CylinderGeometry(0.025, 0.02, 0.28, 8),
@@ -3298,7 +3311,6 @@
         }
 
         rep.position.set(jx, 0, jz);
-        // Ora il viso (+Z locale) guarda esattamente verso il sopravvissuto sulla spiaggia!
         rep.lookAt(0, 0, 3);
         beachGroup.add(rep);
       });
@@ -3501,7 +3513,7 @@
       state = "playing";
       updateStepUI();
       requestLock();
-      showToast("Parla con Faresin e Marcelo sulla Piattaforma Prometeo-IX.");
+      showToast("Parla con Marcelo e Faresin sulla Piattaforma Prometeo-IX.");
     });
 
     document.getElementById("btn-resume").addEventListener("click", () => {
