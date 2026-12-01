@@ -1,1 +1,3066 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAPITOLO 7: Sotto il cielo di Giove // GIOVE 2011</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
 
+    :root {
+      --text: #eae4d8;
+      --muted: #989184;
+      --amber: #e28b3b;
+      --gold: #d9a74a;
+      --cyan: #57d6e6;
+      --green: #4cd98b;
+      --danger: #ff5947;
+      --flare: #ff3b30;
+      --panel: rgba(8, 8, 10, 0.9);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0c0608;
+      color: var(--text);
+      font-family: "Courier New", Courier, monospace;
+      overflow: hidden;
+    }
+
+    #game-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: #12080a;
+    }
+
+    #game-container canvas {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    /* FILTRO RETRO PS1 / CRT */
+    .vhs-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(0, 0, 0, 0) 0px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0.22) 3px
+        ),
+        radial-gradient(
+          circle at center,
+          rgba(0, 0, 0, 0) 48%,
+          rgba(0, 0, 0, 0.82) 100%
+        );
+      transition: opacity 0.2s;
+    }
+
+    body.no-vhs .vhs-overlay {
+      opacity: 0;
+    }
+
+    /* EFFETTO BRACCAMENTO KEIS */
+    #chase-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      background:
+        radial-gradient(circle at center, rgba(217, 167, 74, 0) 34%, rgba(205, 34, 24, 0.68) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 89, 71, 0.09) 0px,
+          rgba(255, 255, 255, 0.04) 1px,
+          transparent 2px,
+          transparent 4px
+        );
+      transition: opacity 0.16s;
+    }
+
+    /* HUD */
+    .hud-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 6px #000;
+    }
+
+    .ship-tag {
+      color: var(--amber);
+      font-weight: bold;
+    }
+
+    .room-tag {
+      margin-top: 4px;
+      color: var(--cyan);
+      font-size: 11px;
+    }
+
+    .exposure-tag {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--green);
+    }
+
+    .carry-tag {
+      margin-top: 4px;
+      color: var(--gold);
+      font-size: 11px;
+      display: none;
+    }
+
+    .obj-box {
+      background: rgba(8, 9, 12, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-top: 2px solid var(--amber);
+      padding: 8px 18px;
+      text-align: center;
+      max-width: 590px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .obj-box.danger {
+      border-top-color: var(--danger);
+      box-shadow: 0 0 26px rgba(255, 89, 71, 0.38);
+    }
+
+    .obj-phase {
+      font-size: 10px;
+      color: var(--amber);
+      letter-spacing: 3px;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .obj-box.danger .obj-phase {
+      color: var(--danger);
+    }
+
+    #hud-objective {
+      font-size: 13px;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    #hud-dist {
+      margin-top: 4px;
+      font-size: 10px;
+      color: var(--cyan);
+      letter-spacing: 2px;
+    }
+
+    .hud-right {
+      text-align: right;
+      color: rgba(234, 228, 216, 0.85);
+      line-height: 1.55;
+    }
+
+    #hud-rep {
+      color: var(--green);
+      font-weight: bold;
+    }
+
+    #hud-keis-count {
+      color: var(--danger);
+      font-weight: bold;
+    }
+
+    .stamina-wrap {
+      margin-top: 5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: var(--gold);
+    }
+
+    .stamina-bar {
+      width: 96px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      overflow: hidden;
+    }
+
+    #stamina-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--gold);
+      transition: width 0.08s linear, background 0.15s;
+    }
+
+    .hud-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .controls-mini {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: rgba(234, 228, 216, 0.72);
+      background: rgba(0, 0, 0, 0.72);
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    #toast-msg {
+      background: rgba(8, 10, 14, 0.95);
+      border-left: 3px solid var(--amber);
+      padding: 9px 14px;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: #fff;
+      max-width: 500px;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* MIRINO CENTRALE */
+    .crosshair-wrap {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .crosshair {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 0 4px #000;
+      transition: transform 0.12s, background 0.12s;
+    }
+
+    .crosshair.active {
+      transform: scale(1.8);
+      background: var(--amber);
+    }
+
+    #interact-prompt {
+      background: rgba(8, 9, 12, 0.94);
+      border: 1px solid var(--amber);
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.12s;
+      white-space: nowrap;
+    }
+
+    #interact-prompt.show {
+      opacity: 1;
+    }
+
+    /* DIALOGO MACCHINA DA SCRIVERE + 3 OPZIONI (STILE GTA) */
+    #dialogue-box {
+      position: fixed;
+      right: 5vw;
+      bottom: 14vh;
+      width: min(515px, 49vw);
+      z-index: 20;
+      background: rgba(6, 6, 8, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-left: 3px solid var(--amber);
+      padding: 18px 20px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.94);
+      display: none;
+    }
+
+    #dialogue-box.show {
+      display: block;
+    }
+
+    #dlg-speaker {
+      font-size: 14px;
+      letter-spacing: 1.2px;
+      color: var(--amber);
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    #dlg-text {
+      font-size: 14px;
+      line-height: 1.52;
+      color: #f2ede4;
+      min-height: 46px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    #dlg-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dlg-choice {
+      width: 100%;
+      background: rgba(12, 12, 15, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e6e0d5;
+      font-family: inherit;
+      font-size: 13px;
+      text-align: left;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s, color 0.12s;
+    }
+
+    .dlg-choice:hover,
+    .dlg-choice.selected {
+      border-color: var(--amber);
+      background: rgba(226, 139, 59, 0.2);
+      color: #ffffff;
+    }
+
+    .dlg-footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    #btn-dlg-next {
+      background: transparent;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      cursor: pointer;
+    }
+
+    #btn-dlg-next:hover {
+      background: var(--amber);
+      color: #08080a;
+      font-weight: bold;
+    }
+
+    /* OVERLAYS */
+    .screen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(8, 5, 7, 0.91);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .screen-overlay.hidden {
+      display: none;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 700px;
+      background: #0c090b;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 4px solid var(--danger);
+      padding: 30px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.95);
+    }
+
+    .panel-tag {
+      font-size: 11px;
+      letter-spacing: 3.5px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .panel-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 3.8vw, 2.5rem);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #f6f1e7;
+      margin-bottom: 16px;
+    }
+
+    .panel-desc {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #c9c3b8;
+      margin-bottom: 20px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 22px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .stat-box strong {
+      font-size: 15px;
+      color: var(--gold);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 11px 20px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      border-color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #0b0c10;
+      font-weight: bold;
+    }
+
+    .btn-primary:hover {
+      background: #f0a456;
+      border-color: #f0a456;
+    }
+
+    @media (max-width: 780px) {
+      #dialogue-box {
+        left: 16px;
+        right: 16px;
+        bottom: 18px;
+        width: auto;
+      }
+      .controls-mini {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container"></div>
+  <div class="vhs-overlay"></div>
+  <div id="chase-vignette"></div>
+
+  <!-- HUD -->
+  <div class="hud-layer">
+    <div class="hud-top">
+      <div>
+        <div class="ship-tag">GOLA DEI BASALTI // SETTORE GAMMA (GIOVE)</div>
+        <div class="room-tag" id="hud-room">ZONA: CRESTA NORD — CAMPO AVANZATO</div>
+        <div class="exposure-tag" id="hud-exposure">LUCE D'EMERGENZA: AL RIPARO</div>
+        <div class="carry-tag" id="hud-carry">IN MANO: NESSUN OGGETTO</div>
+      </div>
+
+      <div class="obj-box" id="obj-box">
+        <div class="obj-phase" id="hud-phase">FASE 1 / 5 — DISCESA NELLA GOLA</div>
+        <div id="hud-objective">Parla con Faresin e Marcelo sulla Cresta Nord per scegliere la via d'ingresso</div>
+        <div id="hud-dist">DISTANZA OBIETTIVO: 4m</div>
+      </div>
+
+      <div class="hud-right">
+        <div>SQUADRA: <span style="color:#4cd98b;">6 / 6 VIVI</span> • REP: <span id="hud-rep">0</span></div>
+        <div>KEIS ATTIVE: <span id="hud-keis-count">8 IN CACCIA</span> • TUTA: <span id="hud-suit" style="color:#4cd98b;">100%</span></div>
+        <div class="stamina-wrap">
+          <span>SCATTO [SHIFT]</span>
+          <div class="stamina-bar"><div id="stamina-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="controls-mini">
+        WASD: Muovi • SHIFT: Scatta • MOUSE: Guarda • E / CLICK: Interagisci • 1-3: Scelte • ESC: Pausa
+      </div>
+      <div id="toast-msg"></div>
+    </div>
+  </div>
+
+  <!-- MIRINO -->
+  <div class="crosshair-wrap">
+    <div class="crosshair" id="crosshair"></div>
+    <div id="interact-prompt">[E] INTERAGISCI</div>
+  </div>
+
+  <!-- DIALOGO MACCHINA DA SCRIVERE + 3 SCELTE -->
+  <div id="dialogue-box">
+    <div id="dlg-speaker">Faresin:</div>
+    <div id="dlg-text"></div>
+    <div id="dlg-choices"></div>
+    <div class="dlg-footer">
+      <span id="dlg-hint">[CLICK / SPAZIO]</span>
+      <button id="btn-dlg-next" type="button">Avanti ▸</button>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen-overlay" id="intro-overlay">
+    <div class="panel">
+      <div class="panel-tag">CAPITOLO 07 // GOLA DEI BASALTI — SETTORE GAMMA, GIOVE</div>
+      <h1 class="panel-title">Sotto il cielo di Giove</h1>
+      <p class="panel-desc">
+        Sotto le bande cicloniche infuocate del gigante gassoso, la squadra al completo — con <strong>Marcelo</strong> in prima fila — scende nella <strong>Gola dei Basalti</strong> per recuperare il <strong>Modulo di Rotta Inerziale</strong> e la <strong>Bobina di Schermatura</strong>.
+        Passaggi stretti, luci d'emergenza intermittenti e otto <strong>Keis</strong> pronte all'imboscata metteranno a dura prova la tenuta del gruppo.
+      </p>
+      <div class="btn-row">
+        <a href="index.html" class="btn">← Menu</a>
+        <a href="capitolo6.html" class="btn">Capitolo 6</a>
+        <button class="btn btn-primary" id="btn-start" type="button">Scendi nella gola ▸</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSA -->
+  <div class="screen-overlay hidden" id="pause-overlay">
+    <div class="panel" style="max-width:440px; text-align:center;">
+      <div class="panel-tag">RICOGNIZIONE IN PAUSA</div>
+      <h2 class="panel-title" style="font-size:1.7rem;">Pausa nella Gola</h2>
+      <p class="panel-desc" style="margin-bottom:18px;">
+        Clicca su <strong>Riprendi</strong> per tornare alla visuale in prima persona.
+      </p>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-primary" id="btn-resume" type="button">Riprendi</button>
+        <a href="index.html" class="btn">Menu Principale</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINE CAPITOLO -->
+  <div class="screen-overlay hidden" id="end-overlay">
+    <div class="panel" style="border-left-color:#4cd98b;">
+      <div class="panel-tag">CAPITOLO 7 COMPLETATO // SALVATAGGIO AGGIORNATO</div>
+      <h2 class="panel-title" style="color:#4cd98b;">Fuori dall'imboscata, tutti interi</h2>
+      <p class="panel-desc">
+        Avete sigillato la Chiusa Magnetica della Gola dei Basalti lasciando le <strong>Keis</strong> a sbattere contro i portelloni blindati.
+        Tra scintille, fari d'emergenza scarichi e qualche livido sotto le tute, <strong>tutti e sei</strong> siete ancora vivi e avete in mano i componenti chiave per l'ultimo atto.
+      </p>
+      <div class="stats-row" id="end-stats"></div>
+      <div class="btn-row">
+        <a href="capitolo8.html" class="btn btn-primary">Capitolo 8 ▸</a>
+        <a href="index.html" class="btn">Menu Principale</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       1. SALVATAGGIO & OPZIONI (Compatibile con index.html, capitolo6.html e capitolo8.html)
+    ========================================================================= */
+    const SAVE_KEY = "giove2011_save";
+    const OPT_KEY = "giove2011_options";
+
+    const options = JSON.parse(localStorage.getItem(OPT_KEY) || '{"vhs":true,"sfx":true}');
+    if (!options.vhs) document.body.classList.add("no-vhs");
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          chapter: Number(parsed.chapter) || 7,
+          completedChapters: Array.isArray(parsed.completedChapters) ? parsed.completedChapters : [1, 2, 3, 4, 5, 6],
+          reputation: Number(parsed.reputation) || 0,
+          choices: parsed.choices && typeof parsed.choices === "object" ? parsed.choices : {},
+          crew: parsed.crew || { tu: true, faresin: true, dedja: true, oalgo: true, salvini: true, marcelo: true }
+        };
+      } catch (_) {
+        return {
+          chapter: 7,
+          completedChapters: [1, 2, 3, 4, 5, 6],
+          reputation: 0,
+          choices: {},
+          crew: { tu: true, faresin: true, dedja: true, oalgo: true, salvini: true, marcelo: true }
+        };
+      }
+    }
+
+    function writeSave(data) {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    }
+
+    const saveData = loadSave();
+    let sessionRep = saveData.reputation || 0;
+    const sessionChoices = { ...saveData.choices };
+    // Nessun membro muore definitivamente prima del Capitolo 10: tutti e 6 sono vivi
+    const crewState = {
+      tu: true,
+      faresin: true,
+      dedja: true,
+      oalgo: true,
+      salvini: true,
+      marcelo: true
+    };
+
+    /* =========================================================================
+       2. AUDIO PROCEDURALE (FARI D'EMERGENZA, ALLARMI, KEIS, PASSI, SCINTILLE)
+    ========================================================================= */
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!options.sfx) return null;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playTone(freq, dur = 0.08, type = "triangle", vol = 0.04, slide = null) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + dur);
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    }
+
+    function playTypeTick() {
+      playTone(520 + Math.random() * 150, 0.025, "square", 0.015);
+    }
+
+    function playFootstep(isMetal, sprinting) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = isMetal ? "triangle" : "sine";
+      osc.frequency.setValueAtTime((isMetal ? 168 : 78) + Math.random() * 24, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(30, ctx.currentTime + 0.075);
+      gain.gain.setValueAtTime(sprinting ? 0.05 : 0.032, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.075);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.075);
+    }
+
+    function playKeisChime() {
+      playTone(94, 1.2, "sawtooth", 0.062, 58);
+      setTimeout(() => playTone(282, 0.65, "sine", 0.04, 188), 140);
+      setTimeout(() => playTone(564, 0.45, "triangle", 0.025, 376), 280);
+    }
+
+    function playFlareIgnite() {
+      playTone(220, 0.42, "sawtooth", 0.05, 680);
+      setTimeout(() => playTone(740, 0.25, "triangle", 0.04, 520), 120);
+    }
+
+    function playAlarmBurst() {
+      playTone(140, 0.48, "sawtooth", 0.065, 38);
+      setTimeout(() => playTone(520, 0.22, "square", 0.038, 120), 90);
+    }
+
+    function playChasePulse() {
+      playTone(62, 0.22, "sine", 0.064, 36);
+      setTimeout(() => playTone(76, 0.18, "sine", 0.05, 42), 180);
+    }
+
+    /* =========================================================================
+       3. TEXTURE PIXEL-ART PS1 (6 MEMBRI SQUADRA, KEIS, BASALTO E CIELO DI GIOVE)
+    ========================================================================= */
+    function makePS1Texture(drawFn, w = 64, h = 64, repeatX = 1, repeatY = 1) {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const g = c.getContext("2d");
+      g.imageSmoothingEnabled = false;
+      drawFn(g, w, h);
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestFilter;
+      if (repeatX > 1 || repeatY > 1) {
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+      }
+      return tex;
+    }
+
+    function tryLoadExternalFace(material, candidatePaths) {
+      let idx = 0;
+      function attempt() {
+        if (idx >= candidatePaths.length) return;
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          c.width = 64;
+          c.height = 64;
+          const g = c.getContext("2d");
+          g.imageSmoothingEnabled = false;
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) * 0.5;
+          const sy = Math.max(0, (img.height - side) * 0.2);
+          g.drawImage(img, sx, sy, side, side, 0, 0, 64, 64);
+          const tex = new THREE.CanvasTexture(c);
+          tex.magFilter = THREE.NearestFilter;
+          tex.minFilter = THREE.NearestFilter;
+          material.map = tex;
+          material.needsUpdate = true;
+        };
+        img.onerror = () => {
+          idx++;
+          attempt();
+        };
+        img.src = candidatePaths[idx];
+      }
+      attempt();
+    }
+
+    function makeKeisFaceTexture() {
+      return makePS1Texture((g, w, h) => {
+        g.fillStyle = "#b58534";
+        g.fillRect(0, 0, w, h);
+
+        g.strokeStyle = "#5c3e10";
+        g.lineWidth = 6;
+        g.beginPath();
+        g.arc(w * 0.5, h * 0.5, w * 0.46, 0, Math.PI * 2);
+        g.stroke();
+
+        g.strokeStyle = "#deb662";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.arc(w * 0.5, h * 0.5, w * 0.42, 0, Math.PI * 2);
+        g.stroke();
+
+        for (let y = 0; y < h; y += 2) {
+          for (let x = 0; x < w; x += 2) {
+            const n = Math.random();
+            if (n > 0.65) {
+              g.fillStyle = "rgba(62, 40, 8, 0.22)";
+              g.fillRect(x, y, 2, 2);
+            } else if (n < 0.18) {
+              g.fillStyle = "rgba(245, 212, 130, 0.16)";
+              g.fillRect(x, y, 2, 2);
+            }
+          }
+        }
+
+        g.fillStyle = "rgba(74, 48, 12, 0.38)";
+        g.fillRect(6, 16, 12, 56);
+        g.fillRect(w - 18, 16, 12, 56);
+        g.fillRect(22, 82, 52, 12);
+
+        g.fillStyle = "#6e4a14";
+        g.fillRect(18, 22, 24, 5);
+        g.fillRect(54, 22, 24, 5);
+        g.fillStyle = "#dcb35d";
+        g.fillRect(20, 20, 20, 2);
+        g.fillRect(56, 20, 20, 2);
+
+        g.fillStyle = "#4d320b";
+        g.fillRect(18, 27, 24, 10);
+        g.fillRect(54, 27, 24, 10);
+
+        g.fillStyle = "#9c732c";
+        g.fillRect(21, 30, 18, 5);
+        g.fillRect(57, 30, 18, 5);
+
+        g.fillStyle = "#1f1405";
+        g.fillRect(27, 29, 7, 6);
+        g.fillRect(63, 29, 7, 6);
+
+        g.fillStyle = "#c99b44";
+        g.fillRect(19, 27, 22, 3);
+        g.fillRect(55, 27, 22, 3);
+
+        g.fillStyle = "#825818";
+        g.fillRect(41, 26, 14, 22);
+        g.fillStyle = "#e8c474";
+        g.fillRect(45, 27, 6, 17);
+        g.fillStyle = "#b88835";
+        g.fillRect(36, 41, 24, 7);
+        g.fillStyle = "#3b2507";
+        g.fillRect(38, 45, 6, 4);
+        g.fillRect(52, 45, 6, 4);
+
+        g.fillStyle = "#5c3b0e";
+        g.fillRect(24, 59, 48, 18);
+        g.fillStyle = "#9e7026";
+        g.fillRect(26, 60, 44, 6);
+        g.fillStyle = "#261704";
+        g.fillRect(24, 66, 48, 3);
+        g.fillStyle = "#ba8a37";
+        g.fillRect(28, 69, 40, 7);
+        g.fillStyle = "#e3bc6b";
+        g.fillRect(34, 70, 28, 3);
+      }, 96, 96);
+    }
+
+    function makeCharacterFaceTexture(who) {
+      return makePS1Texture((g, w, h) => {
+        if (who === "marcelo") {
+          g.fillStyle = "#cf9b76";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#b37e5b";
+          g.fillRect(0, 0, 9, h);
+          g.fillRect(w - 9, 0, 9, h);
+          g.fillRect(12, 52, 40, 12);
+
+          g.fillStyle = "#171312";
+          g.fillRect(0, 0, w, 21);
+          g.fillRect(0, 18, 11, 20);
+          g.fillRect(w - 11, 18, 11, 20);
+          g.fillStyle = "#292220";
+          g.fillRect(10, 4, 44, 12);
+          g.fillStyle = "#171312";
+          g.fillRect(12, 19, 8, 4);
+          g.fillRect(24, 20, 10, 4);
+          g.fillRect(38, 19, 12, 4);
+
+          g.fillStyle = "#1d1a1c";
+          g.fillRect(11, 24, 19, 12);
+          g.fillRect(34, 24, 19, 12);
+          g.fillRect(30, 27, 4, 3);
+          g.fillRect(8, 26, 4, 3);
+          g.fillRect(52, 26, 4, 3);
+
+          g.fillStyle = "#c99672";
+          g.fillRect(13, 26, 15, 8);
+          g.fillRect(36, 26, 15, 8);
+          g.fillStyle = "rgba(140, 195, 225, 0.24)";
+          g.fillRect(13, 26, 15, 3);
+          g.fillRect(36, 26, 15, 3);
+
+          g.fillStyle = "#f2eee8";
+          g.fillRect(15, 29, 9, 4);
+          g.fillRect(38, 29, 9, 4);
+          g.fillStyle = "#17110e";
+          g.fillRect(18, 29, 4, 4);
+          g.fillRect(41, 29, 4, 4);
+
+          g.fillStyle = "#b07956";
+          g.fillRect(29, 31, 6, 12);
+          g.fillRect(27, 40, 10, 4);
+          g.fillStyle = "#e0af8b";
+          g.fillRect(31, 32, 3, 9);
+
+          g.fillStyle = "#9e5f52";
+          g.fillRect(22, 47, 20, 4);
+          g.fillStyle = "#6e3b31";
+          g.fillRect(21, 49, 22, 2);
+          g.fillRect(19, 50, 4, 3);
+          g.fillRect(41, 50, 4, 3);
+          g.fillStyle = "#b87a6a";
+          g.fillRect(25, 51, 14, 2);
+        } else if (who === "faresin") {
+          g.fillStyle = "#e0b398";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#c99579";
+          g.fillRect(0, 0, 10, h);
+          g.fillRect(w - 10, 0, 10, h);
+          g.fillRect(10, 52, 44, 12);
+          g.fillStyle = "#2b1d15";
+          g.fillRect(0, 0, w, 14);
+          g.fillRect(0, 14, 14, 24);
+          g.fillRect(50, 14, 14, 24);
+          g.fillStyle = "#3c291d";
+          g.fillRect(10, 6, 18, 12);
+          g.fillRect(36, 6, 18, 12);
+          g.fillStyle = "#e0b398";
+          g.fillRect(27, 10, 10, 10);
+          g.fillStyle = "#2d1f16";
+          g.fillRect(15, 22, 12, 3);
+          g.fillRect(37, 22, 12, 3);
+          g.fillStyle = "#f2eee8";
+          g.fillRect(17, 27, 9, 4);
+          g.fillRect(38, 27, 9, 4);
+          g.fillStyle = "#2b1b12";
+          g.fillRect(20, 27, 4, 4);
+          g.fillRect(41, 27, 4, 4);
+          g.fillStyle = "#c18a6d";
+          g.fillRect(30, 29, 4, 13);
+          g.fillRect(28, 40, 8, 3);
+          g.fillStyle = "#b06d62";
+          g.fillRect(24, 48, 16, 3);
+        } else if (who === "dedja") {
+          g.fillStyle = "#d9ae90";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#be8f71";
+          g.fillRect(0, 0, 10, h);
+          g.fillRect(w - 10, 0, 10, h);
+          g.fillStyle = "#1a1412";
+          g.fillRect(0, 0, w, 13);
+          g.fillRect(0, 13, 16, 18);
+          g.fillRect(48, 13, 16, 18);
+          g.fillRect(12, 11, 14, 8);
+          g.fillRect(38, 11, 14, 8);
+          g.fillStyle = "#d9ae90";
+          g.fillRect(26, 9, 12, 12);
+          g.fillStyle = "#1c1512";
+          g.fillRect(15, 22, 12, 3);
+          g.fillRect(37, 21, 12, 3);
+          g.fillStyle = "#f2eee8";
+          g.fillRect(17, 27, 9, 4);
+          g.fillRect(38, 27, 9, 4);
+          g.fillStyle = "#19120f";
+          g.fillRect(20, 27, 4, 4);
+          g.fillRect(41, 27, 4, 4);
+          g.fillStyle = "#b58365";
+          g.fillRect(30, 29, 4, 12);
+          g.fillRect(28, 39, 8, 3);
+          g.fillStyle = "#a35e54";
+          g.fillRect(23, 47, 18, 3);
+        } else if (who === "oalgo") {
+          g.fillStyle = "#b88263";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#cfa082";
+          g.fillRect(20, 6, 24, 14);
+          g.fillStyle = "#966448";
+          g.fillRect(0, 0, 9, h);
+          g.fillRect(w - 9, 0, 9, h);
+          g.fillStyle = "#36231a";
+          g.fillRect(17, 24, 11, 2);
+          g.fillRect(36, 24, 11, 2);
+          g.fillStyle = "#ebe6dc";
+          g.fillRect(19, 28, 8, 3);
+          g.fillRect(37, 28, 8, 3);
+          g.fillStyle = "#17110e";
+          g.fillRect(22, 28, 3, 3);
+          g.fillRect(39, 28, 3, 3);
+          g.fillStyle = "#8f5d42";
+          g.fillRect(29, 30, 6, 11);
+          g.fillRect(25, 39, 14, 4);
+          g.fillStyle = "#9e544b";
+          g.fillRect(20, 47, 24, 7);
+        } else {
+          g.fillStyle = "#dfb092";
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = "#4a433d";
+          g.fillRect(0, 0, w, 12);
+          g.fillStyle = "#9e9a94";
+          g.fillRect(0, 8, 8, 12);
+          g.fillRect(w - 8, 8, 8, 12);
+          g.fillStyle = "#38302b";
+          g.fillRect(14, 20, 13, 3);
+          g.fillRect(37, 20, 13, 3);
+          g.fillStyle = "#f2eee8";
+          g.fillRect(16, 25, 10, 4);
+          g.fillRect(38, 25, 10, 4);
+          g.fillStyle = "#261c16";
+          g.fillRect(19, 25, 4, 4);
+          g.fillRect(41, 25, 4, 4);
+          g.fillStyle = "#be8a6c";
+          g.fillRect(29, 27, 6, 12);
+          g.fillStyle = "#524a44";
+          g.fillRect(10, 39, 44, 25);
+          g.fillStyle = "#8c3b36";
+          g.fillRect(20, 45, 24, 9);
+          g.fillStyle = "#f7f5f0";
+          g.fillRect(22, 46, 20, 5);
+        }
+
+        for (let i = 0; i < 80; i++) {
+          g.fillStyle = Math.random() > 0.5 ? "rgba(0,0,0,0.06)" : "rgba(255,255,255,0.05)";
+          g.fillRect(Math.floor(Math.random() * 32) * 2, Math.floor(Math.random() * 32) * 2, 2, 2);
+        }
+      }, 64, 64);
+    }
+
+    function makeNasaSuitTexture(tintHex, stripeHex, isPeruvian = false) {
+      return makePS1Texture((g, w, h) => {
+        g.fillStyle = tintHex;
+        g.fillRect(0, 0, w, h);
+        for (let y = 0; y < h; y += 2) {
+          for (let x = 0; x < w; x += 2) {
+            if (Math.random() > 0.62) {
+              g.fillStyle = "rgba(0,0,0,0.14)";
+              g.fillRect(x, y, 2, 2);
+            }
+          }
+        }
+        g.fillStyle = "#252930";
+        g.fillRect(0, 48, w, 5);
+        g.fillRect(14, 0, 3, 50);
+        g.fillRect(47, 0, 3, 50);
+
+        g.fillStyle = stripeHex;
+        g.fillRect(18, 12, 28, 3);
+
+        g.fillStyle = "#2a2e35";
+        g.fillRect(23, 24, 18, 16);
+        g.fillStyle = "#c94332";
+        g.fillRect(26, 27, 4, 4);
+        g.fillStyle = "#48d6e8";
+        g.fillRect(33, 27, 5, 4);
+
+        if (isPeruvian) {
+          g.fillStyle = "#c92a2a";
+          g.fillRect(38, 15, 3, 6);
+          g.fillStyle = "#f5f5f5";
+          g.fillRect(41, 15, 3, 6);
+          g.fillStyle = "#c92a2a";
+          g.fillRect(44, 15, 3, 6);
+        } else {
+          g.fillStyle = "#1c4ea8";
+          g.beginPath();
+          g.arc(42, 18, 5, 0, Math.PI * 2);
+          g.fill();
+          g.fillStyle = "#ffffff";
+          g.fillRect(39, 17, 6, 2);
+        }
+      }, 64, 64);
+    }
+
+    const hullWallTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#3a3531";
+      g.fillRect(0, 0, w, h);
+      g.strokeStyle = "#1b1916";
+      g.lineWidth = 2;
+      g.strokeRect(1, 1, w - 2, h - 2);
+      g.fillStyle = "#d46a28";
+      g.fillRect(0, 48, w, 5);
+    }, 64, 64, 3, 2);
+
+    const gratingDeckTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#22252a";
+      g.fillRect(0, 0, w, h);
+      g.fillStyle = "#111317";
+      for (let y = 4; y < h; y += 8) {
+        g.fillRect(2, y, w - 4, 3);
+      }
+      g.strokeStyle = "#484d54";
+      g.lineWidth = 2;
+      g.strokeRect(1, 1, w - 2, h - 2);
+    }, 64, 64, 2, 6);
+
+    const basaltFloorTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#362015";
+      g.fillRect(0, 0, w, h);
+      const tones = ["#4a2c1c", "#29170e", "#593521", "#1e1009"];
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          if (Math.random() > 0.34) {
+            g.fillStyle = tones[Math.floor(Math.random() * tones.length)];
+            g.fillRect(x, y, 2, 2);
+          }
+        }
+      }
+    }, 64, 64, 80, 80);
+
+    const canyonWallTex = makePS1Texture((g, w, h) => {
+      g.fillStyle = "#331b11";
+      g.fillRect(0, 0, w, h);
+      // Strati geologici orizzontali scuri e ocra
+      const strata = ["#24120b", "#452416", "#2e170e", "#572d1b", "#1c0d08"];
+      for (let y = 0; y < h; y += 8) {
+        g.fillStyle = strata[(y / 8) % strata.length];
+        g.fillRect(0, y, w, 8);
+      }
+      for (let i = 0; i < 240; i++) {
+        g.fillStyle = Math.random() > 0.5 ? "rgba(0,0,0,0.25)" : "rgba(226,139,59,0.1)";
+        g.fillRect(Math.random() * w, Math.random() * h, 4, 2);
+      }
+    }, 64, 64, 3, 2);
+
+    // Cielo tempestoso di Giove con bande cicloniche luminose e Grande Macchia Rossa
+    const jupiterCanyonSkyTex = makePS1Texture((g, w, h) => {
+      const bands = [
+        "#14070a", "#260f14", "#471b1c", "#732e22", "#9e462b",
+        "#c96436", "#873824", "#521f1c", "#2c1115", "#16080c"
+      ];
+      const bandH = Math.ceil(h / bands.length);
+      bands.forEach((col, i) => {
+        g.fillStyle = col;
+        g.fillRect(0, i * bandH, w, bandH + 1);
+      });
+      // Vortice ciclonico (Grande Macchia)
+      g.fillStyle = "rgba(217, 94, 48, 0.45)";
+      g.beginPath();
+      g.ellipse(w * 0.65, h * 0.48, 34, 15, -0.08, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = "rgba(255, 190, 120, 0.35)";
+      g.lineWidth = 2;
+      g.stroke();
+
+      for (let i = 0; i < 220; i++) {
+        g.fillStyle = Math.random() > 0.5 ? "rgba(242,165,92,0.14)" : "rgba(10,4,8,0.28)";
+        g.fillRect(Math.random() * w, Math.random() * h, 20 + Math.random() * 34, 3);
+      }
+    }, 256, 128, 2, 1);
+
+    /* =========================================================================
+       4. SCENA 3D THREE.JS — GOLA DEI BASALTI (PASSAGGI STRETTI & EMERGENZA)
+    ========================================================================= */
+    const container = document.getElementById("game-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x1a0b0e);
+    scene.fog = new THREE.FogExp2(0x1d0d10, 0.0115);
+
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 420);
+    camera.rotation.order = "YXZ";
+
+    const renderer = new THREE.WebGLRenderer({ antialias: false });
+    const PS1_SCALE = 2.4;
+
+    function handleResize() {
+      const w = Math.max(320, Math.floor(window.innerWidth / PS1_SCALE));
+      const h = Math.max(200, Math.floor(window.innerHeight / PS1_SCALE));
+      renderer.setSize(w, h, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    container.appendChild(renderer.domElement);
+
+    const hemiLight = new THREE.HemisphereLight(0x9e5745, 0x120908, 0.42);
+    scene.add(hemiLight);
+
+    const rimDirLight = new THREE.DirectionalLight(0xe27d44, 0.38);
+    rimDirLight.position.set(35, 75, -25);
+    scene.add(rimDirLight);
+
+    const cloudLightning = new THREE.PointLight(0xe5b8ff, 0, 320);
+    cloudLightning.position.set(-20, 85, 30);
+    scene.add(cloudLightning);
+
+    const skyDome = new THREE.Mesh(
+      new THREE.CylinderGeometry(310, 310, 230, 32, 1, true),
+      new THREE.MeshBasicMaterial({ map: jupiterCanyonSkyTex, side: THREE.BackSide, fog: false })
+    );
+    skyDome.position.y = 70;
+    scene.add(skyDome);
+
+    const hullMat = new THREE.MeshLambertMaterial({ map: hullWallTex, flatShading: true });
+    const grateMat = new THREE.MeshLambertMaterial({ map: gratingDeckTex, flatShading: true });
+    const darkMetal = new THREE.MeshLambertMaterial({ color: 0x16181d, flatShading: true });
+    const amberMetal = new THREE.MeshLambertMaterial({ color: 0xc96b28, flatShading: true });
+    const groundMat = new THREE.MeshLambertMaterial({ map: basaltFloorTex });
+    const cliffMat = new THREE.MeshLambertMaterial({ map: canyonWallTex, flatShading: true });
+
+    const SOLID_BOXES = [];
+    const SOLID_CIRCLES = [];
+
+    function registerBoxCollider(x, z, w, d) {
+      SOLID_BOXES.push({
+        minX: x - w * 0.5,
+        maxX: x + w * 0.5,
+        minZ: z - d * 0.5,
+        maxZ: z + d * 0.5
+      });
+    }
+
+    function registerCircleCollider(x, z, r) {
+      SOLID_CIRCLES.push({ x, z, r });
+    }
+
+    function addBox(w, h, d, x, y, z, mat, solid = false) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      scene.add(m);
+      if (solid) registerBoxCollider(x, z, w, d);
+      return m;
+    }
+
+    // Pavimento della gola
+    const mainGround = new THREE.Mesh(new THREE.PlaneGeometry(680, 680), groundMat);
+    mainGround.rotation.x = -Math.PI / 2;
+    mainGround.position.set(0, 0, 20);
+    scene.add(mainGround);
+
+    /* =========================================================================
+       5. ARCHITETTURA DEL CANYON: PARETI ALTE, PASSAGGI STRETTI E PASSERELLE
+    ========================================================================= */
+    // Pareti perimetrali esterne della Gola dei Basalti (creano un canyon chiuso e impervio)
+    // Parete Nord dietro il campo base (z = -42)
+    addBox(64, 18, 8, 0, 9, -42, cliffMat, true);
+
+    // Parete Ovest superiore (x = -24, z da -40 a +18) -> lascia corridoio Via Bassa tra x=-20 e x=-8
+    addBox(8, 18, 58, -24, 9, -11, cliffMat, true);
+    // Parete Est superiore (x = +24, z da -40 a +18) -> lascia corridoio Via Alta tra x=+8 e x=+20
+    addBox(8, 18, 58, 24, 9, -11, cliffMat, true);
+
+    // MASSICCIO CENTRALE DI BASALTO (divide la gola nei 2 passaggi stretti: Via Bassa Ovest e Via Alta Est)
+    addBox(16, 16, 30, 0, 8, -1, cliffMat, true);
+
+    // Pilastri sfalsati nella VIA BASSA (Fenditura dei Basalti, x tra -20 e -8) per passaggi stretti a zig-zag
+    [
+      [-17.2, -12, 2.2],
+      [-10.8, -5, 2.1],
+      [-17.4, 2, 2.2],
+      [-10.6, 10, 2.1]
+    ].forEach(([px, pz, rad]) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.85, rad * 1.15, 14, 7), cliffMat);
+      col.position.set(px, 7, pz);
+      scene.add(col);
+      registerCircleCollider(px, pz, rad);
+    });
+
+    // VIA ALTA (Passerelle Sospese Est: x = +15, z da -18 a +16, quota y = 2.4m)
+    // Fenditura magnetica incandescente sotto la passerella
+    const chasmGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(8.5, 32),
+      new THREE.MeshBasicMaterial({ color: 0x8f291c })
+    );
+    chasmGlow.rotation.x = -Math.PI / 2;
+    chasmGlow.position.set(15, 0.03, -1);
+    scene.add(chasmGlow);
+
+    const catwalkRampLen = Math.hypot(6.0, 2.4);
+    const catwalkRampAng = Math.atan2(2.4, 6.0);
+
+    // Rampa di salita Nord (z da -18 a -12)
+    const rampNorth = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.22, catwalkRampLen), grateMat);
+    rampNorth.position.set(15, 1.2, -15);
+    rampNorth.rotation.x = -catwalkRampAng;
+    scene.add(rampNorth);
+
+    // Passerella orizzontale centrale (z da -12 a +10, y = 2.4m)
+    addBox(3.4, 0.22, 22, 15, 2.4, -1, grateMat, false);
+
+    // Rampa di discesa Sud (z da +10 a +16)
+    const rampSouth = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.22, catwalkRampLen), grateMat);
+    rampSouth.position.set(15, 1.2, 13);
+    rampSouth.rotation.x = catwalkRampAng;
+    scene.add(rampSouth);
+
+    // Parapetti laterali della Via Alta (impediscono cadute accidentali e rendono stretto il passaggio)
+    addBox(0.25, 3.6, 34, 13.1, 1.8, -1, darkMetal, true);
+    addBox(0.25, 3.6, 34, 16.9, 1.8, -1, darkMetal, true);
+
+    // Piloni di sostegno della passerella
+    [-11, -1, 9].forEach(pz => {
+      addBox(0.4, 2.4, 0.4, 13.4, 1.2, pz, amberMetal, false);
+      addBox(0.4, 2.4, 0.4, 16.6, 1.2, pz, amberMetal, false);
+    });
+
+    // PARETI DELLA CONCA CENTRALE & DIRAMAZIONI EST/OVEST (z da +18 a +44)
+    // Parete Ovest prima della Fenditura Ovest
+    addBox(24, 18, 6, -32, 9, 21, cliffMat, true);
+    addBox(24, 18, 6, -32, 9, 43, cliffMat, true);
+    addBox(6, 18, 26, -44, 9, 32, cliffMat, true); // Fondo Fenditura Ovest (x = -41)
+
+    // Parete Est prima del Ponte Sospeso Est
+    addBox(24, 18, 6, 32, 9, 21, cliffMat, true);
+    addBox(24, 18, 6, 32, 9, 43, cliffMat, true);
+    addBox(6, 18, 26, 44, 9, 32, cliffMat, true); // Fondo Ponte Est (x = +41)
+
+    // Pareti Gola Sud verso Ripetitore Sismico (+18, +56) e Chiusa d'Estrazione (-14, +62)
+    addBox(12, 18, 30, -28, 9, 58, cliffMat, true);
+    addBox(12, 18, 30, 32, 9, 58, cliffMat, true);
+    addBox(8, 16, 20, 2, 8, 56, cliffMat, true); // Sperone centrale sud che separa Ripetitore e Chiusa
+    addBox(68, 20, 8, 0, 10, 74, cliffMat, true); // Parete di fondo Sud
+
+    // B. MODULO AVANZATO CRESTA NORD (x = 0, z = -34)
+    addBox(10, 0.16, 8, 0, 0.08, -32, grateMat, false);
+    addBox(4.8, 2.4, 3.6, 0, 1.2, -35.5, hullMat, true);
+    const campFlood = new THREE.PointLight(0xffb566, 2.3, 25);
+    campFlood.position.set(0, 3.6, -29);
+    scene.add(campFlood);
+
+    // C. RELITTO SONDA GALILEO-X (Conca Centrale: x = 0, z = 29)
+    const wreckBody = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.8, 7.2), hullMat);
+    wreckBody.position.set(0, 1.35, 29.5);
+    wreckBody.rotation.z = 0.14;
+    scene.add(wreckBody);
+    registerBoxCollider(0, 29.5, 5.8, 7.4);
+
+    // Console Portello Relitto & Modulo di Rotta Inerziale (x = 0, z = 24.8)
+    addBox(1.5, 0.95, 1.0, 0, 0.48, 25.0, darkMetal, true);
+    const navCoreMesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.32, 0),
+      new THREE.MeshBasicMaterial({ color: 0x57d6e6 })
+    );
+    navCoreMesh.position.set(0, 1.25, 25.0);
+    scene.add(navCoreMesh);
+
+    const wreckSparkLight = new THREE.PointLight(0x57d6e6, 1.9, 18);
+    wreckSparkLight.position.set(0, 2.5, 24.5);
+    scene.add(wreckSparkLight);
+
+    // D. BUNKER DI RILANCIO ILLUMINATO (x = -16, z = 34)
+    addBox(5.2, 0.2, 5.2, -16, 0.1, 34, grateMat, false);
+    addBox(3.6, 2.6, 3.2, -17.5, 1.3, 35.5, hullMat, true);
+    addBox(1.4, 0.95, 1.0, -14.6, 0.48, 33.2, amberMetal, true);
+    const bunkerLight = new THREE.PointLight(0x4cd98b, 2.2, 22);
+    bunkerLight.position.set(-15, 3.0, 33);
+    scene.add(bunkerLight);
+
+    // E. FENDITURA OVEST & DISSUASORE (x = -34, z = 32)
+    addBox(1.2, 0.95, 1.0, -35.5, 0.48, 32, darkMetal, true);
+
+    // F. PONTE SOSPESO EST & DISSUASORE (x = +34, z = 32)
+    addBox(9.0, 0.2, 3.8, 34, 0.1, 32, grateMat, false);
+    addBox(1.2, 0.95, 1.0, 35.5, 0.48, 32, darkMetal, true);
+
+    // G. RIPETITORE SISMICO SUD-EST (x = +18, z = 56)
+    addBox(3.6, 0.25, 3.6, 18, 0.12, 56, darkMetal, true);
+    [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]].forEach(([ox, oz]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 6.2, 6), amberMetal);
+      leg.position.set(18 + ox, 3.1, 56 + oz);
+      scene.add(leg);
+    });
+    const seismicDish = new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.9, 10, 1, true), hullMat);
+    seismicDish.rotation.x = Math.PI * 0.7;
+    seismicDish.position.set(18, 6.3, 56);
+    scene.add(seismicDish);
+
+    addBox(1.3, 1.0, 0.95, 15.4, 0.5, 56, darkMetal, true);
+    const shieldCoilMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(0.28, 0.09, 6, 12),
+      new THREE.MeshBasicMaterial({ color: 0xd9a74a })
+    );
+    shieldCoilMesh.position.set(15.4, 1.28, 56);
+    scene.add(shieldCoilMesh);
+
+    // H. CHIUSA MAGNETICA & PIATTAFORMA ESTRAZIONE SUD-OVEST (x = -14, z = 62)
+    addBox(8.0, 0.2, 9.0, -14, 0.1, 63, grateMat, false);
+    // Pilastri della Chiusa Magnetica
+    addBox(1.4, 5.2, 1.6, -18.5, 2.6, 58.5, amberMetal, true);
+    addBox(1.4, 5.2, 1.6, -9.5, 2.6, 58.5, amberMetal, true);
+    // Saracinesca blindata (scende quando chiudi la Chiusa!)
+    const blastGateMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(7.6, 4.6, 0.5),
+      hullMat
+    );
+    blastGateMesh.position.set(-14, 6.6, 58.5);
+    scene.add(blastGateMesh);
+
+    // Console Chiusa Magnetica (x = -10.5, z = 60.5)
+    addBox(1.2, 1.0, 0.95, -10.5, 0.5, 60.5, darkMetal, true);
+    const extractionLight = new THREE.PointLight(0xffb566, 2.3, 24);
+    extractionLight.position.set(-14, 3.4, 63.5);
+    scene.add(extractionLight);
+
+    /* =========================================================================
+       6. FARI D'EMERGENZA INTERMITTENTI (ILLUMINAZIONE D'EMERGENZA NELLA GOLA)
+    ========================================================================= */
+    const emergencyBeacons = [];
+
+    function createEmergencyBeacon(id, x, y, z, colorHex, initiallyLit = true, radius = 6.2) {
+      const group = new THREE.Group();
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.22, 1.35, 6), darkMetal);
+      stand.position.y = 0.68;
+      group.add(stand);
+
+      const bulbMat = new THREE.MeshBasicMaterial({ color: initiallyLit ? colorHex : 0x332222 });
+      const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.34, 8), bulbMat);
+      bulb.position.y = 1.48;
+      group.add(bulb);
+
+      const light = new THREE.PointLight(colorHex, initiallyLit ? 2.1 : 0, 19);
+      light.position.y = 1.85;
+      group.add(light);
+
+      group.position.set(x, y, z);
+      scene.add(group);
+      registerCircleCollider(x, z, 0.35);
+
+      const b = {
+        id,
+        x, y, z,
+        colorHex,
+        lit: initiallyLit,
+        radius,
+        bulbMat,
+        light,
+        phase: Math.random() * 6.28
+      };
+      emergencyBeacons.push(b);
+      return b;
+    }
+
+    const beaconAlpha   = createEmergencyBeacon("beacon_alpha",   -14.0, 0,   -18.8, 0xff4538, false, 6.8);
+    const beaconLowMid  = createEmergencyBeacon("beacon_low_mid", -14.0, 0,     4.0, 0xff5947, true,  6.5);
+    const beaconHighMid = createEmergencyBeacon("beacon_high",     15.0, 2.4,   0.0, 0xffaa44, true,  6.5);
+    const beaconWestAmb = createEmergencyBeacon("beacon_west",    -34.0, 0,    32.0, 0xff3b30, true,  6.5);
+    const beaconEastAmb = createEmergencyBeacon("beacon_east",     34.0, 0,    32.0, 0xff3b30, true,  6.5);
+    const beaconSeismic = createEmergencyBeacon("beacon_seismic",  18.0, 0,    53.5, 0xffaa44, true,  6.5);
+
+    function igniteBeacon(b) {
+      b.lit = true;
+      b.bulbMat.color.setHex(b.colorHex);
+      b.light.intensity = 2.2;
+      playFlareIgnite();
+    }
+
+    function isPlayerInEmergencyLight(x, z) {
+      // Campo Base Cresta Nord
+      if (z <= -22 && Math.abs(x) <= 9.5) return true;
+      // Bunker di Rilancio Centrale
+      if (Math.hypot(x + 16, z - 34) <= 6.2) return true;
+      // Piattaforma Estrazione Chiusa Sud-Ovest
+      if (Math.hypot(x + 14, z - 63) <= 6.5) return true;
+      // Fari d'emergenza accesi lungo la gola
+      for (const b of emergencyBeacons) {
+        if (b.lit && Math.hypot(x - b.x, z - b.z) <= b.radius) return true;
+      }
+      return false;
+    }
+
+    /* =========================================================================
+       7. MODELLO 3D DELLE 8 "KEIS" ATTIVE NELLA GOLA
+    ========================================================================= */
+    const keisFaceTex = makeKeisFaceTexture();
+    const goldBodyMat = new THREE.MeshLambertMaterial({ color: 0xb88632, flatShading: true });
+    const goldDarkMat = new THREE.MeshLambertMaterial({ color: 0x6e4b12, flatShading: true });
+    const goldBrightMat = new THREE.MeshLambertMaterial({ color: 0xdcb35c, flatShading: true });
+    const keisMedallionMats = [
+      goldBodyMat,
+      new THREE.MeshLambertMaterial({ map: keisFaceTex, flatShading: true }),
+      new THREE.MeshLambertMaterial({ map: keisFaceTex, flatShading: true })
+    ];
+
+    function createKeisEntity(x, y, z, scale = 0.94) {
+      const root = new THREE.Group();
+
+      const topLoop = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.14, 6, 12), goldBodyMat);
+      topLoop.position.set(0, 2.75, 0);
+      root.add(topLoop);
+
+      const headDisc = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.32, 1.32, 0.34, 14),
+        keisMedallionMats
+      );
+      headDisc.rotation.x = Math.PI / 2;
+      headDisc.rotation.y = Math.PI / 2;
+      headDisc.position.set(0, 1.35, 0);
+      root.add(headDisc);
+
+      const bezel = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.11, 6, 16), goldBrightMat);
+      bezel.position.set(0, 1.35, 0);
+      root.add(bezel);
+
+      [-0.36, 0.36].forEach(bx => {
+        const brow = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.1, 0.12), goldDarkMat);
+        brow.position.set(bx, 1.72, 0.18);
+        root.add(brow);
+      });
+      const noseBridge = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 0.18), goldBrightMat);
+      noseBridge.position.set(0, 1.44, 0.2);
+      root.add(noseBridge);
+      const lipsRelief = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.24, 0.16), goldBodyMat);
+      lipsRelief.position.set(0, 1.02, 0.19);
+      root.add(lipsRelief);
+
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.92, 2.15, 0.24), goldBodyMat);
+      shaft.position.set(0, -0.85, 0);
+      root.add(shaft);
+
+      [-0.26, 0, 0.26].forEach(rx => {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.11, 2.0, 0.3), goldDarkMat);
+        rib.position.set(rx, -0.82, 0);
+        root.add(rib);
+      });
+
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.46, 0.58, 4), goldBodyMat);
+      tip.rotation.x = Math.PI;
+      tip.rotation.y = Math.PI / 4;
+      tip.position.set(0, -2.2, 0);
+      root.add(tip);
+
+      [
+        [-0.22, 0.36, 0.32],
+        [-0.68, 0.44, 0.36],
+        [-1.18, 0.34, 0.28],
+        [-1.62, 0.42, 0.34]
+      ].forEach(([ty, tw, th]) => {
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(tw, th, 0.22), goldBrightMat);
+        tooth.position.set(0.46 + tw * 0.45, ty, 0);
+        root.add(tooth);
+      });
+
+      const leftNotch = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.65, 0.22), goldDarkMat);
+      leftNotch.position.set(-0.52, -1.25, 0);
+      root.add(leftNotch);
+
+      const aura = new THREE.PointLight(0xffb84d, 1.5, 16);
+      aura.position.set(0, 1.2, 0.8);
+      root.add(aura);
+
+      root.scale.setScalar(scale);
+      root.position.set(x, y, z);
+      scene.add(root);
+
+      return {
+        group: root,
+        aura,
+        patrolX: x,
+        patrolZ: z,
+        baseY: y,
+        phase: Math.random() * 6.28
+      };
+    }
+
+    // 8 Keis attive nei passaggi della Gola dei Basalti
+    const keisPatrols = [
+      createKeisEntity(-14, 2.7, -8,  0.92),
+      createKeisEntity(-14, 2.7, 12,  0.93),
+      createKeisEntity(15,  4.4, -6,  0.92),
+      createKeisEntity(15,  4.4, 8,   0.93),
+      createKeisEntity(-28, 2.7, 32,  0.95),
+      createKeisEntity(28,  2.7, 32,  0.95),
+      createKeisEntity(12,  2.7, 46,  0.95),
+      createKeisEntity(-12, 2.7, 48,  0.95)
+    ];
+
+    /* =========================================================================
+       8. I 5 COMPAGNI IN TUTA: FARESIN, MARCELO, DEDJA, OALGO, SALVINI
+    ========================================================================= */
+    function createPS1Astronaut(opts) {
+      const g = new THREE.Group();
+
+      const suitMat = new THREE.MeshLambertMaterial({
+        map: makeNasaSuitTexture(opts.suitTint, opts.stripeColor, opts.who === "marcelo"),
+        flatShading: true
+      });
+      const limbMat = new THREE.MeshLambertMaterial({ color: opts.suitTint, flatShading: true });
+      const bootMat = new THREE.MeshLambertMaterial({ color: 0x1d1f24, flatShading: true });
+      const skinMat = new THREE.MeshLambertMaterial({ color: opts.skinHex, flatShading: true });
+      const hairMat = new THREE.MeshLambertMaterial({ color: opts.hairHex, flatShading: true });
+
+      const faceMat = new THREE.MeshLambertMaterial({
+        map: makeCharacterFaceTexture(opts.who),
+        flatShading: true
+      });
+      tryLoadExternalFace(faceMat, opts.photoFiles);
+
+      [-0.14, 0.14].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.74, 7), limbMat);
+        leg.position.set(lx, 0.42, 0);
+        g.add(leg);
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.28), bootMat);
+        boot.position.set(lx, 0.07, 0.04);
+        g.add(boot);
+      });
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.23, 0.72, 8), suitMat);
+      torso.position.y = 1.13;
+      torso.rotation.y = Math.PI / 2;
+      g.add(torso);
+
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 0.18), limbMat);
+      pack.position.set(0, 1.18, -0.24);
+      g.add(pack);
+
+      [-0.31, 0.31].forEach(ax => {
+        const shoulder = new THREE.Mesh(new THREE.DodecahedronGeometry(0.13, 0), limbMat);
+        shoulder.position.set(ax, 1.4, 0);
+        g.add(shoulder);
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.54, 7), limbMat);
+        arm.position.set(ax * 1.04, 1.11, 0.03);
+        arm.rotation.x = -0.12;
+        g.add(arm);
+        const glove = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.13, 0.14), bootMat);
+        glove.position.set(ax * 1.04, 0.81, 0.06);
+        g.add(glove);
+      });
+
+      const collar = new THREE.Mesh(
+        new THREE.TorusGeometry(0.18, 0.04, 5, 10),
+        opts.who === "marcelo"
+          ? new THREE.MeshLambertMaterial({ color: 0xc92a2a })
+          : (opts.who === "oalgo" ? new THREE.MeshLambertMaterial({ color: 0x2052a8 }) : bootMat)
+      );
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = 1.49;
+      g.add(collar);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.y = 1.71;
+
+      const topMat = opts.who === "oalgo" ? skinMat : hairMat;
+      const backMat = opts.who === "oalgo" ? skinMat : hairMat;
+      const headMats = [skinMat, skinMat, topMat, skinMat, faceMat, backMat];
+
+      const headW = opts.who === "oalgo" ? 0.28 : 0.31;
+      const headH = opts.who === "oalgo" ? 0.38 : 0.35;
+      const headD = opts.who === "oalgo" ? 0.28 : 0.31;
+      const headMesh = new THREE.Mesh(new THREE.BoxGeometry(headW, headH, headD), headMats);
+      headGroup.add(headMesh);
+
+      if (opts.who === "marcelo") {
+        const hairCrown = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.13, 0.36), hairMat);
+        hairCrown.position.set(0, 0.18, -0.01);
+        headGroup.add(hairCrown);
+        const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.06), hairMat);
+        bangs.position.set(0, 0.11, 0.16);
+        headGroup.add(bangs);
+        [-0.16, 0.16].forEach(sx => {
+          const sideHair = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.28), hairMat);
+          sideHair.position.set(sx, 0.06, -0.01);
+          headGroup.add(sideHair);
+        });
+        const frameMat = new THREE.MeshBasicMaterial({ color: 0x161416 });
+        [-0.075, 0.075].forEach(gx => {
+          const rim = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.075, 0.03), frameMat);
+          rim.position.set(gx, 0.02, 0.165);
+          headGroup.add(rim);
+        });
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 0.03), frameMat);
+        bridge.position.set(0, 0.03, 0.165);
+        headGroup.add(bridge);
+      } else if (opts.who === "oalgo") {
+        const thickNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 0.22, 8), skinMat);
+        thickNeck.position.y = -0.16;
+        headGroup.add(thickNeck);
+        const coneTop = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.155, 0.26, 8), skinMat);
+        coneTop.position.y = 0.29;
+        headGroup.add(coneTop);
+      } else if (opts.who === "faresin") {
+        const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.1, 0.34), hairMat);
+        hairTop.position.set(0, 0.18, -0.01);
+        headGroup.add(hairTop);
+        [-0.16, 0.16].forEach(sx => {
+          const curtain = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.28, 0.26), hairMat);
+          curtain.position.set(sx, 0.04, 0.01);
+          headGroup.add(curtain);
+        });
+      } else if (opts.who === "dedja") {
+        [-0.12, 0.12].forEach(sx => {
+          const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12, 0), hairMat);
+          puff.scale.set(1.1, 0.85, 1.2);
+          puff.position.set(sx, 0.19, 0.04);
+          headGroup.add(puff);
+        });
+        const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.24, 0.22), hairMat);
+        backHair.position.set(0, 0.08, -0.08);
+        headGroup.add(backHair);
+      } else if (opts.who === "salvini") {
+        const shortHair = new THREE.Mesh(new THREE.BoxGeometry(0.33, 0.09, 0.33), hairMat);
+        shortHair.position.set(0, 0.19, -0.01);
+        headGroup.add(shortHair);
+      }
+
+      g.add(headGroup);
+      const baseY = opts.y || 0;
+      g.position.set(opts.x, baseY, opts.z);
+      scene.add(g);
+
+      const col = { x: opts.x, z: opts.z, r: 0.45 };
+      SOLID_CIRCLES.push(col);
+
+      return {
+        group: g,
+        torso,
+        headGroup,
+        id: opts.id,
+        name: opts.name,
+        x: opts.x,
+        y: baseY,
+        z: opts.z,
+        col
+      };
+    }
+
+    const npcFaresin = createPS1Astronaut({
+      who: "faresin",
+      id: "talk_faresin",
+      name: "Faresin",
+      x: 1.5, y: 0, z: -27.2,
+      suitTint: "#cfc7ba",
+      stripeColor: "#d45d3a",
+      skinHex: 0xe0b398,
+      hairHex: 0x2b1d15,
+      photoFiles: ["faresin.png", "faresin.jpg", "img/faresin.png", "img/faresin.jpg"]
+    });
+
+    const npcMarcelo = createPS1Astronaut({
+      who: "marcelo",
+      id: "talk_marcelo",
+      name: "Marcelo",
+      x: -1.5, y: 0, z: -27.2,
+      suitTint: "#cbb89c",
+      stripeColor: "#c92a2a",
+      skinHex: 0xcf9b76,
+      hairHex: 0x171312,
+      photoFiles: ["marcelo.png", "marcelo.jpg", "img/marcelo.png", "img/marcelo.jpg"]
+    });
+
+    const npcOalgo = createPS1Astronaut({
+      who: "oalgo",
+      id: "talk_oalgo",
+      name: "Oalgo",
+      x: 3.4, y: 0, z: -29.0,
+      suitTint: "#dedad2",
+      stripeColor: "#e28b3b",
+      skinHex: 0xb88263,
+      hairHex: 0xb88263,
+      photoFiles: ["oalgo.jpg", "oalgo.png", "img/oalgo.jpg", "img/oalgo.png"]
+    });
+
+    const npcDedja = createPS1Astronaut({
+      who: "dedja",
+      id: "talk_dedja",
+      name: "Dedja",
+      x: -3.2, y: 0, z: 24.4,
+      suitTint: "#d2cdc2",
+      stripeColor: "#3b7dd4",
+      skinHex: 0xd9ae90,
+      hairHex: 0x1a1412,
+      photoFiles: ["dedja.jpg", "dedja.png", "img/dedja.jpg", "img/dedja.png"]
+    });
+
+    const npcSalvini = createPS1Astronaut({
+      who: "salvini",
+      id: "talk_salvini",
+      name: "Salvini",
+      x: -3.6, y: 0, z: -29.0,
+      suitTint: "#c7c2b8",
+      stripeColor: "#48d6e8",
+      skinHex: 0xdfb092,
+      hairHex: 0x57504a,
+      photoFiles: ["salvini.png", "salvini.jpg", "img/salvini.png", "img/salvini.jpg"]
+    });
+
+    const allNPCs = [npcFaresin, npcMarcelo, npcOalgo, npcDedja, npcSalvini];
+
+    const marker = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.24, 0),
+      new THREE.MeshBasicMaterial({ color: 0xe28b3b })
+    );
+    scene.add(marker);
+
+    /* =========================================================================
+       9. ELEVAZIONE PASSERELLE & COLLISIONI
+    ========================================================================= */
+    function getFloorHeight(x, z) {
+      // Via Alta: Passerella sospesa est (x intorno a +15, z da -18 a +16)
+      if (Math.abs(x - 15) <= 1.85) {
+        if (z >= -18 && z < -12) return 2.4 * ((z - (-18)) / 6.0);
+        if (z >= -12 && z <= 10) return 2.4;
+        if (z > 10 && z <= 16) return 2.4 * ((16 - z) / 6.0);
+      }
+      return 0;
+    }
+
+    const PLAYER_RADIUS = 0.42;
+
+    function resolvePlayerCollisions(x, z) {
+      let px = x;
+      let pz = z;
+
+      for (let pass = 0; pass < 2; pass++) {
+        for (const box of SOLID_BOXES) {
+          const closestX = Math.max(box.minX, Math.min(px, box.maxX));
+          const closestZ = Math.max(box.minZ, Math.min(pz, box.maxZ));
+          const dx = px - closestX;
+          const dz = pz - closestZ;
+          const distSq = dx * dx + dz * dz;
+
+          if (distSq < PLAYER_RADIUS * PLAYER_RADIUS) {
+            const dist = Math.sqrt(distSq);
+            if (dist > 0.0001) {
+              const overlap = PLAYER_RADIUS - dist;
+              px += (dx / dist) * overlap;
+              pz += (dz / dist) * overlap;
+            } else {
+              px += PLAYER_RADIUS;
+            }
+          }
+        }
+
+        for (const c of SOLID_CIRCLES) {
+          const dx = px - c.x;
+          const dz = pz - c.z;
+          const minDist = PLAYER_RADIUS + c.r;
+          const distSq = dx * dx + dz * dz;
+          if (distSq < minDist * minDist) {
+            const dist = Math.sqrt(distSq) || 0.001;
+            const overlap = minDist - dist;
+            px += (dx / dist) * overlap;
+            pz += (dz / dist) * overlap;
+          }
+        }
+      }
+
+      return { x: px, z: pz };
+    }
+
+    function getZoneName(x, z) {
+      if (z <= -22) return "CRESTA NORD — CAMPO BASE AVANZATO";
+      if (z > -22 && z < 18 && x < -4) return "VIA BASSA — FENDITURA DEI BASALTI";
+      if (z > -22 && z < 18 && x > 4) return "VIA ALTA — PASSERELLE SOSPESE EST";
+      if (Math.hypot(x + 16, z - 34) < 8) return "BUNKER DI RILANCIO ILLUMINATO";
+      if (x < -22 && z >= 22 && z <= 42) return "FENDITURA DI BASALTO OVEST";
+      if (x > 22 && z >= 22 && z <= 42) return "PONTE SOSPESO EST";
+      if (x > 4 && z > 44) return "RIPETITORE SISMICO SUD-EST";
+      if (x < -2 && z > 52) return "CHIUSA MAGNETICA — ESTRAZIONE ORIONE";
+      return "CONCA CENTRALE — RELITTO GALILEO-X";
+    }
+
+    /* =========================================================================
+       10. FASI DINAMICHE (~10 MINUTI, SCELTA VIA & SCELTA CHI COPRIRE)
+    ========================================================================= */
+    let chosenRoute = "low";       // "low" (Fenditura Bassa) | "high" (Passerelle Alte)
+    let chosenCoverPair = "west";  // "west" (Marcelo & Dedja) | "east" (Oalgo & Salvini)
+
+    const STEPS = [
+      {
+        id: "talk_brief_ridge",
+        phase: "FASE 1 / 5 — DISCESA NELLA GOLA",
+        objective: "Parla con Faresin e Marcelo sulla Cresta Nord per scegliere il percorso nella gola",
+        getTarget: () => ({ x: 1.5, z: -27.2, y: 2.3 }),
+        keisCount: "8 IN PATTUGLIA"
+      },
+      {
+        id: "ignite_beacon_1",
+        phase: "FASE 1 / 5 — DISCESA NELLA GOLA",
+        objective: "Accendi il Faro d'Emergenza Alfa all'ingresso del canyon per aprire la discesa",
+        getTarget: () => ({ x: -14.0, z: -18.8, y: 2.0 }),
+        keisCount: "8 IN PATTUGLIA"
+      },
+      {
+        id: "reach_route_checkpoint",
+        phase: "FASE 1 / 5 — ATTRAVERSAMENTO PASSAGGIO STRETTO",
+        objective: "Attraversa il passaggio scelto (Fenditura Bassa o Passerelle Alte) fino al checkpoint",
+        getTarget: () => chosenRoute === "high"
+          ? { x: 15.0, z: 0.0, y: 4.3 }
+          : { x: -14.0, z: 4.0, y: 2.0 },
+        keisCount: "8 IN CACCIA"
+      },
+      {
+        id: "talk_dedja_wreck",
+        phase: "FASE 2 / 5 — RELITTO SONDA GALILEO-X",
+        objective: "Raggiungi Dedja e Marcelo davanti al relitto nella Conca Centrale",
+        getTarget: () => ({ x: -3.2, z: 24.4, y: 2.3 }),
+        keisCount: "8 IN CACCIA"
+      },
+      {
+        id: "cut_wreck_hatch",
+        phase: "FASE 2 / 5 — RELITTO SONDA GALILEO-X",
+        objective: "Forza il portello magnetico del Relitto Galileo-X sulla console centrale",
+        getTarget: () => ({ x: 0.0, z: 25.0, y: 2.0 }),
+        keisCount: "8 IN ALLERTA"
+      },
+      {
+        id: "extract_nav_core",
+        phase: "FASE 2 / 5 — RELITTO SONDA GALILEO-X",
+        objective: "Estrai il Modulo di Rotta Inerziale dal portello del relitto",
+        getTarget: () => ({ x: 0.0, z: 25.0, y: 2.0 }),
+        keisCount: "8 IN ALLERTA"
+      },
+      {
+        id: "deliver_core_bunker",
+        phase: "FASE 3 / 5 — IMBOSCATA NEL BUIO",
+        objective: "Porta il Modulo al Bunker di Rilancio illuminato a sud-ovest della conca",
+        getTarget: () => ({ x: -14.6, z: 33.2, y: 2.0 }),
+        keisCount: "IMBOSCATA!"
+      },
+      {
+        id: "sprint_to_ambush",
+        phase: "FASE 3 / 5 — SCATTO DI COPERTURA (USA SHIFT)",
+        objective: "CORRI A COPRIRE I COMPAGNI ACCERCHIATI! Le Keis vi stanno braccando!",
+        getTarget: () => chosenCoverPair === "west"
+          ? { x: -34.0, z: 32.0, y: 2.2 }
+          : { x: 34.0, z: 32.0, y: 2.2 },
+        keisCount: "8 ALL'ATTACCO",
+        forcedChase: true
+      },
+      {
+        id: "activate_repulsor_rescue",
+        phase: "FASE 3 / 5 — DISSUASORE D'EMERGENZA",
+        objective: "Attiva subito il Dissuasore Magnetico accanto ai compagni accerchiati!",
+        getTarget: () => chosenCoverPair === "west"
+          ? { x: -35.5, z: 32.0, y: 1.9 }
+          : { x: 35.5, z: 32.0, y: 1.9 },
+        keisCount: "8 ALL'ATTACCO",
+        forcedChase: true
+      },
+      {
+        id: "regroup_gta_argument",
+        phase: "FASE 4 / 5 — ATTRITI AL BUNKER DI RILANCIO",
+        objective: "Rientra al Bunker di Rilancio dove l'altra metà della squadra ti aspetta furiosa",
+        getTarget: () => ({ x: -13.2, z: 32.5, y: 2.3 }),
+        keisCount: "8 IN PATTUGLIA"
+      },
+      {
+        id: "talk_marcelo_climb",
+        phase: "FASE 4 / 5 — RIPETITORE SISMICO SUD-EST",
+        objective: "Raggiungi Marcelo al Ripetitore Sismico a sud-est per recuperare la Bobina",
+        getTarget: () => ({ x: 16.5, z: 53.5, y: 2.3 }),
+        keisCount: "8 IN PATTUGLIA"
+      },
+      {
+        id: "align_seismic_dish",
+        phase: "FASE 4 / 5 — RIPETITORE SISMICO SUD-EST",
+        objective: "Allinea il Ripetitore Sismico ed estrai la Bobina di Schermatura",
+        getTarget: () => ({ x: 15.4, z: 56.0, y: 2.0 }),
+        keisCount: "ALLARME IMMINENTE"
+      },
+      {
+        id: "survive_final_hunt",
+        phase: "FASE 5 / 5 — CACCIA FINALE SOTTO IL CIELO DI GIOVE",
+        objective: "SCAPPA CON LA BOBINA VERSO LA CHIUSA MAGNETICA A SUD-OVEST! Usa i fari!",
+        getTarget: () => ({ x: -10.5, z: 60.5, y: 2.1 }),
+        keisCount: "TUTTE LE 8 KEIS!",
+        forcedChase: true
+      },
+      {
+        id: "seal_canyon_gate",
+        phase: "FASE 5 / 5 — SIGILLA IL PASSAGGIO",
+        objective: "Abbassa la saracinesca della Chiusa Magnetica sulla console!",
+        getTarget: () => ({ x: -10.5, z: 60.5, y: 2.0 }),
+        keisCount: "BLOCCO IN CORSO"
+      },
+      {
+        id: "talk_final_ridge",
+        phase: "FASE 5 / 5 — SQUADRA SALVA",
+        objective: "Parla con Faresin sulla piattaforma d'estrazione per chiudere la missione",
+        getTarget: () => ({ x: -13.0, z: 63.2, y: 2.3 }),
+        keisCount: "RESPINTE FUORI"
+      }
+    ];
+
+    let currentStepIdx = 0;
+    let carriedItem = null;
+    let suitIntegrity = 100;
+    let stamina = 100;
+    let forcedChaseActive = false;
+    let gateSealed = false;
+    let hitCooldown = 0;
+    let chasePulseTimer = 0;
+
+    const objBox = document.getElementById("obj-box");
+    const hudPhase = document.getElementById("hud-phase");
+    const hudObjective = document.getElementById("hud-objective");
+    const hudDist = document.getElementById("hud-dist");
+    const hudExposure = document.getElementById("hud-exposure");
+    const hudKeisCount = document.getElementById("hud-keis-count");
+    const hudRep = document.getElementById("hud-rep");
+    const hudSuit = document.getElementById("hud-suit");
+    const hudRoom = document.getElementById("hud-room");
+    const hudCarry = document.getElementById("hud-carry");
+    const staminaFill = document.getElementById("stamina-fill");
+    const chaseVignette = document.getElementById("chase-vignette");
+    const toastMsg = document.getElementById("toast-msg");
+    let toastTimer = null;
+
+    function setCarriedItem(label) {
+      carriedItem = label;
+      if (label) {
+        hudCarry.style.display = "block";
+        hudCarry.textContent = "IN MANO: " + label;
+      } else {
+        hudCarry.style.display = "none";
+      }
+    }
+
+    function updateSuitHUD() {
+      hudSuit.textContent = suitIntegrity + "%";
+      hudSuit.style.color = suitIntegrity > 60 ? "#4cd98b" : suitIntegrity > 30 ? "#e28b3b" : "#ff5947";
+    }
+
+    function showObjectToast(text) {
+      toastMsg.textContent = text;
+      toastMsg.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastMsg.classList.remove("show"), 4400);
+    }
+
+    function setNPCPosition(npc, x, y, z) {
+      npc.x = x;
+      npc.y = y;
+      npc.z = z;
+      npc.group.position.set(x, y, z);
+      npc.col.x = x;
+      npc.col.z = z;
+    }
+
+    function updateStepUI() {
+      const s = STEPS[currentStepIdx];
+      if (!s) return;
+      const tPos = s.getTarget();
+      hudPhase.textContent = s.phase;
+      hudObjective.textContent = s.objective;
+      hudKeisCount.textContent = s.keisCount;
+      hudRep.textContent = sessionRep;
+      marker.position.set(tPos.x, tPos.y, tPos.z);
+
+      forcedChaseActive = Boolean(s.forcedChase);
+      if (forcedChaseActive) {
+        objBox.classList.add("danger");
+        playKeisChime();
+      } else {
+        objBox.classList.remove("danger");
+      }
+
+      if (s.id === "talk_dedja_wreck") {
+        setNPCPosition(npcMarcelo, -1.8, 0, 23.8);
+        setNPCPosition(npcDedja, -3.4, 0, 24.6);
+      }
+
+      if (s.id === "sprint_to_ambush") {
+        // Posiziona le due squadre nei due punti d'imboscata!
+        setNPCPosition(npcMarcelo, -32.2, 0, 30.8);
+        setNPCPosition(npcDedja,   -32.2, 0, 33.4);
+        setNPCPosition(npcOalgo,    32.2, 0, 30.8);
+        setNPCPosition(npcSalvini,  32.2, 0, 33.4);
+        setNPCPosition(npcFaresin, -13.2, 0, 32.5);
+      }
+
+      if (s.id === "regroup_gta_argument") {
+        // Tutti e 5 i compagni sopravvivono e si ritrovano al Bunker di Rilancio!
+        setNPCPosition(npcFaresin, -13.2, 0, 32.5);
+        setNPCPosition(npcMarcelo, -12.4, 0, 35.0);
+        setNPCPosition(npcDedja,   -14.2, 0, 36.2);
+        setNPCPosition(npcOalgo,   -11.8, 0, 31.2);
+        setNPCPosition(npcSalvini, -11.4, 0, 33.8);
+      }
+
+      if (s.id === "talk_marcelo_climb") {
+        setNPCPosition(npcMarcelo, 16.5, 0, 53.5);
+      }
+
+      if (s.id === "talk_final_ridge") {
+        // Tutti e 6 vivi sulla piattaforma d'estrazione dietro la Chiusa!
+        setNPCPosition(npcFaresin, -13.0, 0, 63.2);
+        setNPCPosition(npcMarcelo, -15.4, 0, 63.2);
+        setNPCPosition(npcDedja,   -12.2, 0, 65.2);
+        setNPCPosition(npcOalgo,   -15.8, 0, 65.2);
+        setNPCPosition(npcSalvini, -14.0, 0, 66.2);
+      }
+    }
+
+    function advanceStep() {
+      currentStepIdx++;
+      playTone(540, 0.12, "triangle", 0.05, 760);
+      if (currentStepIdx >= STEPS.length) {
+        finishChapter7();
+      } else {
+        updateStepUI();
+      }
+    }
+
+    /* =========================================================================
+       11. MOTORE DIALOGHI (MACCHINA DA SCRIVERE + 3 SCELTE STILE GTA)
+    ========================================================================= */
+    const dlgBox = document.getElementById("dialogue-box");
+    const dlgSpeaker = document.getElementById("dlg-speaker");
+    const dlgText = document.getElementById("dlg-text");
+    const dlgChoices = document.getElementById("dlg-choices");
+    const dlgHint = document.getElementById("dlg-hint");
+    const btnDlgNext = document.getElementById("btn-dlg-next");
+
+    let activeDialogue = null;
+    let dlgIndex = 0;
+    let dlgOnComplete = null;
+    let typingTimer = null;
+    let isTyping = false;
+    let fullLineText = "";
+
+    function startDialogue(lines, onComplete) {
+      state = "dialogue";
+      if (document.pointerLockElement) document.exitPointerLock();
+      activeDialogue = lines;
+      dlgIndex = 0;
+      dlgOnComplete = onComplete;
+      dlgBox.classList.add("show");
+      renderDialogueLine();
+    }
+
+    function finishTypingImmediately() {
+      clearInterval(typingTimer);
+      isTyping = false;
+      dlgText.textContent = fullLineText;
+      revealChoicesOrNext();
+    }
+
+    function revealChoicesOrNext() {
+      const line = activeDialogue[dlgIndex];
+      if (line && line.choices) {
+        btnDlgNext.style.display = "none";
+        dlgHint.textContent = "[1-3 / CLICK] SCEGLI RISPOSTA";
+        dlgChoices.style.display = "flex";
+        dlgChoices.innerHTML = "";
+
+        line.choices.forEach((ch, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "dlg-choice" + (idx === 0 ? " selected" : "");
+          btn.type = "button";
+          btn.textContent = ch.label;
+          btn.addEventListener("mouseenter", () => {
+            document.querySelectorAll(".dlg-choice").forEach(el => el.classList.remove("selected"));
+            btn.classList.add("selected");
+          });
+          btn.addEventListener("click", () => pickChoice(idx));
+          dlgChoices.appendChild(btn);
+        });
+      } else {
+        dlgChoices.style.display = "none";
+        btnDlgNext.style.display = "inline-block";
+        dlgHint.textContent = "[SPAZIO / CLICK]";
+      }
+    }
+
+    function pickChoice(idx) {
+      const line = activeDialogue[dlgIndex];
+      if (!line || !line.choices || !line.choices[idx]) return;
+      const ch = line.choices[idx];
+      playTone(460, 0.08, "triangle", 0.04);
+
+      if (ch.rep) {
+        sessionRep += ch.rep;
+        hudRep.textContent = sessionRep;
+      }
+      if (ch.choiceKey) sessionChoices[ch.choiceKey] = ch.choiceVal;
+      if (ch.onPick) ch.onPick();
+      if (ch.reply) {
+        activeDialogue.splice(dlgIndex + 1, 0, ch.reply);
+      }
+
+      dlgIndex++;
+      if (dlgIndex < activeDialogue.length) {
+        renderDialogueLine();
+      } else {
+        closeDialogue();
+      }
+    }
+
+    function renderDialogueLine() {
+      clearInterval(typingTimer);
+      const line = activeDialogue[dlgIndex];
+      dlgSpeaker.textContent = line.speaker.endsWith(":") ? line.speaker : line.speaker + ":";
+      fullLineText = line.text;
+      dlgText.textContent = "";
+      dlgChoices.style.display = "none";
+      btnDlgNext.style.display = "none";
+      dlgHint.textContent = "[CLICK / SPAZIO PER COMPLETARE]";
+      isTyping = true;
+
+      let charPos = 0;
+      typingTimer = setInterval(() => {
+        charPos++;
+        dlgText.textContent = fullLineText.slice(0, charPos);
+        if (charPos % 2 === 0) playTypeTick();
+        if (charPos >= fullLineText.length) {
+          finishTypingImmediately();
+        }
+      }, 24);
+    }
+
+    function handleDialogueAdvance() {
+      if (state !== "dialogue") return;
+      if (isTyping) {
+        finishTypingImmediately();
+        return;
+      }
+      const line = activeDialogue[dlgIndex];
+      if (line && line.choices) return;
+      dlgIndex++;
+      if (dlgIndex < activeDialogue.length) {
+        renderDialogueLine();
+      } else {
+        closeDialogue();
+      }
+    }
+
+    function closeDialogue() {
+      clearInterval(typingTimer);
+      isTyping = false;
+      dlgBox.classList.remove("show");
+      const cb = dlgOnComplete;
+      activeDialogue = null;
+      dlgOnComplete = null;
+      state = "playing";
+      if (cb) cb();
+      if (state === "playing") requestLock();
+    }
+
+    btnDlgNext.addEventListener("click", handleDialogueAdvance);
+    dlgText.addEventListener("click", handleDialogueAdvance);
+
+    /* =========================================================================
+       12. INTERAZIONI: SCELTE DI PERCORSO, COPERTURA SQUADRA & DIALOGHI GTA
+    ========================================================================= */
+    function getDynamicInteractables() {
+      return [
+        { id: "talk_faresin",        x: npcFaresin.x, z: npcFaresin.z, r: 2.8, label: "Parla con Faresin" },
+        { id: "talk_marcelo",        x: npcMarcelo.x, z: npcMarcelo.z, r: 2.8, label: "Parla con Marcelo" },
+        { id: "talk_dedja",          x: npcDedja.x,   z: npcDedja.z,   r: 2.8, label: "Parla con Dedja" },
+        { id: "talk_oalgo",          x: npcOalgo.x,   z: npcOalgo.z,   r: 2.8, label: "Parla con Oalgo" },
+        { id: "talk_salvini",        x: npcSalvini.x, z: npcSalvini.z, r: 2.8, label: "Parla con Salvini" },
+
+        { id: "ignite_beacon_1",     x: -14.0,        z: -18.8,        r: 2.6, label: "Accendi Faro d'Emergenza Alfa" },
+        { id: "wreck_console",       x: 0.0,          z: 25.0,         r: 2.7, label: "Portello Relitto Galileo-X" },
+        { id: "bunker_relay",        x: -14.6,        z: 33.2,         r: 2.8, label: "Console Bunker di Rilancio" },
+        { id: "repulsor_west",       x: -35.5,        z: 32.0,         r: 2.8, label: "Dissuasore Fenditura Ovest" },
+        { id: "repulsor_east",       x: 35.5,         z: 32.0,         r: 2.8, label: "Dissuasore Ponte Sospeso Est" },
+        { id: "seismic_console",     x: 15.4,         z: 56.0,         r: 2.8, label: "Terminale Ripetitore Sismico" },
+        { id: "canyon_gate_switch",  x: -10.5,        z: 60.5,         r: 2.9, label: "Leva Chiusa Magnetica" }
+      ];
+    }
+
+    function getNearbyInteractable() {
+      let best = null;
+      let bestDist = Infinity;
+      for (const it of getDynamicInteractables()) {
+        const d = Math.hypot(playerX - it.x, playerZ - it.z);
+        if (d < it.r && d < bestDist) {
+          bestDist = d;
+          best = it;
+        }
+      }
+      return best;
+    }
+
+    function openFreeChat(who) {
+      if (who === "talk_marcelo") {
+        startDialogue([
+          {
+            speaker: "Marcelo",
+            text: "Guarda lassù, hermano: quel cielo sembra un occhio gigante pronto a inghiottirci. Eppure dopo tutti questi mesi su questo sasso, sono ancora qui a fare da guida turistica.",
+            choices: [
+              {
+                label: "Senza di te non saremmo arrivati nemmeno all'imbocco della gola.",
+                rep: 10,
+                reply: { speaker: "Marcelo", text: "E non è ancora finita. Tieni d'occhio i fari rossi e non fidarti mai del silenzio." }
+              },
+              {
+                label: "Hai mai visto così tante Keis tutte insieme?",
+                rep: 5,
+                reply: { speaker: "Marcelo", text: "Mai. Sanno che stiamo cercando i pezzi per andarcene." }
+              },
+              {
+                label: "Resta vicino al gruppo.",
+                rep: 5,
+                reply: { speaker: "Marcelo", text: "Sempre in prima linea." }
+              }
+            ]
+          }
+        ], null);
+      } else if (who === "talk_oalgo") {
+        startDialogue([
+          {
+            speaker: "Oalgo",
+            text: "Se qualcuno mi avesse detto che avrei passato la vita a correre tra i sassi radioattivi inseguito da portachiavi d'oro giganti, gli avrei riso in faccia.",
+            choices: [
+              {
+                label: "Almeno non hai perso il senso dell'umorismo.",
+                rep: 10,
+                reply: { speaker: "Oalgo", text: "È l'unica cosa che non consuma batteria della tuta!" }
+              },
+              {
+                label: "Non allontanarti dai coni di luce.",
+                rep: 5,
+                reply: { speaker: "Oalgo", text: "Ci puoi scommettere." }
+              },
+              {
+                label: "Tieni pronto il rilevatore.",
+                rep: 5,
+                reply: { speaker: "Oalgo", text: "Acceso e fisso sul rosso." }
+              }
+            ]
+          }
+        ], null);
+      } else if (who === "talk_dedja") {
+        startDialogue([
+          {
+            speaker: "Dedja",
+            text: "Le pareti di basalto di questa gola amplificano le interferenze magnetiche. I fari d'emergenza durano poco, quindi dobbiamo muoverci a scatti.",
+            choices: [
+              {
+                label: "Ricevuto: da luce a luce, zero soste inutili.",
+                rep: 10,
+                reply: { speaker: "Dedja", text: "Esatto, così non riescono a agganciare il segnale delle tute." }
+              },
+              {
+                label: "Ottima lettura dei sensori.",
+                rep: 5,
+                reply: { speaker: "Dedja", text: "Faccio il possibile!" }
+              },
+              {
+                label: "Stai sempre coperta.",
+                rep: 5,
+                reply: { speaker: "Dedja", text: "Senz'altro." }
+              }
+            ]
+          }
+        ], null);
+      } else if (who === "talk_salvini") {
+        startDialogue([
+          {
+            speaker: "Salvini",
+            text: "Dopo la Torre Radar del turno scorso ho le ginocchia che tremano ancora, ma col cavolo che resto indietro stavolta.",
+            choices: [
+              {
+                label: "Così si parla: stiamo tutti uniti.",
+                rep: 10,
+                reply: { speaker: "Salvini", text: "Finché siamo in sei non ci ferma nessuno." }
+              },
+              {
+                label: "Se vedi un bagliore dorato, chiama subito via radio.",
+                rep: 5,
+                reply: { speaker: "Salvini", text: "Subito!" }
+              },
+              {
+                label: "Forza, manca poco.",
+                rep: 5,
+                reply: { speaker: "Salvini", text: "Andiamo!" }
+              }
+            ]
+          }
+        ], null);
+      } else {
+        startDialogue([
+          {
+            speaker: "Faresin",
+            text: "Questa gola è una trappola perfetta, ma è l'unico posto dove possiamo trovare i componenti della vecchia sonda Galileo-X.",
+            choices: [
+              {
+                label: "Li prendiamo e usciamo tutti interi.",
+                rep: 10,
+                reply: { speaker: "Faresin", text: "È un ordine." }
+              },
+              {
+                label: "Tieni il canale radio sempre libero.",
+                rep: 5,
+                reply: { speaker: "Faresin", text: "Sempre aperto." }
+              },
+              {
+                label: "Avanti tutta.",
+                rep: 5,
+                reply: { speaker: "Faresin", text: "Avanti." }
+              }
+            ]
+          }
+        ], null);
+      }
+    }
+
+    function handleInteract(it) {
+      const stepId = STEPS[currentStepIdx]?.id;
+
+      // FASE 1: BRIEFING INIZIALE & SCELTA DELLA VIA NELLA GOLA
+      if (it.id === "talk_faresin") {
+        if (stepId === "talk_brief_ridge") {
+          const cap6Note = sessionChoices.cap6_conflict_side === "rimproverato_marcelo"
+            ? "Dopo le scintille dell'ultima missione Marcelo è ancora un po' sulle spine, quindi teniamo i nervi saldi."
+            : "Dopo aver tenuto insieme la squadra nell'ultima uscita, Marcelo si fida del tuo giudizio.";
+
+          startDialogue([
+            {
+              speaker: "Faresin",
+              text: `${cap6Note} Laggiù nella Conca Centrale giace il relitto della sonda Galileo-X. Il massiccio di basalto divide la gola in due passaggi stretti: la Fenditura Bassa a ovest o le Passerelle Sospese a est. Quale via apriamo per prima?`,
+              choices: [
+                {
+                  label: "Prendiamo la Fenditura Bassa a ovest: stretta ma riparata dai venti.",
+                  rep: 15,
+                  choiceKey: "cap7_canyon_route",
+                  choiceVal: "fenditura_bassa",
+                  onPick: () => { chosenRoute = "low"; },
+                  reply: { speaker: "Marcelo", text: "Ottima scelta, hermano. Prima accendi il Faro d'Emergenza Alfa lì all'imbocco a ovest!" }
+                },
+                {
+                  label: "Passiamo dalle Passerelle Sospese a est: visuale libera dall'alto.",
+                  rep: 15,
+                  choiceKey: "cap7_canyon_route",
+                  choiceVal: "passerelle_alte",
+                  onPick: () => { chosenRoute = "high"; },
+                  reply: { speaker: "Marcelo", text: "Coraggioso! Prima però accendi il Faro Alfa all'ingresso ovest così abbiamo un punto luce di rientro!" }
+                },
+                {
+                  label: "Illuminiamo l'ingresso e ci muoviamo a coppie tra i fari d'emergenza.",
+                  rep: 20,
+                  choiceKey: "cap7_canyon_route",
+                  choiceVal: "tattico",
+                  onPick: () => { chosenRoute = "low"; },
+                  reply: { speaker: "Faresin", text: "Ben detto. Vai subito ad accendere il Faro d'Emergenza Alfa all'imbocco della gola!" }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else if (stepId === "regroup_gta_argument") {
+          // SCONTRO IN STILE GTA AL BUNKER DOPO L'IMBOSCATA!
+          const neglected = chosenCoverPair === "west" ? "Oalgo e Salvini" : "Marcelo e Dedja";
+          const loudSpeaker = chosenCoverPair === "west" ? "Oalgo" : "Marcelo";
+          const loudLine = chosenCoverPair === "west"
+            ? "Sei un fenomeno, davvero! Ci hai lasciati su quel ponte sospeso con tre Keis che ci soffiavano sul collo! Ho consumato tre razzi di segnalazione e una scarpa per scappare!"
+            : "Bel tempismo, hermano! Mentre tu facevi la passeggiata dall'altra parte, io e Dedja abbiamo dovuto prendere a calci le rocce per non farci chiudere nella fenditura!";
+
+          startDialogue([
+            {
+              speaker: loudSpeaker,
+              text: loudLine,
+              choices: [
+                {
+                  label: "Eravate in due posti opposti! Ho coperto chi aveva meno vie di fuga!",
+                  rep: 20,
+                  choiceKey: "cap7_regroup_tone",
+                  choiceVal: "razionale",
+                  reply: { speaker: "Faresin", text: "Ha ragione! Siete tutti vivi e tutti interi, quindi piantatela di frignare e pensate alla Bobina di Schermatura!" }
+                },
+                {
+                  label: "Siete sopravvissuti o no? Allora abbassate la cresta e muoviamoci!",
+                  rep: 15,
+                  choiceKey: "cap7_regroup_tone",
+                  choiceVal: "duro_gta",
+                  reply: { speaker: loudSpeaker, text: "...Touché. Però la prossima volta un fischio prima di lasciarci al buio, capo." }
+                },
+                {
+                  label: "Avete ragione a essere incazzati, ma ora serve la Bobina al Ripetitore Sismico!",
+                  rep: 25,
+                  choiceKey: "cap7_regroup_tone",
+                  choiceVal: "conciliante",
+                  reply: { speaker: "Dedja", text: "Forza, Marcelo è già salito verso il Ripetitore Sismico a sud-est. Raggiungiamolo!" }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else if (stepId === "talk_final_ridge") {
+          startDialogue([
+            {
+              speaker: "Faresin",
+              text: "La Chiusa Magnetica ha retto! Senti come grattano dall'altra parte dell'acciaio... ma qui dentro siamo al sicuro e siamo ancora tutti e sei. Marcelo, Oalgo, Dedja, Salvini: guardatevi, ce l'abbiamo fatta anche stavolta.",
+              choices: [
+                {
+                  label: "Abbiamo il Modulo Inerziale e la Bobina: ora possiamo puntare all'uscita.",
+                  rep: 25,
+                  reply: { speaker: "Marcelo", text: "E nessuno è rimasto sotto quel cielo maledetto. Grande lavoro, squadra." }
+                },
+                {
+                  label: "Da qui in poi non ci separiamo più nemmeno per dieci metri.",
+                  rep: 25,
+                  reply: { speaker: "Oalgo", text: "Sottoscrivo col sangue, capo." }
+                },
+                {
+                  label: "Riprendiamo fiato un secondo e poi torniamo alla Orione.",
+                  rep: 20,
+                  reply: { speaker: "Dedja", text: "I dati sono al sicuro. Siamo pronti per la fase finale." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          openFreeChat("talk_faresin");
+        }
+        return;
+      }
+
+      if (it.id === "ignite_beacon_1") {
+        if (stepId === "ignite_beacon_1") {
+          igniteBeacon(beaconAlpha);
+          showObjectToast(
+            chosenRoute === "high"
+              ? "Faro Alfa acceso! Attraversa ora le Passerelle Sospese Est fino al checkpoint!"
+              : "Faro Alfa acceso! Attraversa ora la Fenditura Bassa Ovest fino al checkpoint!"
+          );
+          advanceStep();
+        } else {
+          showObjectToast("Faro d'Emergenza Alfa: fascio stroboscopico attivo.");
+        }
+        return;
+      }
+
+      // FASE 2: RELITTO SONDA GALILEO-X
+      if (it.id === "talk_dedja") {
+        if (stepId === "talk_dedja_wreck") {
+          startDialogue([
+            {
+              speaker: "Dedja",
+              text: "Eccolo qui: il relitto della Galileo-X. Il portello dell'avionica è bloccato dalla sabbia ferrosa, ma il Modulo di Rotta Inerziale dentro emette ancora segnale. Appena forzi la console qui accanto, l'onda magnetica attirerà le Keis!",
+              choices: [
+                {
+                  label: "Forzo subito il portello, voi tenete d'occhio i lati della conca.",
+                  rep: 15,
+                  reply: { speaker: "Marcelo", text: "Fai in fretta, hermano, sento già il loro ronzio rimbalzare sulle pareti." }
+                },
+                {
+                  label: "Appena ho il Modulo corriamo dritti nel Bunker illuminato a sud-ovest.",
+                  rep: 15,
+                  reply: { speaker: "Dedja", text: "Perfetto, il Bunker ha i fari di emergenza già carichi!" }
+                },
+                {
+                  label: "Siete pronti a scattare?",
+                  rep: 10,
+                  reply: { speaker: "Marcelo", text: "Sempre pronto!" }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          openFreeChat("talk_dedja");
+        }
+        return;
+      }
+
+      if (it.id === "wreck_console") {
+        if (stepId === "cut_wreck_hatch") {
+          playAlarmBurst();
+          showObjectToast("Portello forzato! Estrai subito il Modulo di Rotta Inerziale!");
+          advanceStep();
+        } else if (stepId === "extract_nav_core") {
+          navCoreMesh.visible = false;
+          setCarriedItem("MODULO DI ROTTA INERZIALE");
+          playTone(580, 0.22, "triangle", 0.05, 880);
+          showObjectToast("Modulo recuperato! Corri al Bunker di Rilancio illuminato a sud-ovest!");
+          advanceStep();
+        } else {
+          showObjectToast("Relitto Sonda Galileo-X: vano avionica svuotato.");
+        }
+        return;
+      }
+
+      // FASE 3: BUNKER DI RILANCIO & SCELTA CHI COPRIRE NELL'IMBOSCATA
+      if (it.id === "bunker_relay") {
+        if (stepId === "deliver_core_bunker") {
+          setCarriedItem(null);
+          playAlarmBurst();
+          startDialogue([
+            {
+              speaker: "Radio d'Emergenza — Dedja & Salvini",
+              text: "AIUTO! IMBOSCATA DOPPIA! Marcelo e Dedja sono accerchiati nella Fenditura Ovest, mentre Oalgo e Salvini sono bloccati sul Ponte Sospeso Est! Chi corri a coprire per primo?!",
+              choices: [
+                {
+                  label: "COPRO MARCELO E DEDJA nella Fenditura Ovest! (Faresin tiene il Bunker)",
+                  rep: 20,
+                  choiceKey: "cap7_cover_choice",
+                  choiceVal: "marcelo_dedja",
+                  onPick: () => { chosenCoverPair = "west"; },
+                  reply: { speaker: "Faresin", text: "CORRI A OVEST! Io tiro razzi di copertura verso Oalgo e Salvini da qui!" }
+                },
+                {
+                  label: "COPRO OALGO E SALVINI sul Ponte Sospeso Est! (Non hanno riparo)",
+                  rep: 20,
+                  choiceKey: "cap7_cover_choice",
+                  choiceVal: "oalgo_salvini",
+                  onPick: () => { chosenCoverPair = "east"; },
+                  reply: { speaker: "Faresin", text: "SCATTA A EST SUL PONTE! Marcelo e Dedja si barricano tra i massi finché non rientri!" }
+                },
+                {
+                  label: "Vado dove il campo magnetico è più forte: Fenditura Ovest con Marcelo!",
+                  rep: 15,
+                  choiceKey: "cap7_cover_choice",
+                  choiceVal: "marcelo_dedja",
+                  onPick: () => { chosenCoverPair = "west"; },
+                  reply: { speaker: "Marcelo", text: "Siamo in fondo alla gola ovest, hermano, sbrigati!" }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          showObjectToast("Bunker di Rilancio: Modulo Inerziale messo in sicurezza.");
+        }
+        return;
+      }
+
+      if (it.id === "repulsor_west") {
+        if (stepId === "activate_repulsor_rescue" && chosenCoverPair === "west") {
+          forcedChaseActive = false;
+          igniteBeacon(beaconWestAmb);
+          playAlarmBurst();
+          showObjectToast("Dissuasore Ovest attivato! Marcelo e Dedja sono salvi! Rientra al Bunker di Rilancio!");
+          advanceStep();
+        } else {
+          showObjectToast("Dissuasore Fenditura Ovest.");
+        }
+        return;
+      }
+
+      if (it.id === "repulsor_east") {
+        if (stepId === "activate_repulsor_rescue" && chosenCoverPair === "east") {
+          forcedChaseActive = false;
+          igniteBeacon(beaconEastAmb);
+          playAlarmBurst();
+          showObjectToast("Dissuasore Est attivato! Oalgo e Salvini sono salvi! Rientra al Bunker di Rilancio!");
+          advanceStep();
+        } else {
+          showObjectToast("Dissuasore Ponte Sospeso Est.");
+        }
+        return;
+      }
+
+      // FASE 4: RIPETITORE SISMICO & BOBINA DI SCHERMATURA
+      if (it.id === "talk_marcelo") {
+        if (stepId === "talk_marcelo_climb") {
+          startDialogue([
+            {
+              speaker: "Marcelo",
+              text: "Ecco il Ripetitore Sismico. La Bobina di Schermatura è montata proprio lì sul trasmettitore. Appena la sganci, tutte le Keis della gola sentiranno il calo di frequenza e ci daranno la caccia fino alla Chiusa Magnetica a sud-ovest. Pronto a correre come un dannato?",
+              choices: [
+                {
+                  label: "Sgancio la Bobina e scattiamo verso la Chiusa a sud-ovest!",
+                  rep: 15,
+                  reply: { speaker: "Marcelo", text: "Ti copro le spalle, hermano! Tocca il terminale!" }
+                },
+                {
+                  label: "Avvisa Faresin di tenersi pronto alla leva della Chiusa Magnetica.",
+                  rep: 15,
+                  reply: { speaker: "Marcelo", text: "Già fatto: appena passiamo la soglia chiude tutto!" }
+                },
+                {
+                  label: "Nessuno resta indietro neanche stavolta.",
+                  rep: 15,
+                  reply: { speaker: "Marcelo", text: "Mai, fratello." }
+                }
+              ]
+            }
+          ], () => advanceStep());
+        } else {
+          openFreeChat("talk_marcelo");
+        }
+        return;
+      }
+
+      if (it.id === "seismic_console") {
+        if (stepId === "align_seismic_dish") {
+          shieldCoilMesh.visible = false;
+          setCarriedItem("BOBINA DI SCHERMATURA");
+          playAlarmBurst();
+          showObjectToast("ALLARME GENERALE! Hai la Bobina! SCAPPA VERSO LA CHIUSA MAGNETICA A SUD-OVEST (SHIFT)!");
+          advanceStep();
+        } else {
+          showObjectToast("Terminale Ripetitore Sismico: frequenza sganciata.");
+        }
+        return;
+      }
+
+      // FASE 5: SIGILLA LA CHIUSA MAGNETICA
+      if (it.id === "canyon_gate_switch") {
+        if (stepId === "seal_canyon_gate") {
+          gateSealed = true;
+          forcedChaseActive = false;
+          setCarriedItem(null);
+          playAlarmBurst();
+          showObjectToast("CHIUSA MAGNETICA SIGILLATA! Le Keis sono bloccate fuori! Parla con Faresin!");
+          advanceStep();
+        } else {
+          showObjectToast("Leva Chiusa Magnetica: saracinesca blindata abbassata.");
+        }
+        return;
+      }
+
+      if (it.id === "talk_oalgo") openFreeChat("talk_oalgo");
+      if (it.id === "talk_salvini") openFreeChat("talk_salvini");
+    }
+
+    /* =========================================================================
+       13. CONTROLLI, CORSA (SHIFT), ESPOSIZIONE ALLE KEIS & FINE CAPITOLO
+    ========================================================================= */
+    const introOverlay = document.getElementById("intro-overlay");
+    const pauseOverlay = document.getElementById("pause-overlay");
+    const endOverlay = document.getElementById("end-overlay");
+    const crosshair = document.getElementById("crosshair");
+    const interactPrompt = document.getElementById("interact-prompt");
+
+    let state = "intro";
+    let playerX = 0;
+    let playerZ = -31.5;
+    let yaw = 3.14;
+    let pitch = 0;
+    let bobTime = 0;
+    let stepSoundTimer = 0;
+    let lightningTimer = 3.2;
+    const keys = {};
+
+    function requestLock() {
+      try { renderer.domElement.requestPointerLock(); } catch (_) {}
+    }
+
+    document.getElementById("btn-start").addEventListener("click", () => {
+      introOverlay.classList.add("hidden");
+      state = "playing";
+      updateStepUI();
+      requestLock();
+      showObjectToast("Parla con Faresin e Marcelo sulla Cresta Nord.");
+    });
+
+    document.getElementById("btn-resume").addEventListener("click", () => {
+      pauseOverlay.classList.add("hidden");
+      state = "playing";
+      requestLock();
+    });
+
+    document.addEventListener("pointerlockchange", () => {
+      const locked = document.pointerLockElement === renderer.domElement;
+      if (state === "playing" && !locked) {
+        state = "paused";
+        pauseOverlay.classList.remove("hidden");
+      } else if (state === "paused" && locked) {
+        state = "playing";
+        pauseOverlay.classList.add("hidden");
+      }
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (state !== "playing" || document.pointerLockElement !== renderer.domElement) return;
+      yaw -= e.movementX * 0.0022;
+      pitch = Math.max(-1.25, Math.min(1.25, pitch - e.movementY * 0.0022));
+    });
+
+    window.addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+
+      if (state === "dialogue") {
+        if (e.code === "Digit1" || e.code === "Numpad1") { if (!isTyping) pickChoice(0); return; }
+        if (e.code === "Digit2" || e.code === "Numpad2") { if (!isTyping) pickChoice(1); return; }
+        if (e.code === "Digit3" || e.code === "Numpad3") { if (!isTyping) pickChoice(2); return; }
+        if (e.code === "Space" || e.code === "Enter" || e.code === "KeyE") {
+          e.preventDefault();
+          handleDialogueAdvance();
+          return;
+        }
+      }
+
+      if (state === "playing" && e.code === "KeyE") {
+        const it = getNearbyInteractable();
+        if (it) handleInteract(it);
+      }
+    });
+
+    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+    window.addEventListener("mousedown", () => {
+      if (state === "playing") {
+        if (document.pointerLockElement !== renderer.domElement) {
+          requestLock();
+        } else {
+          const it = getNearbyInteractable();
+          if (it) handleInteract(it);
+        }
+      }
+    });
+
+    function finishChapter7() {
+      state = "ended";
+      forcedChaseActive = false;
+      chaseVignette.style.opacity = "0";
+      if (document.pointerLockElement) document.exitPointerLock();
+
+      // Aggiorna stato squadra (tutti e 6 vivi), scelte e sblocca il Capitolo 8
+      const save = loadSave();
+      save.chapter = Math.max(save.chapter, 8);
+      if (!save.completedChapters.includes(7)) save.completedChapters.push(7);
+      save.reputation = sessionRep;
+      save.choices = { ...save.choices, ...sessionChoices };
+      save.crew = {
+        tu: true,
+        faresin: true,
+        dedja: true,
+        oalgo: true,
+        salvini: true,
+        marcelo: true
+      };
+      save.marceloJoined = true;
+      writeSave(save);
+
+      document.getElementById("end-stats").innerHTML = `
+        <div class="stat-box"><small>Reputazione</small><strong>${sessionRep} REP</strong></div>
+        <div class="stat-box"><small>Superstiti</small><strong style="color:#4cd98b;">6 / 6 Vivi</strong></div>
+        <div class="stat-box"><small>Sbloccato</small><strong style="color:#4cd98b;">Capitolo 8</strong></div>
+      `;
+      endOverlay.classList.remove("hidden");
+    }
+
+    /* =========================================================================
+       14. LOOP PRINCIPALE
+    ========================================================================= */
+    let lastTime = performance.now();
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const t = now * 0.001;
+
+      if (hitCooldown > 0) hitCooldown -= dt;
+
+      // Animazione saracinesca della Chiusa Magnetica
+      if (gateSealed && blastGateMesh.position.y > 2.3) {
+        blastGateMesh.position.y = Math.max(2.3, blastGateMesh.position.y - dt * 6.5);
+      }
+
+      // Sfarfallio luci d'emergenza
+      for (const b of emergencyBeacons) {
+        if (b.lit) {
+          const pulse = 1.75 + Math.sin(t * 7.5 + b.phase) * 0.45;
+          b.light.intensity = pulse;
+        }
+      }
+
+      seismicDish.rotation.y = Math.sin(t * 0.7) * 0.4;
+      if (navCoreMesh.visible) navCoreMesh.rotation.y += dt * 2.4;
+      if (shieldCoilMesh.visible) shieldCoilMesh.rotation.y += dt * 2.4;
+      skyDome.rotation.y += dt * 0.007;
+
+      // Fulmini ciclonici nel cielo di Giove
+      lightningTimer -= dt;
+      if (lightningTimer <= 0) {
+        cloudLightning.intensity = 3.4;
+        lightningTimer = 3.6 + Math.random() * 4.5;
+      } else if (cloudLightning.intensity > 0) {
+        cloudLightning.intensity = Math.max(0, cloudLightning.intensity - dt * 7.5);
+      }
+
+      const curStep = STEPS[currentStepIdx];
+      const curTarget = curStep?.getTarget();
+      marker.rotation.y += dt * 2.6;
+      if (curTarget) {
+        marker.position.y = curTarget.y + Math.sin(t * 3.4) * 0.14;
+        const distM = Math.max(1, Math.round(Math.hypot(playerX - curTarget.x, playerZ - curTarget.z)));
+        hudDist.textContent = `DISTANZA OBIETTIVO: ${distM}m`;
+
+        // Rilevamento automatico di passaggio sui checkpoint stretti o traguardi di corsa
+        if (state === "playing") {
+          if (curStep.id === "reach_route_checkpoint" && distM <= 3) {
+            showObjectToast("Passaggio superato! Scendi ora nella Conca Centrale verso Dedja e il relitto.");
+            advanceStep();
+          } else if (curStep.id === "sprint_to_ambush" && distM <= 4) {
+            showObjectToast("Sei arrivato dai compagni! Attiva subito il Dissuasore Magnetico accanto a loro!");
+            advanceStep();
+          } else if (curStep.id === "survive_final_hunt" && distM <= 4) {
+            showObjectToast("Sei alla Chiusa Magnetica! Aziona subito la leva per sigillare la gola!");
+            advanceStep();
+          }
+        }
+      }
+
+      for (let i = 0; i < allNPCs.length; i++) {
+        const npc = allNPCs[i];
+        npc.torso.scale.y = 1 + Math.sin(t * 2.5 + i) * 0.02;
+        const d = Math.hypot(playerX - npc.x, playerZ - npc.z);
+        if (d < 9.5) {
+          npc.group.lookAt(playerX, npc.y, playerZ);
+        }
+      }
+
+      if (state === "playing") {
+        let forward = 0, strafe = 0;
+        if (keys["KeyW"] || keys["ArrowUp"]) forward += 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) forward -= 1;
+        if (keys["KeyA"] || keys["ArrowLeft"]) strafe -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) strafe += 1;
+
+        const moving = forward !== 0 || strafe !== 0;
+        const wantSprint = (keys["ShiftLeft"] || keys["ShiftRight"]) && moving && stamina > 4;
+
+        if (wantSprint) {
+          stamina = Math.max(0, stamina - dt * 24);
+        } else {
+          stamina = Math.min(100, stamina + dt * 20);
+        }
+        staminaFill.style.width = stamina + "%";
+        staminaFill.style.background = stamina < 25 ? "#ff5947" : "#d9a74a";
+
+        if (moving) {
+          const len = Math.hypot(forward, strafe);
+          forward /= len;
+          strafe /= len;
+          const speed = wantSprint ? 7.7 : 5.0;
+          const vx = (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * speed;
+          const vz = (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * speed;
+
+          const resolved = resolvePlayerCollisions(playerX + vx * dt, playerZ + vz * dt);
+          playerX = resolved.x;
+          playerZ = resolved.z;
+
+          bobTime += dt * (wantSprint ? 12.2 : 8.4);
+          stepSoundTimer += dt;
+          if (stepSoundTimer > (wantSprint ? 0.32 : 0.48)) {
+            stepSoundTimer = 0;
+            const onCatwalk = getFloorHeight(playerX, playerZ) > 0.2;
+            playFootstep(onCatwalk, wantSprint);
+          }
+        }
+
+        const floorY = getFloorHeight(playerX, playerZ);
+        camera.position.set(
+          playerX,
+          floorY + 1.72 + (moving ? Math.sin(bobTime) * (wantSprint ? 0.075 : 0.05) : 0),
+          playerZ
+        );
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
+
+        hudRoom.textContent = "ZONA: " + getZoneName(playerX, playerZ);
+
+        // CONTROLLO ILLUMINAZIONE D'EMERGENZA & CACCIA DELLE 8 KEIS
+        const inSafeLight = isPlayerInEmergencyLight(playerX, playerZ);
+        const exposed = !gateSealed && (forcedChaseActive || !inSafeLight);
+
+        if (gateSealed) {
+          hudExposure.textContent = "CHIUSA SIGILLATA: FUORI PORTATA KEIS";
+          hudExposure.style.color = "#4cd98b";
+        } else if (exposed) {
+          hudExposure.textContent = forcedChaseActive
+            ? "ALLERTA MASSIMA: BRACCATO NELLA GOLA!"
+            : "LUCE D'EMERGENZA: ESPOSTO NEL BUIO!";
+          hudExposure.style.color = "#ff5947";
+        } else {
+          hudExposure.textContent = "LUCE D'EMERGENZA: AL RIPARO";
+          hudExposure.style.color = "#4cd98b";
+        }
+
+        let anyChasing = false;
+        let minKeisDist = Infinity;
+
+        for (let i = 0; i < keisPatrols.length; i++) {
+          const k = keisPatrols[i];
+          const kx = k.group.position.x;
+          const kz = k.group.position.z;
+          const distToPlayer = Math.hypot(playerX - kx, playerZ - kz) || 0.01;
+          minKeisDist = Math.min(minKeisDist, distToPlayer);
+
+          // Se la Chiusa è sigillata, le Keis restano bloccate a nord di z = 56
+          const blockedByGate = gateSealed && playerZ > 58.5 && kz < 58.5;
+          const shouldChase = !blockedByGate && ((forcedChaseActive && i < 4) || (!inSafeLight && distToPlayer < 32));
+
+          if (shouldChase) {
+            anyChasing = true;
+            const chaseSpeed = forcedChaseActive ? 4.6 : 4.25;
+            k.group.position.x += ((playerX - kx) / distToPlayer) * chaseSpeed * dt;
+            k.group.position.z += ((playerZ - kz) / distToPlayer) * chaseSpeed * dt;
+            k.group.lookAt(playerX, k.group.position.y, playerZ);
+
+            // Impatto non letale: nessun membro muore definitivamente prima del Capitolo 10
+            if (distToPlayer < 2.15 && hitCooldown <= 0) {
+              hitCooldown = 2.4;
+              playKeisChime();
+              suitIntegrity -= 25;
+              if (suitIntegrity <= 0) {
+                suitIntegrity = 65;
+                playerX = -14.8;
+                playerZ = 33.5;
+                showObjectToast("SCARICA MAGNETICA ASSORBITA! Marcelo e Faresin ti trascinano nel Bunker illuminato!");
+              } else {
+                showObjectToast("URTO KEIS! Tuta al " + suitIntegrity + "% — raggiungi un faro d'emergenza!");
+                const push = resolvePlayerCollisions(
+                  playerX + ((playerX - kx) / distToPlayer) * 3.6,
+                  playerZ + ((playerZ - kz) / distToPlayer) * 3.6
+                );
+                playerX = push.x;
+                playerZ = push.z;
+              }
+              updateSuitHUD();
+            }
+          } else {
+            const orbitAngle = t * 0.42 + k.phase;
+            const tx = k.patrolX + Math.cos(orbitAngle) * 5.2;
+            const tz = k.patrolZ + Math.sin(orbitAngle) * 5.2;
+            k.group.position.x += (tx - kx) * Math.min(1, dt * 1.4);
+            k.group.position.z += (tz - kz) * Math.min(1, dt * 1.4);
+            k.group.lookAt(playerX, k.group.position.y, playerZ);
+          }
+
+          const targetBaseY = (floorY > 0.5 && distToPlayer < 16) ? 3.5 : k.baseY;
+          k.group.position.y = targetBaseY + Math.sin(t * 3.1 + k.phase) * 0.25;
+        }
+
+        if (anyChasing) {
+          chasePulseTimer -= dt;
+          if (chasePulseTimer <= 0) {
+            playChasePulse();
+            chasePulseTimer = 1.1;
+          }
+          const prox = Math.max(0, Math.min(1, 1 - (minKeisDist - 4) / 32));
+          chaseVignette.style.opacity = (0.24 + prox * 0.68).toFixed(2);
+        } else {
+          chaseVignette.style.opacity = "0";
+        }
+
+        const near = getNearbyInteractable();
+        if (near) {
+          interactPrompt.textContent = `[E] ${near.label}`;
+          interactPrompt.classList.add("show");
+          crosshair.classList.add("active");
+        } else {
+          interactPrompt.classList.remove("show");
+          crosshair.classList.remove("active");
+        }
+      } else if (state === "intro") {
+        camera.position.set(Math.sin(t * 0.2) * 14, 11.5, 42);
+        camera.lookAt(0, 2.0, 12);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    updateStepUI();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
